@@ -25,6 +25,13 @@ function readCart(){try{var saved=JSON.parse(localStorage.getItem('gc-cart')||'{
 function saveCart(){try{localStorage.setItem('gc-cart',JSON.stringify(cart));}catch(e){}renderCounts();}
 function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.qty;},0);$('countTop').textContent=n;$('countFloat').textContent=n;}
 function toast(text){var t=$('toast');t.textContent=text;t.style.display='block';clearTimeout(toast.timeout);toast.timeout=setTimeout(function(){t.style.display='none';},2600);}
+function confirmedPurchaseCost(code){
+ var costs=String(code||'').split(' / ').map(function(entry){
+  var pair=entry.match(/C(\d+(?:\.\d+)?)V(\d+(?:\.\d+)?)$/);
+  return pair&&Number(pair[2])>0?Number(pair[1]):0;
+ });
+ return Math.max(0,...costs);
+}
 function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){return p&&p.id&&p.name;}).map(function(p){
  var freshStock=supplierStockSnapshot?.units[p.id];
  if(Number.isInteger(freshStock)&&!p.own&&(p.stock==null||(p.stockVerifiedAt&&Date.parse(p.stockVerifiedAt)<Date.parse(supplierStockSnapshot.checkedAt)))){
@@ -39,7 +46,12 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var soldOut=p.soldOut===true||p.status==='AGOTADO'||(stock!==null&&stock<(p.own?3:4));
  var freeShipping=p.freeShipping===true||p.freeShipping==='SI';
  var price=integer(p.price),regularPrice=integer(p.regularPrice);
- var discount=Number(p.discount)||0;
+ var cost=confirmedPurchaseCost(productCodes[p.id]);
+ if(cost>0&&!p.storePriceOverride){
+  price=integer(cost*2);
+  if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
+ }
+ var discount=cost>0&&!p.storePriceOverride?0:Number(p.discount)||0;
  if(freeShipping){
   var shippingIncluded=110;
   if(price!==null)price=integer(price+shippingIncluded);
@@ -1015,10 +1027,15 @@ async function init(){
  var url=catalogUrl(),first=url?jsonp(url,{offset:'0',limit:'400'}):null;
  if(first)first.then(function(data){if(data.ok)updateStore(data.store);},function(){});
  var supplierLive=first?fetchLive(url,first).then(function(rows){return rows;},function(){return null;}):Promise.resolve(null);
+ var codesSnapshot=fetch('data/codigos-productos.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
+  if(!response.ok)throw Error('Códigos no disponibles');
+  return response.json();
+ }).then(function(data){Object.assign(productCodes,data);comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
  var ownSnapshot=fetch('data/productos-propios.json'+catalogRevision).then(function(response){
   if(!response.ok)throw Error('Copia de productos propios no disponible');
   return response.json();
- }).then(function(data){
+ }).then(async function(data){
+  await codesSnapshot;
   mirrors=data.mirrors||{};
   publishedOwn=data.products.filter(function(p){return p.publishedByStore===true;});
   own=ownProducts(data.products,mirrors);updateCatalog();
@@ -1042,10 +1059,6 @@ async function init(){
   if(!response.ok)throw Error('Inventario no disponible');
   return response.json();
  }).then(function(data){supplierStockSnapshot=data;}).catch(function(){});
- var codesSnapshot=fetch('data/codigos-productos.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
-  if(!response.ok)throw Error('Códigos no disponibles');
-  return response.json();
- }).then(function(data){Object.assign(productCodes,data);}).catch(function(){});
  var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot]).then(function([rows]){
   supplier=prepare(rows);updateCatalog();
   $('syncStatus').textContent='Catálogo Gamer Comayagua';
@@ -1054,7 +1067,7 @@ async function init(){
   if(results[0]?.length){comboPrices='ready';var liveIds=new Set(results[0].map(function(p){return String(p.id);}));var priceOverrides=new Map(currentSupplierAdditions.filter(function(p){return p.storePriceOverride;}).map(function(p){return [String(p.id),p];}));
   var liveProducts=results[0].map(function(p){
    var override=priceOverrides.get(String(p.id));
-   return override?{...p,price:override.price,regularPrice:null,discount:0,promotion:override.promotion===true}:p;
+   return override?{...p,price:override.price,regularPrice:null,discount:0,promotion:override.promotion===true,storePriceOverride:true}:p;
   });
   supplier=prepare(currentSupplierAdditions.filter(function(p){return !liveIds.has(String(p.id));}).concat(liveProducts));updateCatalog();$('syncStatus').textContent='✓ Precios del proveedor actualizados';}
   else{comboPrices='unavailable';renderCombos();}
