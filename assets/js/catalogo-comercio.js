@@ -970,6 +970,7 @@ function ownProducts(rows,mirrors){
  return prepare(rows.flatMap(function(p){
   if(!p||p.active!==true||!p.name||!/^[a-zA-Z0-9_-]{1,43}$/.test(p.id||'')||ids.has(p.id))return [];
   ids.add(p.id);
+  if(p.pricingCode)productCodes['propio-'+p.id]=String(p.pricingCode);
   var regular=integer(p.price),offer=integer(p.promoPrice),discounted=offer!==null&&offer<regular;
   return [{id:'propio-'+p.id,ref:p.code||p.id,own:true,code:p.code,name:p.name,category:p.category,
    price:discounted?offer:regular,regularPrice:discounted?regular:null,promotion:discounted||Boolean(p.promoText),
