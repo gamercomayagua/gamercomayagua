@@ -761,7 +761,7 @@ function cartView(refresh){
  </section>
  <p class="hint">Los importes son de referencia y están sujetos a existencias y confirmación de Gamer Comayagua.</p>
 </aside></div></div>
-<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong></div><button type="button" id="gcWhatsapp" class="btn red">Continuar por WhatsApp</button></footer>
+<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong><small id="gcQuickBreakdown"></small></div><button type="button" id="gcWhatsapp" class="btn red">Continuar por WhatsApp</button></footer>
 </div>`);
 var itemsBox=root.querySelector('#gcCartItems'),compare=root.querySelector('#gcCompare'),
  breakdown=root.querySelector('#gcPriceBreakdown'),paymentNote=root.querySelector('#gcSelectedTotal'),
@@ -870,6 +870,7 @@ paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el 
 paymentNote.hidden=!paymentNote.textContent;
 root.querySelector('#gcQuickLabel').textContent=needsZone?'Subtotal sin envío':payMode==='transfer'?'Total con transferencia':payMode==='tigo'?'Total con Tigo Money':'Total con pago al recibir';
 root.querySelector('#gcQuickTotal').textContent=chosen===null?money(q.subtotal):paymentAmount(chosen,payMode);
+root.querySelector('#gcQuickBreakdown').textContent='Productos '+money(q.subtotal)+' · '+(needsZone?'Envío por calcular':q.shipping===0?(shippingMode==='pickup'?'Retiro sin costo':'Envío gratis'):'Envío '+money(q.shipping));
 whatsapp.disabled=!items.length;
 whatsapp.textContent=needsZone?'Elegir zona de entrega':nextSteps[activeTab]?.label||(activeTab==='gcReviewSection'?'Continuar por WhatsApp':'Revisar cotización');
 return q;}

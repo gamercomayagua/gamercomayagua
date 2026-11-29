@@ -1572,3 +1572,36 @@ footer.gc-store-footer {
     padding-block:8px max(8px,env(safe-area-inset-bottom));
   }
 }
+
+#gcQuickBreakdown {
+  display:block;
+  margin-top:3px;
+  color:#52647a;
+  font-size:.73rem;
+  line-height:1.3;
+}
+
+@media (max-width:650px) {
+  .gc-store-intro .gc-store-nav a {
+    min-width:0;
+    padding-inline:3px;
+    text-align:center;
+  }
+  .gc-store-intro .gc-store-nav [aria-current=page] {
+    background:#fcf3f5;
+    border-radius:6px 6px 0 0;
+  }
+  #activeFilters {
+    flex-wrap:wrap;
+    padding:5px 7px;
+  }
+  #activeFilterSummary {
+    min-width:0;
+  }
+  .gc-checkout .gc-cart-bottom {
+    align-items:center;
+  }
+  .gc-checkout #gcQuickBreakdown {
+    font-size:.69rem;
+  }
+}
