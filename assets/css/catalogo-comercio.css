@@ -1605,3 +1605,105 @@ footer.gc-store-footer {
     font-size:.69rem;
   }
 }
+
+.gc-store-intro {
+  margin:0;
+  border:0;
+  background:transparent;
+}
+.gc-store-intro .gc-store-intro-inner {
+  padding-block:13px 8px;
+}
+.gc-store-intro h1 {
+  font-size:clamp(1.35rem,2.5vw,1.8rem);
+}
+.gc-store-intro .gc-store-nav {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+  padding:3px;
+  border:1px solid #dce4ee;
+  border-radius:11px;
+  background:#fff;
+}
+.gc-store-intro .gc-store-nav a {
+  min-width:0;
+  min-height:44px;
+  padding-inline:9px;
+  border:0;
+  border-radius:8px;
+  color:#344965;
+  background:transparent;
+  font-size:clamp(.71rem,2.85vw,.9rem);
+  text-align:center;
+}
+.gc-store-intro .gc-store-nav [aria-current=page] {
+  color:#92233b;
+  background:#f8e9ed;
+  box-shadow:none;
+}
+#catalogo .searchpanel {
+  padding:0;
+  gap:7px;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+#catalogo .gc-catalog-search {
+  min-height:52px;
+  background:#fff;
+}
+.gc-results-bar {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:3px 16px;
+  margin:12px 0 5px;
+}
+#catalogo .gc-results-bar .resultshead,
+#catalogo .gc-results-bar .gc-catalog-options {
+  margin:0;
+}
+#catalogo .gc-results-bar .gc-results-options {
+  display:none;
+}
+#catalogo .gc-results-bar .gc-catalog-tools {
+  display:flex;
+  flex-wrap:wrap;
+  gap:0 10px;
+  margin:0;
+}
+#catalogo .gc-results-bar .gc-catalog-tools .btn.outline {
+  flex:0 1 auto;
+  min-height:44px;
+  padding:3px 5px;
+  border:0;
+  background:transparent;
+  color:#344965;
+  font-size:.78rem;
+}
+#catalogo .gc-results-bar .gc-catalog-tools .btn.outline[aria-pressed=true] {
+  color:#92233b;
+  background:#f8e9ed;
+}
+#catalogo .gc-results-bar .gc-catalog-tools [hidden] {
+  display:none;
+}
+@media (max-width:650px) {
+  .gc-store-intro .gc-store-intro-inner {
+    padding-block:8px 6px;
+  }
+  .gc-store-intro .gc-store-nav a {
+    padding-inline:2px;
+  }
+  #products .product .photo {
+    padding:0;
+  }
+  #products .product .details > .category {
+    display:none;
+  }
+  #products .product .details {
+    padding:10px;
+  }
+}
