@@ -465,7 +465,7 @@ function render(){
  var fragment=document.createDocumentFragment();
  listed.slice(0,offset).forEach(function(p,index){
  var card=document.createElement('article');card.className='product'+(p.soldOut?' gc-soldout':'');
- card.innerHTML='<div class="photo gc-open-product" tabindex="0" role="button" aria-label="Ver '+esc(p.name)+'">'+(p.soldOut?'<span class="gc-sold-badge">AGOTADO</span>':p.freeShipping?'<span class="gc-free-badge">ENVÍO GRATIS</span>':'<span class="tag">'+esc(categoryName(p))+'</span>')+photoMarkup(p)+'</div><div class="details"><p class="category">'+esc(subcategoryName(p))+'</p>'+promoBadge(p)+'<button class="name gc-product-title gc-open-product" type="button">'+esc(p.name)+'</button><button class="price gc-product-price gc-open-product" type="button">'+(p.soldOut?'<span class="gc-out">AGOTADO</span>':productPrice(p))+'</button><p class="gc-stock-line '+(p.soldOut?'is-out':p.stock!==null?'is-in':'')+'">'+esc(stockText(p))+'</p></div>';
+ card.innerHTML='<div class="photo gc-open-product" tabindex="0" role="button" aria-label="Ver '+esc(p.name)+'">'+(p.soldOut?'<span class="gc-sold-badge">AGOTADO</span>':p.freeShipping?'<span class="gc-free-badge">ENVÍO GRATIS</span>':'<span class="tag">'+esc(categoryName(p))+'</span>')+photoMarkup(p)+promoBadge(p)+'</div><div class="details"><p class="category">'+esc(subcategoryName(p))+'</p>'+'<button class="name gc-product-title gc-open-product" type="button">'+esc(p.name)+'</button><button class="price gc-product-price gc-open-product" type="button">'+(p.soldOut?'<span class="gc-out">AGOTADO</span>':productPrice(p))+'</button><p class="gc-stock-line '+(p.soldOut?'is-out':p.stock!==null?'is-in':'')+'">'+esc(stockText(p))+'</p></div>';
  var availability=card.querySelector('.gc-stock-line');
  var purchaseRow=document.createElement('div');
  purchaseRow.className='gc-card-purchase';
@@ -553,7 +553,7 @@ function detail(p){
  var image=photoMarkup(p).replace('loading="lazy"','loading="eager"');
  var description=p.description&&norm(p.description)!==norm(p.name)?'<p>'+esc(p.description)+'</p>':'';
  var reference='<p class="gc-detail-ref">Ref. '+esc(p.ref)+(p.code&&p.code!==p.ref?' · Código: '+esc(p.code):'')+'</p>';
- var box=wrap('<div class="gc-detail-compact"><div class="gc-detail-image">'+image+'</div><div class="gc-detail-head"><h2>'+esc(p.name)+'</h2><div class="gc-detail-meta"><div class="gc-detail-amount"><div class="gc-detail-price">'+(p.soldOut?'AGOTADO':productPrice(p))+'</div>'+(productCodes[p.id]?'<code class="gc-detail-code">'+esc(productCodes[p.id])+'</code>':'')+promoBadge(p)+'</div><div class="gc-detail-info">'+(p.freeShipping?'<div class="gc-detail-free">Envío gratis</div>':'')+'<p class="gc-stock-line '+(p.soldOut?'is-out':p.stock!==null?'is-in':'')+'">'+esc(stockText(p))+'</p></div></div></div><section class="gc-detail-more gc-product-payments"><h3>Pago</h3><p class="gc-payment-caption">Totales con envío nacional</p>'+paymentRows(q)+'</section><div class="gc-detail-actions gc-product-toolbar"><button type="button" class="btn red gc-add" '+(p.soldOut||p.price===null?'disabled':'')+'>Añadir al carrito</button><a class="btn outline gc-whatsapp" target="_blank" rel="noopener">WhatsApp</a></div><details class="gc-detail-more gc-detail-extra"><summary>Descripción y opciones para compartir</summary>'+reference+description+'<div class="gc-detail-actions"><button type="button" class="btn outline gc-share-ficha">Guardar ficha en PNG o PDF</button></div></details></div>');
+ var box=wrap('<div class="gc-detail-compact"><div class="gc-detail-image">'+image+'</div><div class="gc-detail-head"><h2>'+esc(p.name)+'</h2><div class="gc-detail-meta"><div class="gc-detail-amount"><div class="gc-detail-price">'+(p.soldOut?'AGOTADO':productPrice(p))+'</div>'+(productCodes[p.id]?'<code class="gc-detail-code">'+esc(productCodes[p.id])+'</code>':'')+promoBadge(p)+'</div><div class="gc-detail-info">'+(p.freeShipping?'<div class="gc-detail-free">Envío gratis</div>':'')+'<p class="gc-stock-line '+(p.soldOut?'is-out':p.stock!==null?'is-in':'')+'">'+esc(stockText(p))+'</p></div></div></div><section class="gc-detail-more gc-product-payments"><h3>Pago</h3><p class="gc-payment-caption">Totales con envío nacional</p>'+paymentRows(q)+'</section><div class="gc-detail-actions gc-product-toolbar"><button type="button" class="btn red gc-add" '+(p.soldOut||p.price===null?'disabled':'')+'>Añadir al carrito</button><a class="btn outline gc-whatsapp" target="_blank" rel="noopener">WhatsApp</a></div><details class="gc-detail-more gc-detail-extra"><summary>Detalles y opciones</summary>'+reference+description+'<div class="gc-detail-actions"><button type="button" class="btn outline gc-share-ficha">Guardar ficha en PNG o PDF</button></div></details></div>');
 
  handlePhotoError(box.querySelector('.gc-product-image'),p);
  if(p.soldOut)box.classList.add('gc-soldout-detail');
@@ -571,7 +571,7 @@ function detail(p){
  box.querySelector('.gc-share-ficha').onclick=function(){openCatalog('product',p);};
  var share=wrap('<button type="button" class="btn outline gc-share-link">Enlace</button>').firstElementChild;
  share.onclick=function(){shareStoreLink('producto',p.id,p.name);};
- box.querySelector('.gc-detail-actions').appendChild(share);
+ box.querySelector('.gc-detail-extra .gc-detail-actions').appendChild(share);
  var download=wrap('<button type="button" class="btn outline">Imagen</button>').firstElementChild;
  download.onclick=async function(){
   download.disabled=true;
@@ -583,7 +583,7 @@ function detail(p){
   }catch(error){toast(error.message||'No se pudo guardar la imagen');}
   finally{download.disabled=false;download.textContent='Imagen';}
  };
- box.querySelector('.gc-detail-actions').appendChild(download);
+ box.querySelector('.gc-detail-extra .gc-detail-actions').appendChild(download);
  open(box,'product');
 }
 function cartItems(){return Object.keys(cart).map(function(id){var p=all.find(function(x){return x.id===id;}),qty=p?Math.min(cart[id],maxQty(p)):0;return p&&!p.soldOut&&p.price!==null?{p:p,qty:qty}:null;}).filter(Boolean);}
@@ -743,6 +743,7 @@ function cartView(refresh){
  currentDialog='cart';
  var root=wrap(`<div class="gc-checkout"><header class="gc-cart-head"><img alt="" src="${esc(logoUrl())}"><div><h2>Mi cotización</h2><p id="gcCartCount"></p></div></header>
  <div class="gc-cart-scroll" id="gcCartScroll">
+  <label class="gc-step-picker">Paso de la cotización<select id="gcStepSelect"></select></label>
   <nav class="gc-cart-jumps" id="gcCartTabs" aria-label="Secciones de la cotización">
    <button class="btn outline" type="button" data-cart-target="gcItemsSection">Productos</button>
    <button class="btn outline" type="button" data-cart-target="gcDeliverySection">Envío</button>
@@ -924,8 +925,14 @@ var nextSteps={
  gcPaymentSection:{id:'gcCustomerDetails',label:'Datos de entrega'},
  gcCustomerDetails:{id:'gcReviewSection',label:'Revisar cotización'}
 };
+var stepSelect=root.querySelector('#gcStepSelect');
+cartTabs.forEach(function(button,index){
+ stepSelect.add(new Option((index+1)+' de '+cartTabs.length+' · '+button.textContent,button.dataset.cartTarget));
+});
+stepSelect.onchange=function(){showCartTab(stepSelect.value);};
 function showCartTab(id){
  activeTab=id;
+ stepSelect.value=id;
  cartTabs.forEach(function(button){
   var active=button.dataset.cartTarget===id;
   button.setAttribute('aria-pressed',String(active));
@@ -942,7 +949,7 @@ root.querySelectorAll('[data-review-edit]').forEach(function(button){
  button.onclick=function(){
   var section=button.dataset.reviewEdit;
   showCartTab(section);
-  cartTabs.find(function(tab){return tab.dataset.cartTarget===section;})?.focus({preventScroll:true});
+  (stepSelect.getClientRects().length?stepSelect:cartTabs.find(function(tab){return tab.dataset.cartTarget===section;}))?.focus({preventScroll:true});
  };
 });
 itemRender();open(root,'cart');showCartTab(activeTab);
