@@ -23,7 +23,9 @@ var cleanUrl=function(v){return /^https:\/\//i.test(String(v||''))?String(v):'';
 var integer=function(v){var x=Number(v);return Number.isFinite(x)&&x>0?Math.round(x*100)/100:null;};
 function readCart(){try{var saved=JSON.parse(localStorage.getItem('gc-cart')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved)){Object.keys(saved).slice(0,100).forEach(function(id){if(/^[a-zA-Z0-9_-]{1,50}$/.test(id)){var q=Number(saved[id]);if(Number.isInteger(q)&&q>0&&q<=99)cart[id]=q;}});}}catch(e){}}
 function saveCart(){try{localStorage.setItem('gc-cart',JSON.stringify(cart));}catch(e){}renderCounts();}
-function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.qty;},0);$('countTop').textContent=n;$('countFloat').textContent=n;}
+function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.qty;},0);$('countTop').textContent=n;$('countFloat').textContent=n;
+ $('products').querySelectorAll('.gc-quick-add').forEach(updateQuickAdd);
+}
 function toast(text){var t=$('toast');t.textContent=text;t.style.display='block';clearTimeout(toast.timeout);toast.timeout=setTimeout(function(){t.style.display='none';},2600);}
 function confirmedPurchaseCost(code){
  var costs=String(code||'').split(' / ').map(function(entry){
@@ -66,6 +68,13 @@ function stockText(p){
  return 'Existencias por confirmar';
 }
 function maxQty(p){return Math.min(99,p.stock===null?99:p.stock);}
+function updateQuickAdd(button){
+ var quantity=cart[button.dataset.product]||0;
+ var badge=button.querySelector('.gc-quick-quantity');
+ badge.hidden=!quantity;
+ badge.textContent=quantity;
+ button.setAttribute('aria-label',button.title+(quantity?' · '+quantity+' en tu cotización':''));
+}
 function add(p){
  p=all.find(function(item){return item.id===p.id;});
  if(!p||p.soldOut||p.price===null){toast('Este artículo debe consultarse antes de cotizar.');return;}
@@ -457,6 +466,22 @@ function render(){
  listed.slice(0,offset).forEach(function(p,index){
  var card=document.createElement('article');card.className='product'+(p.soldOut?' gc-soldout':'');
  card.innerHTML='<div class="photo gc-open-product" tabindex="0" role="button" aria-label="Ver '+esc(p.name)+'">'+(p.soldOut?'<span class="gc-sold-badge">AGOTADO</span>':p.freeShipping?'<span class="gc-free-badge">ENVÍO GRATIS</span>':'<span class="tag">'+esc(categoryName(p))+'</span>')+photoMarkup(p)+'</div><div class="details"><p class="category">'+esc(subcategoryName(p))+'</p>'+promoBadge(p)+'<button class="name gc-product-title gc-open-product" type="button">'+esc(p.name)+'</button><button class="price gc-product-price gc-open-product" type="button">'+(p.soldOut?'<span class="gc-out">AGOTADO</span>':productPrice(p))+'</button><p class="gc-stock-line '+(p.soldOut?'is-out':p.stock!==null?'is-in':'')+'">'+esc(stockText(p))+'</p></div>';
+ var availability=card.querySelector('.gc-stock-line');
+ var purchaseRow=document.createElement('div');
+ purchaseRow.className='gc-card-purchase';
+ availability.replaceWith(purchaseRow);
+ purchaseRow.appendChild(availability);
+ if(!p.soldOut&&p.price!==null&&!selectingCatalog){
+  var quickAdd=document.createElement('button');
+  quickAdd.type='button';
+  quickAdd.className='gc-quick-add';
+  quickAdd.dataset.product=p.id;
+  quickAdd.title='Añadir '+p.name+' al carrito';
+  quickAdd.innerHTML='<span aria-hidden="true">🛒</span><span aria-hidden="true" class="gc-quick-quantity" hidden></span>';
+  quickAdd.onclick=function(){add(p);};
+  updateQuickAdd(quickAdd);
+  purchaseRow.appendChild(quickAdd);
+ }
  if(selectingCatalog){
   var choice=document.createElement('label');choice.className='gc-catalog-choice';
   var check=document.createElement('input');check.type='checkbox';check.checked=selectedCatalog.has(p.id);
@@ -706,7 +731,7 @@ function showBankAccounts(root){
  root.appendChild(panel);
  panel.showModal();
 }
-$('bankTop').onclick=function(){showBankAccounts(document.body);};
+['bankTop','bankNav'].forEach(function(id){$(id).onclick=function(){showBankAccounts(document.body);};});
 function cartView(refresh){
  var previous=refresh===true?customerData(true):null;
  var removed=previous?cartView.removed:null;
