@@ -1943,3 +1943,34 @@ footer.gc-store-footer {
   line-height:1.45;
   overflow-wrap:anywhere;
 }
+
+#dialog[data-view=product] #dialogBody {
+  max-height:none;
+  overflow:hidden;
+  padding:0;
+}
+.gc-fixed-product {
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  max-height:min(92dvh,900px);
+}
+.gc-fixed-product > .gc-detail-compact {
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:54px 16px 12px;
+}
+.gc-fixed-product > .gc-detail-menu {
+  margin:0;
+  border-bottom:0;
+  padding-bottom:env(safe-area-inset-bottom);
+  background:#fff;
+}
+@media (max-width:650px) {
+  .gc-fixed-product {
+    max-height:calc(100dvh - 16px);
+  }
+  .gc-fixed-product > .gc-detail-compact {
+    padding:10px 10px 12px;
+  }
+}
