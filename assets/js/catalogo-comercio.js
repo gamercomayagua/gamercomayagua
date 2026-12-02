@@ -36,7 +36,8 @@ function confirmedPurchaseCost(code){
 }
 function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){return p&&p.id&&p.name;}).map(function(p){
  var freshStock=supplierStockSnapshot?.units[p.id];
- if(Number.isInteger(freshStock)&&!p.own&&(p.stock==null||(p.stockVerifiedAt&&Date.parse(p.stockVerifiedAt)<Date.parse(supplierStockSnapshot.checkedAt)))){
+ var verifiedStockAt=Date.parse(p.stockVerifiedAt);
+ if(Number.isInteger(freshStock)&&!p.own&&(!Number.isFinite(verifiedStockAt)||verifiedStockAt<Date.parse(supplierStockSnapshot.checkedAt))){
   p=Object.assign({},p,{stock:freshStock,stockVerifiedAt:supplierStockSnapshot.checkedAt});
  }
  var sample=(window.GC_STOCK_SNAPSHOT||{})[p.id];
@@ -1092,7 +1093,7 @@ async function init(){
   });
   own=ownProducts(Array.from(current.values()),mirrors);updateCatalog();
  }).catch(function(){}).finally(function(){clearTimeout(timeout);});
- var inventorySnapshot=fetch('data/stock-proveedor.json',{cache:'no-cache'}).then(function(response){
+ var inventorySnapshot=fetch('data/stock-proveedor.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Inventario no disponible');
   return response.json();
  }).then(function(data){supplierStockSnapshot=data;}).catch(function(){});
