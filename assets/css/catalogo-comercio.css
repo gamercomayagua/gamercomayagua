@@ -1986,3 +1986,38 @@ footer.gc-store-footer {
     padding-inline:max(16px,calc((100% - 580px) / 2));
   }
 }
+
+.gc-pdf-discount {
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+  gap:8px;
+  min-width:0;
+  margin:0 0 12px;
+  padding:8px 10px 10px;
+  border:1px solid #dce4ee;
+  border-radius:10px;
+}
+.gc-pdf-discount legend {
+  padding-inline:4px;
+  font-weight:700;
+}
+.gc-pdf-discount label {
+  display:grid;
+  gap:4px;
+  min-width:0;
+  font-size:.83rem;
+}
+.gc-pdf-discount :is(input,select) {
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:4px 6px;
+  border:1px solid #dce4ee;
+  border-radius:7px;
+  background:#fff;
+  color:inherit;
+}
+.gc-pdf-discount small {
+  grid-column:1/-1;
+  color:#52647a;
+}

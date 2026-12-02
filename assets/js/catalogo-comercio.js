@@ -27,10 +27,10 @@ function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.
  $('products').querySelectorAll('.gc-quick-add').forEach(updateQuickAdd);
 }
 function toast(text){var t=$('toast');t.textContent=text;t.style.display='block';clearTimeout(toast.timeout);toast.timeout=setTimeout(function(){t.style.display='none';},2600);}
-function confirmedPurchaseCost(code){
+function confirmedCodePrice(code,field){
  var costs=String(code||'').split(' / ').map(function(entry){
   var pair=entry.match(/C(\d+(?:\.\d+)?)V(\d+(?:\.\d+)?)$/);
-  return pair&&Number(pair[2])>0?Number(pair[1]):0;
+  return pair&&Number(pair[2])>0?Number(pair[field]):0;
  });
  return Math.max(0,...costs);
 }
@@ -49,12 +49,16 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var soldOut=p.soldOut===true||p.status==='AGOTADO'||(stock!==null&&stock<(p.own?3:4));
  var freeShipping=p.freeShipping===true||p.freeShipping==='SI';
  var price=integer(p.price),regularPrice=integer(p.regularPrice);
- var cost=confirmedPurchaseCost(productCodes[p.id]);
- if(cost>0&&!p.storePriceOverride){
-  price=integer(cost*2);
+ var code=productCodes[p.id];
+ var iphonePrice=/\b(?:iphone|lightning)\b/i.test(p.name)?confirmedCodePrice(code,2):0;
+ var cost=confirmedCodePrice(code,1);
+ var adjustedPrice=iphonePrice>0?iphonePrice*1.85:cost>0?cost*2:0;
+ var useAdjustedPrice=adjustedPrice>0&&!p.storePriceOverride;
+ if(useAdjustedPrice){
+  price=integer(adjustedPrice);
   if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
  }
- var discount=cost>0&&!p.storePriceOverride?0:Number(p.discount)||0;
+ var discount=useAdjustedPrice?0:Number(p.discount)||0;
  if(freeShipping){
   var shippingIncluded=110;
   if(price!==null)price=integer(price+shippingIncluded);
@@ -525,9 +529,10 @@ function wrap(html){var el=document.createElement('div');el.innerHTML=html;retur
 function localDestination(){
  return (window.GC_LOCAL_DELIVERIES||[]).find(function(x){return x.id===localZone;})||null;
 }
-function calc(items,mode){
+function calc(items,mode,discountCents=0){
  var cents=function(value){return Math.round(value*100);};
- var subtotal=items.reduce(function(sum,i){return sum+cents(i.p.price||0)*i.qty;},0);
+ var grossSubtotal=items.reduce(function(sum,i){return sum+cents(i.p.price||0)*i.qty;},0);
+ var subtotal=grossSubtotal-discountCents;
  var eligible=items.length>0&&items.every(function(i){return i.p.freeShipping;});
  var zone=mode==='local'?localDestination():null;
  var shipping=mode==='pickup'?0:mode==='local'?(zone?(eligible?0:zone.price):null):(eligible?0:CONFIG.shipping);
@@ -537,7 +542,7 @@ function calc(items,mode){
  var tigoScaled=base===null?null:base*(100+Math.round(CONFIG.tigo*100));
  var tigoTotal=tigoScaled===null?null:Math.ceil(tigoScaled/10000)+Number(tigoScaled%10000!==0);
  var cod=fee(CONFIG.cod);
- return {subtotal:subtotal/100,shipping:shipping,base:base===null?null:base/100,
+ return {subtotal:subtotal/100,grossSubtotal:grossSubtotal/100,discount:discountCents/100,shipping:shipping,base:base===null?null:base/100,
   prices:{transfer:base===null?null:base/100,tigo:tigoTotal,cod:base===null||codReason?null:(base+cod)/100},
   tigoFee:tigoTotal===null?null:(tigoTotal*100-base)/100,
   codFee:cod===null||codReason?null:cod/100,codAllowed:!codReason,codReason:codReason,free:eligible,zone:zone};
@@ -670,13 +675,13 @@ function printQuote(items,q,comparative){
  var win=window.open('','_blank');
  if(!win){toast('Permití ventanas emergentes para guardar la cotización');return;}
  var pay=labels[payMode],fee=payMode==='cod'?q.codFee:0;
- var subtotal=money(q.subtotal),total=q.prices[payMode]===null?'Por confirmar':paymentAmount(q.prices[payMode],payMode);
+ var subtotal=money(q.grossSubtotal),total=q.prices[payMode]===null?'Por confirmar':paymentAmount(q.prices[payMode],payMode);
  var shipping=q.shipping===null?'Por confirmar':q.shipping===0?'GRATIS':money(q.shipping);
  var customerInfo=[customer.nombre,customer.telefono,customer.departamento,customer.municipio,customer.direccion].filter(Boolean).map(esc).join(' · ');
  var comparison=comparative?comparativeQuote(q):'';
  var full='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+reference+' | Gamer Comayagua</title>'+
  '<style>'+(window.GC_MARKS?window.GC_MARKS.styles:'')+'*.gc-tigo-fee{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-variant-numeric:tabular-nums}.gc-tigo-fee strong{white-space:nowrap}.quote-methods .gc-tigo-fee{font-size:.75rem;color:#344764;margin-top:6px}*{box-sizing:border-box}.quote-logo{width:48px;height:48px;object-fit:contain;vertical-align:middle;margin-right:10px}.content{position:relative}.content> :not(.gc-watermark){position:relative;z-index:2}body{background:#eff3f8;color:#182847;font-family:Arial,Helvetica,sans-serif;margin:0;padding:24px;font-size:12px}.wrap{max-width:810px;margin:auto;background:white;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px #15253e1a}.head{background:#fff;color:#182847;border-bottom:4px solid #b8273c;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px}.brand{font-size:23px;font-weight:900;letter-spacing:.01em}.label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#afc4e3;margin-bottom:6px}.headerinfo{text-align:right;font-size:11px;line-height:1.7;color:#516482}.content{padding:30px 34px}.intro{display:flex;justify-content:space-between;gap:15px;margin-bottom:24px}.intro h1{font-size:22px;margin:2px 0 5px}.muted{color:#6e7e98}.badge{border:1px solid #cce5d8;color:#116b45;background:#f0f9f4;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:bold;align-self:flex-start}.table{width:100%;border-collapse:collapse;margin:14px 0 24px}.table thead{background:#edf2f8}.table th{text-align:left;font-size:10px;color:#516482;text-transform:uppercase;letter-spacing:.05em;padding:11px 9px}.table td{padding:12px 9px;border-bottom:1px solid #e8edf4;line-height:1.4}.table th:last-child,.table td.last{text-align:right}.n{color:#a4afbf;font-weight:bold;font-size:10px;margin-right:7px}.sumgrid{display:grid;grid-template-columns:1fr .95fr;gap:22px}.box{border:1px solid #e1e8f0;border-radius:11px;padding:16px}.boxtitle{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7384a0;font-weight:bold;margin:0 0 12px}.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}.line strong{text-align:right}.grand{background:#fae9ec;color:#901c2d;padding:15px 16px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:12px}.grand strong{font-size:21px}.data{font-size:11px;line-height:1.65;color:#536782;overflow-wrap:anywhere}.foot{margin-top:22px;padding-top:13px;border-top:1px solid #e5ebf3;color:#7e8ba0;font-size:10px;line-height:1.5}.quote-ref{display:block;font-size:15px;font-weight:bold;color:#182847}.quote-kind{display:block;font-weight:bold;color:#526683}.quote-compare{margin-top:16px;break-inside:avoid}.quote-compare h2{font-size:15px;margin:0 0 8px}.quote-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.quote-methods .box{padding:10px}.quote-methods b{display:block;font-size:17px;color:#9e1b33;margin:5px 0}.quote-methods small{display:block;line-height:1.4;margin-top:3px}.tools{text-align:center;padding-bottom:18px}.tools button{font-weight:bold;background:#df354c;color:white;border:0;border-radius:9px;padding:12px 21px;font-size:13px}.note{padding:9px 11px;background:#f6f8fb;border-radius:8px;color:#5f6e88;font-size:10px;margin-top:11px}@page{size:letter;margin:12mm}@media print{body{background:white;margin:0;padding:0}.wrap{max-width:none;box-shadow:none;border-radius:0}.head{padding:20px 24px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.content{padding:22px 24px}.tools{display:none}.grand{-webkit-print-color-adjust:exact;print-color-adjust:exact}.badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}.box,.grand,.intro,tbody tr{break-inside:avoid}}@media screen and (max-width:620px){body{padding:8px}.head{padding:14px;display:grid;gap:8px}.brand{font-size:17px}.quote-logo{width:34px;height:34px}.content{padding:12px}.intro{display:block}.badge{display:inline-block;margin:10px 0}.sumgrid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:5px}.sumgrid .box{padding:8px}.boxtitle{font-size:9px;margin-bottom:6px}.line{gap:4px;font-size:10px}.quote-compare h2{font-size:14px}.quote-methods{gap:4px}.quote-methods .box{padding:7px 5px;min-width:0;overflow-wrap:anywhere}.quote-methods strong{display:block;font-size:10px;line-height:1.25;min-height:2.5em}.quote-methods b{font-size:clamp(11px,3.1vw,16px);line-height:1.2;font-variant-numeric:tabular-nums}.quote-methods small{font-size:9px}.quote-ref{font-size:12px}.table td{padding:8px 5px;font-size:11px}.table th{padding:8px 5px;font-size:9px}.grand strong{font-size:19px}.headerinfo{font-size:10px;text-align:left}.table{margin-bottom:14px}.table td:not(:first-child){white-space:nowrap}.data{font-size:10px}}</style>'+
- '</head><body><div class="tools"><button type="button" onclick="window.print()">Imprimir / Guardar PDF</button></div><div class="wrap"><header class="head"><div><div class="brand">'+quoteLogo+'GAMER COMAYAGUA</div></div><div class="headerinfo"><span class="quote-kind">'+(comparative?'Cotización · 3 formas de pago':'Cotización')+'</span><span class="quote-ref">'+reference+'</span><time datetime="'+now.toISOString()+'">'+esc(date)+' · Honduras</time></div></header><main class="content">'+marks+'<div class="intro"><div><h1>Cotización</h1></div></div><table class="table"><thead><tr><th>Producto</th><th>Cant.</th><th>Unitario</th><th>Importe</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sumgrid"><div class="box"><div class="boxtitle">ENTREGA Y CLIENTE</div><div class="data"><strong>'+esc(deliveryLabel(q))+'</strong><br>Costo de envío: '+shipping+'<br><br>'+(customerInfo||'Datos de entrega pendientes de confirmar')+'</div></div><div class="box"><div class="boxtitle">RESUMEN DEL PEDIDO</div><div class="line"><span>Productos</span><strong>'+subtotal+'</strong></div><div class="line"><span>Envío</span><strong>'+shipping+'</strong></div>'+(comparative?'':'<div class="line"><span>Forma de pago</span><strong>'+pay+'</strong></div>'+(payMode==='tigo'?'<div class="line gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>':'<div class="line"><span>Comisión'+(payMode==='cod'?' (15%)':'')+'</span><strong>'+(fee===null?'Por confirmar':money(fee))+'</strong></div>')+'<div class="grand"><span>TOTAL</span><strong>'+total+'</strong></div>')+'</div></div>'+comparison+'<p class="note">Los precios y existencias se confirman al realizar el pedido. '+(!comparative&&payMode==='cod'&&q.prices.cod!==null?'Anticipo: '+money(q.shipping+q.codFee)+' · Saldo al recibir: '+money(q.subtotal)+'. ':'')+'Consulta o confirma tu pedido por WhatsApp al +504 3151-7755.</p><footer class="foot">Gamer Comayagua · Envíos a toda Honduras · Este documento no constituye una factura ni una confirmación de existencias.</footer></main></div></body></html>';
+ '</head><body><div class="tools"><button type="button" onclick="window.print()">Imprimir / Guardar PDF</button></div><div class="wrap"><header class="head"><div><div class="brand">'+quoteLogo+'GAMER COMAYAGUA</div></div><div class="headerinfo"><span class="quote-kind">'+(comparative?'Cotización · 3 formas de pago':'Cotización')+'</span><span class="quote-ref">'+reference+'</span><time datetime="'+now.toISOString()+'">'+esc(date)+' · Honduras</time></div></header><main class="content">'+marks+'<div class="intro"><div><h1>Cotización</h1></div></div><table class="table"><thead><tr><th>Producto</th><th>Cant.</th><th>Unitario</th><th>Importe</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sumgrid"><div class="box"><div class="boxtitle">ENTREGA Y CLIENTE</div><div class="data"><strong>'+esc(deliveryLabel(q))+'</strong><br>Costo de envío: '+shipping+'<br><br>'+(customerInfo||'Datos de entrega pendientes de confirmar')+'</div></div><div class="box"><div class="boxtitle">RESUMEN DEL PEDIDO</div><div class="line"><span>Productos</span><strong>'+subtotal+'</strong></div>'+(q.discount?'<div class="line"><span>Descuento</span><strong>− '+money(q.discount)+'</strong></div><div class="line"><span>Productos con descuento</span><strong>'+money(q.subtotal)+'</strong></div>':'')+'<div class="line"><span>Envío</span><strong>'+shipping+'</strong></div>'+(comparative?'':'<div class="line"><span>Forma de pago</span><strong>'+pay+'</strong></div>'+(payMode==='tigo'?'<div class="line gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>':'<div class="line"><span>Comisión'+(payMode==='cod'?' (15%)':'')+'</span><strong>'+(fee===null?'Por confirmar':money(fee))+'</strong></div>')+'<div class="grand"><span>TOTAL</span><strong>'+total+'</strong></div>')+'</div></div>'+comparison+'<p class="note">Los precios y existencias se confirman al realizar el pedido. '+(!comparative&&payMode==='cod'&&q.prices.cod!==null?'Anticipo: '+money(q.shipping+q.codFee)+' · Saldo al recibir: '+money(q.subtotal)+'. ':'')+'Consulta o confirma tu pedido por WhatsApp al +504 3151-7755.</p><footer class="foot">Gamer Comayagua · Envíos a toda Honduras · Este documento no constituye una factura ni una confirmación de existencias.</footer></main></div></body></html>';
  win.document.open();win.document.write(full);win.document.close();
 }
 function showBankAccounts(root){
@@ -743,6 +748,7 @@ function cartView(refresh){
  cartView.removed=removed;
  var previousScroll=previous?$('gcCartScroll')?.scrollTop||0:0;
  var previousSearch=previous?$('gcLocalSearch')?.value||'':'';
+ var previousPdfDiscount=previous?[$('gcPdfDiscountMode')?.value,$('gcPdfDiscountValue')?.value]:null;
  var previousTab=previous?$('gcCartTabs')?.querySelector('[aria-pressed=true]')?.dataset.cartTarget:null;
  var previousPanels=previous?['gcPaymentCompare'].filter(function(id){return $(id)?.open;}):[];
  currentDialog='cart';
@@ -780,6 +786,11 @@ function cartView(refresh){
   <details class="gc-cart-compare" id="gcPaymentCompare"><summary>Comparar las formas de pago</summary><div id="gcCompare"></div></details>
  </section>
  <section class="gc-section" id="gcQuoteTools"><h3>PDF y otras acciones</h3>
+  <fieldset class="gc-pdf-discount"><legend>Descuento para el PDF</legend>
+   <label>Aplicar por<select id="gcPdfDiscountMode"><option value="percent">Porcentaje (%)</option><option value="amount">Precio final de productos (L)</option></select></label>
+   <label>Valor<input type="number" id="gcPdfDiscountValue" inputmode="decimal" step="0.01" min="0" placeholder="Sin descuento" aria-describedby="gcPdfDiscountHelp"></label>
+   <small id="gcPdfDiscountHelp">Se aplica solo al PDF. El envío y las comisiones se calculan aparte.</small>
+  </fieldset>
   <div class="gc-cart-actions"><button type="button" id="gcPrint" class="btn gc-quote-button">Cotización en PDF<small>Pago seleccionado</small></button><button type="button" id="gcPrintCompare" class="btn gc-quote-button">Comparativa en PDF<small>3 formas de pago</small></button><button type="button" id="gcBank" class="btn outline">Datos de pago</button><button type="button" id="gcClear" class="btn outline">Vaciar carrito</button></div>
  </section>
  <section class="gc-section" id="gcReviewSection" hidden>
@@ -911,13 +922,28 @@ if(window.GC_HONDURAS)window.GC_HONDURAS.bind(root.querySelector('#customerDepar
 else {root.querySelector('#customerDepartment').outerHTML='<input id="customerDepartment" placeholder="Departamento">';root.querySelector('#customerMunicipality').outerHTML='<input id="customerMunicipality" placeholder="Municipio">';}
 root.querySelector('#gcClear').onclick=function(){if(!cartItems().length||!window.confirm('¿Vaciar todos los productos de la cotización?'))return;cartView.removed=removed=null;cart=Object.create(null);saveCart();itemRender();totalsRender();};
 whatsapp.onclick=function(){var items=cartItems();if(!items.length)return;var q=totalsRender();if(shippingMode==='local'&&!q.zone){showCartTab('gcDeliverySection');localSelect.focus();return;}if(activeTab!=='gcReviewSection'){showCartTab(nextSteps[activeTab]?.id||'gcReviewSection');return;}if(!catalogReady){toast('Espera a que se actualicen los precios.');return;}var url='https://wa.me/'+PHONE+'?text='+encodeURIComponent(buildMessage(items,q,customerData()));window.open(url,'_blank','noopener');};
+function pdfDiscountCents(raw,mode,subtotal){
+ if(raw==='')return 0;
+ var value=Number(raw),gross=Math.round(subtotal*100);
+ if(!Number.isFinite(value)||value<0)return null;
+ if(mode==='percent')return value<=100?Math.round(gross*value/100):null;
+ var target=Math.round(value*100);
+ return target<=gross?gross-target:null;
+}
 function openQuote(comparative){
  if(!catalogReady){toast('Espera a que se actualicen los precios.');return;}
  var items=cartItems();
  if(!items.length){toast('Primero agregá productos');return;}
  var q=totalsRender();
  if(shippingMode==='local'&&!q.zone){toast('Elegí el destino antes de imprimir');showCartTab('gcDeliverySection');localSelect.focus();return;}
- printQuote(items,q,comparative);
+ var discountInput=root.querySelector('#gcPdfDiscountValue');
+ var discount=pdfDiscountCents(discountInput.value,root.querySelector('#gcPdfDiscountMode').value,q.subtotal);
+ if(discount===null||discountInput.validity.badInput){
+  toast('Ingresá un porcentaje de 0 a 100 o un monto que no supere el subtotal.');
+  discountInput.focus();
+  return;
+ }
+ printQuote(items,discount?calc(items,shippingMode,discount):q,comparative);
 }
 root.querySelector('#gcPrint').onclick=function(){openQuote(false);};
 root.querySelector('#gcPrintCompare').onclick=function(){openQuote(true);};
@@ -959,6 +985,10 @@ root.querySelectorAll('[data-review-edit]').forEach(function(button){
 });
 itemRender();open(root,'cart');showCartTab(activeTab);
 if(previous){
+ if(previousPdfDiscount?.[0]){
+  $('gcPdfDiscountMode').value=previousPdfDiscount[0];
+  $('gcPdfDiscountValue').value=previousPdfDiscount[1]||'';
+ }
  previousPanels.forEach(function(id){$(id).open=true;});
  $('gcCartScroll').scrollTop=previousScroll;
  $('customerName').value=previous.nombre;$('customerPhone').value=previous.telefono;
