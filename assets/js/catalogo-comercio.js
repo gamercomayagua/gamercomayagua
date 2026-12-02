@@ -27,12 +27,12 @@ function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.
  $('products').querySelectorAll('.gc-quick-add').forEach(updateQuickAdd);
 }
 function toast(text){var t=$('toast');t.textContent=text;t.style.display='block';clearTimeout(toast.timeout);toast.timeout=setTimeout(function(){t.style.display='none';},2600);}
-function confirmedCodePrice(code,field){
- var costs=String(code||'').split(' / ').map(function(entry){
+function confirmedVendorPrice(code){
+ var prices=String(code||'').split(' / ').map(function(entry){
   var pair=entry.match(/C(\d+(?:\.\d+)?)V(\d+(?:\.\d+)?)$/);
-  return pair&&Number(pair[2])>0?Number(pair[field]):0;
+  return pair?Number(pair[2]):0;
  });
- return Math.max(0,...costs);
+ return Math.max(0,...prices);
 }
 function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){return p&&p.id&&p.name;}).map(function(p){
  var freshStock=supplierStockSnapshot?.units[p.id];
@@ -49,13 +49,10 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var soldOut=p.soldOut===true||p.status==='AGOTADO'||(stock!==null&&stock<(p.own?3:4));
  var freeShipping=p.freeShipping===true||p.freeShipping==='SI';
  var price=integer(p.price),regularPrice=integer(p.regularPrice);
- var code=productCodes[p.id];
- var iphonePrice=/\b(?:iphone|lightning)\b/i.test(p.name)?confirmedCodePrice(code,2):0;
- var cost=confirmedCodePrice(code,1);
- var adjustedPrice=iphonePrice>0?iphonePrice*1.85:cost>0?cost*2:0;
- var useAdjustedPrice=adjustedPrice>0&&!p.storePriceOverride;
+ var vendorPrice=confirmedVendorPrice(productCodes[p.id]);
+ var useAdjustedPrice=vendorPrice>0;
  if(useAdjustedPrice){
-  price=integer(adjustedPrice);
+  price=integer(vendorPrice*1.85);
   if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
  }
  var discount=useAdjustedPrice?0:Number(p.discount)||0;
