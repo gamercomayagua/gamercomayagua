@@ -55,9 +55,15 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
   price=integer(vendorPrice*2);
  }
  if(price!==null)price=Math.max(1,Math.round(price));
+ var name=norm(p.name);
+ var cable=/^cables?\b/.test(name)&&(
+  norm(p.subcategory)==='cables'||/\b(?:usb\s*[abc]?|lightning|tipo c|type c|v8|iphone)\b/.test(name)
+ );
+ var applyCableMinimum=cable&&price!==null&&price<290;
+ if(applyCableMinimum)price=290;
  if(regularPrice!==null)regularPrice=Math.max(1,Math.round(regularPrice));
  if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
- var discount=useAdjustedPrice?0:Number(p.discount)||0;
+ var discount=useAdjustedPrice||applyCableMinimum?0:Number(p.discount)||0;
  if(freeShipping){
   var shippingIncluded=110;
   if(price!==null)price=integer(price+shippingIncluded);
