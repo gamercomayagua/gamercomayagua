@@ -15,7 +15,7 @@ var catalogRevision=new URL(document.currentScript.src).search;
 var requestedProduct=incomingLink.get('producto'),requestedCategory=incomingLink.get('categoria');
 var sharePages;
 var store={cod:null,watermark:window.GC_BOOT_WATERMARK},selectedCatalog=new Set(),selectingCatalog=false,onlyPromos=false,onlyOwn=incomingLink.get('propios')==='1',all=[],listed=[],offset=24,cart=Object.create(null),shippingMode='national',localZone='',payMode='transfer',currentDialog='';
-var money=function(n){return n===null||n===undefined?'Consultar precio':'L '+Number(n).toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2});};
+var money=function(n){return n===null||n===undefined?'Consultar precio':'L '+Number(n).toLocaleString('es-HN',{minimumFractionDigits:Number.isInteger(Number(n))?0:2,maximumFractionDigits:2});};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var norm=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();};
 var compact=function(s){return norm(s).replace(/\s+/g,'');};
@@ -52,9 +52,11 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var vendorPrice=confirmedVendorPrice(productCodes[p.id]);
  var useAdjustedPrice=vendorPrice>0;
  if(useAdjustedPrice){
-  price=integer(vendorPrice*1.85);
-  if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
+  price=integer(vendorPrice*2);
  }
+ if(price!==null)price=Math.max(1,Math.round(price));
+ if(regularPrice!==null)regularPrice=Math.max(1,Math.round(regularPrice));
+ if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
  var discount=useAdjustedPrice?0:Number(p.discount)||0;
  if(freeShipping){
   var shippingIncluded=110;
