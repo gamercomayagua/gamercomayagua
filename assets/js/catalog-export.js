@@ -167,6 +167,47 @@ async function drawVerticalProduct(options,product){
  ctx.fillText('Envíos a toda Honduras',540,contactY+107,936);
  return {canvas,missing:!photo&&product.photo?1:0};
 }
+async function drawMarketplaceProduct(options,product,photoOnly){
+ const [photo,marks,logo]=await Promise.all([
+  productImage(product.photo).then(img=>img||productImage(product.photoFallback)),
+  markAssets({...options.watermark,enabled:true},options.logo),
+  photoOnly?null:loadImage(options.logo)
+ ]);
+ if(!photo)throw Error('La foto original no está disponible para descargar.');
+ if(!marks||(!marks.image&&!marks.root.querySelector('.gc-mark-line')))throw Error('No se pudo cargar la marca de agua.');
+ const canvas=document.createElement('canvas');
+ if(photoOnly){
+  const scale=Math.min(1,1600/Math.max(photo.naturalWidth,photo.naturalHeight));
+  canvas.width=Math.max(1,Math.round(photo.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(photo.naturalHeight*scale));
+ }else{
+  canvas.width=canvas.height=1080;
+ }
+ const ctx=canvas.getContext('2d');
+ if(photoOnly){
+  markPhoto(ctx,marks,picture(ctx,photo,0,0,canvas.width,canvas.height));
+  return {canvas,missing:0};
+ }
+ ctx.fillStyle='#f4f6fa';ctx.fillRect(0,0,1080,1080);
+ roundBox(ctx,26,24,1028,88,16,'#14223e');
+ if(logo)picture(ctx,logo,42,35,68,66);
+ ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 35px system-ui';
+ ctx.fillText('GAMER COMAYAGUA',126,68,885);
+ roundBox(ctx,26,132,1028,730,18,'#fff');
+ ctx.save();ctx.clip();
+ if(product.soldOut)ctx.filter='grayscale(100%)';
+ const area=picture(ctx,photo,30,136,1020,722);
+ ctx.filter='none';
+ markPhoto(ctx,marks,area);
+ ctx.restore();
+ ctx.textBaseline='top';ctx.fillStyle='#14223e';ctx.font='750 32px system-ui';
+ label(ctx,product.name,32,881,1016,2,36);
+ ctx.fillStyle='#a82739';ctx.font='850 54px system-ui';
+ ctx.fillText(product.soldOut?'Agotado':options.money(product.price),32,972,500);
+ ctx.textAlign='right';ctx.fillStyle='#344965';ctx.font='650 24px system-ui';
+ ctx.fillText('WhatsApp +'+options.phone,1048,994,500);
+ return {canvas,missing:0};
+}
 async function drawPage(options,items,index,total){
  const {title,prices,logo,watermark,phone,money,stockText}=options;
  const [brand,marks,photos]=await Promise.all([
@@ -495,13 +536,13 @@ function open(options){
  if(parent)observer.observe(parent,{childList:true,subtree:true});
 }
 async function downloadProduct(product,options){
- const {canvas,missing}=await drawVerticalProduct({...options,title:product.name,prices:true},product);
+ const {canvas,missing}=options.format?await drawMarketplaceProduct(options,product,options.format==='foto'):await drawVerticalProduct({...options,title:product.name,prices:true},product);
  try{
   if(missing)throw Error('La foto no está disponible para descargar. Probá guardar la ficha como PDF.');
   const url=URL.createObjectURL(await blob(canvas,'image/png'));
   const link=document.createElement('a');
   link.href=url;
-  link.download=clean(product.name)+'.png';
+  link.download=clean(product.name)+(options.format?'-'+options.format:'')+'.png';
   document.body.append(link);
   link.click();
   link.remove();

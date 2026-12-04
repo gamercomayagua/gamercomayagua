@@ -2021,3 +2021,15 @@ footer.gc-store-footer {
   grid-column:1/-1;
   color:#52647a;
 }
+
+.gc-fixed-product > .gc-detail-menu {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+@media (max-width:400px) {
+  .gc-fixed-product > .gc-detail-menu button {
+    font-size:.68rem;
+  }
+  .gc-fixed-product > .gc-detail-menu button small {
+    font-size:.61rem;
+  }
+}
