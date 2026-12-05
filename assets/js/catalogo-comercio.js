@@ -59,12 +59,12 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var cable=/^cables?\b/.test(name)&&(
   norm(p.subcategory)==='cables'||/\b(?:usb\s*[abc]?|lightning|tipo c|type c|v8|iphone)\b/.test(name)
  );
- var applyCableMinimum=cable&&price!==null&&price<290;
+ var applyCableMinimum=!useAdjustedPrice&&cable&&price!==null&&price<290;
  if(applyCableMinimum)price=290;
  if(regularPrice!==null)regularPrice=Math.max(1,Math.round(regularPrice));
  if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
  var discount=useAdjustedPrice||applyCableMinimum?0:Number(p.discount)||0;
- if(freeShipping){
+ if(freeShipping&&!useAdjustedPrice){
   var shippingIncluded=110;
   if(price!==null)price=integer(price+shippingIncluded);
   if(regularPrice!==null)regularPrice=integer(regularPrice+shippingIncluded);
