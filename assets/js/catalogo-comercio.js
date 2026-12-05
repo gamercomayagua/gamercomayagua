@@ -52,7 +52,7 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var vendorPrice=confirmedVendorPrice(productCodes[p.id]);
  var useAdjustedPrice=vendorPrice>0;
  if(useAdjustedPrice){
-  price=integer(vendorPrice*2);
+  price=vendorPrice*1.5;
  }
  if(price!==null)price=Math.max(1,Math.round(price));
  var name=norm(p.name);
