@@ -549,5 +549,92 @@ async function downloadProduct(product,options){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  }finally{canvas.width=canvas.height=1;}
 }
-window.GC_EXPORT={open,downloadProduct,exportPhotoUrl};
+function quotePages(quote,paginated){
+ const width=816, margin=48, bodyWidth=width-margin*2, pageHeight=1056;
+ const canvas=document.createElement('canvas');
+ const measure=canvas.getContext('2d');
+ const rows=[];
+ function add(text,{font='22px Arial',color='#192945',right='',meta='',gap=0}={}){
+  measure.font=font;
+  const textWidth=bodyWidth-(right?206:0);
+  const wrapped=lines(measure,text,textWidth,Infinity);
+  rows.push({wrapped,font,color,right,meta,textWidth,height:wrapped.length*27+(meta?27:0)+gap});
+ }
+ const heading={font:'bold 25px Arial',gap:12};
+ add('Productos',heading);
+ quote.items.forEach(([name,qty,amount])=>add(name,{font:'bold 22px Arial',right:amount,meta:qty,gap:12}));
+ add('Entrega y cliente',heading);
+ quote.details.forEach(([key,value])=>add(key+': '+value,{gap:5}));
+ add('Resumen',heading);
+ quote.totals.forEach(([key,value])=>add(key+(key==='Forma de pago'?': '+value:''),{right:key==='Forma de pago'?'':value,gap:4}));
+ add('TOTAL',{font:'bold 26px Arial',color:'#a6203a',right:quote.total,gap:12});
+ const pages=[[]];
+ let used=0;
+ for(const row of rows){
+  if(paginated&&used+row.height>pageHeight-212&&pages.at(-1).length){pages.push([]);used=0;}
+  pages.at(-1).push(row);
+  used+=row.height;
+ }
+ return pages.map((page,index)=>{
+  const contentHeight=page.reduce((sum,row)=>sum+row.height,0);
+  const height=paginated?pageHeight:contentHeight+208;
+  const scale=Math.min(1,15360/height,Math.sqrt(12000000/(height*width)));
+  const output=document.createElement('canvas');
+  output.width=Math.round(width*scale);
+  output.height=Math.round(height*scale);
+  const ctx=output.getContext('2d');
+  ctx.scale(scale,scale);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+  ctx.fillStyle='#14233d';ctx.fillRect(0,0,width,112);
+  ctx.fillStyle='#fff';ctx.font='bold 30px Arial';
+  ctx.fillText('GAMER COMAYAGUA',margin,48);
+  ctx.font='18px Arial';
+  ctx.fillText('Cotización · '+quote.reference,margin,78);
+  ctx.textAlign='right';ctx.fillText(quote.date,width-margin,78);ctx.textAlign='left';
+  let y=150;
+  page.forEach(row=>{
+   ctx.fillStyle=row.color;ctx.font=row.font;
+   row.wrapped.forEach((line,i)=>ctx.fillText(line,margin,y+i*27,row.textWidth));
+   if(row.right){
+    ctx.textAlign='right';
+    ctx.fillText(row.right,width-margin,y,198);
+    ctx.textAlign='left';
+   }
+   if(row.meta){
+    ctx.font='19px Arial';ctx.fillStyle='#52647f';
+    ctx.fillText(row.meta,margin,y+row.wrapped.length*27,bodyWidth);
+   }
+   y+=row.height;
+  });
+  ctx.fillStyle='#dbe4ef';ctx.fillRect(margin,height-55,bodyWidth,1);
+  ctx.fillStyle='#52647f';ctx.font='17px Arial';
+  ctx.fillText('WhatsApp +504 3151-7755 · Precios y existencias sujetos a confirmación',margin,height-28,bodyWidth-50);
+  if(pages.length>1){
+   ctx.textAlign='right';ctx.fillText((index+1)+' / '+pages.length,width-margin,height-28);
+  }
+  return output;
+ });
+}
+async function quoteFile(quote,format){
+ const pdf=format==='pdf';
+ const canvases=quotePages(quote,pdf);
+ try{
+  const data=pdf?makePdf(canvases.map(canvas=>{
+   const url=canvas.toDataURL('image/jpeg',.92);
+   const jpeg=Uint8Array.from(atob(url.slice(url.indexOf(',')+1)),char=>char.charCodeAt(0));
+   return {jpeg,width:canvas.width,height:canvas.height};
+  })):await blob(canvases[0],'image/png');
+  return new File([data],'Gamer-Comayagua-'+quote.reference+'.'+format,{type:data.type});
+ }finally{canvases.forEach(canvas=>{canvas.width=canvas.height=1;});}
+}
+function saveFile(file){
+ const url=URL.createObjectURL(file),link=document.createElement('a');
+ link.href=url;
+ link.download=file.name;
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+window.GC_EXPORT={open,downloadProduct,exportPhotoUrl,quoteFile,saveFile};
 })();
