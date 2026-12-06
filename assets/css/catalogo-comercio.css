@@ -2027,3 +2027,52 @@ footer.gc-store-footer {
 .gc-checkout #gcCustomerDetails{margin:0}
 .gc-checkout #gcQuoteSummary .gc-price-breakdown{margin-bottom:12px}
 @media(max-width:360px){.gc-checkout .gc-cart-fields{grid-template-columns:1fr}}
+
+/* Cart and quote */
+.gc-checkout{--cart-ink:#14243c;--cart-muted:#53647a;--cart-line:#dce4ef;--cart-paper:#fff;--cart-accent:#a8203d;color:var(--cart-ink)}
+.gc-checkout .gc-cart-head{background:var(--cart-paper);border-bottom:1px solid var(--cart-line);padding-block:16px}
+.gc-checkout .gc-cart-scroll{background:#f4f6fa}
+.gc-checkout .gc-cart-layout{gap:0;padding:clamp(12px,3vw,24px)}
+.gc-checkout .gc-cart-layout:has(#gcReviewSection:not([hidden])){gap:12px}
+.gc-checkout .gc-cart-layout #gcItemsSection,.gc-checkout .gc-cart-layout .gc-section{border:1px solid var(--cart-line);border-radius:16px;padding:clamp(14px,3vw,22px);background:var(--cart-paper)}
+.gc-checkout #gcItemsSection > h3{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0;font-size:1rem}
+.gc-checkout .gc-item{gap:12px;padding-block:14px;border-color:#e7edf4}
+.gc-checkout .gc-item:first-child{border-top:0}
+.gc-checkout .gc-quote-item{gap:12px}
+.gc-checkout .gc-quote-item img{width:56px;height:56px;border-radius:10px;background:#f2f5f8}
+.gc-checkout .gc-quote-item strong{font-size:.9rem;line-height:1.3}
+.gc-checkout .gc-quote-item small{color:var(--cart-muted)}
+.gc-checkout .gc-item-side{gap:8px}
+.gc-checkout .gc-item .qty{display:inline-flex;align-items:center;gap:0;padding:0;border:1px solid var(--cart-line);border-radius:10px;background:#f7f9fc}
+.gc-checkout .gc-item .qty button{width:36px;min-width:36px;height:44px;border:0;background:transparent;box-shadow:none}
+.gc-checkout .gc-line-total small{display:none}
+.gc-checkout .gc-line-total b{color:var(--cart-ink);font-size:.95rem}
+.gc-checkout .gc-remove-item{width:44px;height:44px;border:0;background:transparent;color:var(--cart-muted);border-radius:10px}
+.gc-checkout .gc-remove-item:hover{background:#fff0f2;color:var(--cart-accent)}
+.gc-checkout #gcClear{min-height:44px;margin:8px 0 -8px;padding-inline:0;border:0;background:none;color:var(--cart-muted);font-size:.8rem;font-weight:650}
+.gc-checkout .gc-cart-bottom{justify-content:space-between;gap:10px;padding-inline:clamp(14px,3vw,24px);border-color:var(--cart-line);box-shadow:none}
+.gc-checkout .gc-cart-bottom strong{font-size:1.35rem}
+.gc-checkout .gc-cart-back{margin-top:-8px;color:var(--cart-accent)}
+.gc-checkout .gc-cart-fields select{background:#f7f9fc;border-color:var(--cart-line);border-radius:10px}
+.gc-checkout .gc-cart-summary{display:grid;gap:10px;min-width:0}
+.gc-checkout .gc-cart-summary:not(:has(> :not([hidden]))){display:none}
+.gc-checkout #gcCustomerDetails summary,.gc-checkout #gcQuoteDiscount summary{min-height:40px;align-content:center;color:var(--cart-muted);font-size:.86rem}
+.gc-checkout #gcQuoteDiscount{margin:0 0 8px}
+.gc-checkout #gcQuoteSummary .gc-price-breakdown{background:none;padding:0;margin:0 0 15px;gap:9px}
+.gc-checkout .gc-review-total{background:#edf2f8;border:0;border-radius:10px;margin:4px 0 0;padding:12px;font-size:1.05rem;color:var(--cart-ink)}
+.gc-checkout .gc-review-total dd{font-size:1.2rem}
+.gc-checkout .gc-cart-actions .btn,.gc-checkout .gc-cart-bottom .btn{border-radius:11px}
+.gc-checkout .gc-cart-actions .outline{background:#fff;border:1px solid var(--cart-line);color:var(--cart-ink)}
+.gc-checkout .gc-cart-actions .red,.gc-checkout .gc-cart-bottom .red{background:var(--cart-ink);border-color:var(--cart-ink);color:white}
+@media(min-width:760px){
+ .gc-checkout .gc-cart-layout:has(#gcReviewSection:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media(max-width:650px){
+ .gc-checkout .gc-item{grid-template-columns:minmax(0,1fr)}
+ .gc-checkout .gc-item-side{padding-inline-start:0}
+ .gc-checkout .gc-line-total{margin-left:auto}
+}
+.gc-checkout .gc-cart-layout #gcCustomerDetails{padding-block:0}
+.gc-checkout #gcCustomerDetails[open]{padding-bottom:14px}
+.gc-checkout #gcCustomerDetails summary{min-height:44px}
+.gc-checkout .gc-cart-summary .gc-cart-actions .btn.outline{background:#f7f9fc;border:1px solid var(--cart-line);color:var(--cart-ink)}
