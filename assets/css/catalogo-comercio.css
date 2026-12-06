@@ -2018,3 +2018,12 @@ footer.gc-store-footer {
 .gc-checkout #gcClear{margin-top:12px}
 .gc-checkout #gcQuoteStatus:empty{display:none}
 .gc-checkout .gc-pdf-discount :is(input,select){height:44px;padding:0 8px;font-size:16px;line-height:normal}
+
+.gc-checkout .gc-cart-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gc-cart-fields label{display:grid;gap:5px;font-size:.82rem;font-weight:700;color:#354761}
+.gc-cart-fields select{width:100%;min-width:0;min-height:44px;padding:0 8px;border:1px solid #cfd9e7;border-radius:9px;background:#fff;color:#142340;font-size:16px}
+.gc-cart-back{min-height:44px;padding:0 4px;margin:-6px 0 8px;background:none;border:0;color:#354761;font-size:.88rem;font-weight:700;cursor:pointer}
+.gc-checkout .gc-cart-settings .gc-cart-compare{margin-bottom:0}
+.gc-checkout #gcCustomerDetails{margin:0}
+.gc-checkout #gcQuoteSummary .gc-price-breakdown{margin-bottom:12px}
+@media(max-width:360px){.gc-checkout .gc-cart-fields{grid-template-columns:1fr}}
