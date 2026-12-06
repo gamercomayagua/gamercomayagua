@@ -52,7 +52,7 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var vendorPrice=confirmedVendorPrice(productCodes[p.id]);
  var useAdjustedPrice=vendorPrice>0;
  if(useAdjustedPrice){
-  regularPrice=vendorPrice*2;
+  regularPrice=vendorPrice*2.25;
   price=vendorPrice*1.5;
  }
  if(price!==null)price=Math.max(1,Math.round(price));
@@ -316,7 +316,7 @@ function promoBadge(p){
 }
 function productPrice(p){
  if(p.vendorOffer){
-  return '<span class="gc-old-price">NORMAL: '+money(p.regularPrice)+'</span><br><small>OFERTA:</small> '+money(p.price);
+  return '<span class="gc-v-price"><span class="gc-v-normal"><span>Normal</span> <del>'+money(p.regularPrice)+'</del></span><span class="gc-v-offer"><span>Oferta</span> '+money(p.price)+'</span></span>';
  }
  return (p.regularPrice>p.price?'<del class="gc-old-price">'+money(p.regularPrice)+'</del> ':'')+money(p.price);}
 var categoryIndex=new WeakMap(),storeCategoryKeys=new Set();
@@ -623,37 +623,6 @@ function deliveryLabel(q){
  return q.free?'Envío nacional gratis':'Envío nacional';
 }
 var paymentNames={transfer:'Transferencia / depósito',tigo:'Tigo Money',cod:'Pagar al recibir'};
-function buildMessage(items,q,customer){
- var total=q.prices[payMode];
- var lines=['*GAMER COMAYAGUA*','Solicitud de cotización','','*PRODUCTOS*',''];
- items.forEach(function(item,index){
-  lines.push(String(index+1)+'. '+item.p.name);
-  lines.push('   '+item.qty+' × '+money(item.p.price)+' = '+money(item.p.price*item.qty),'');
- });
- lines.push('*ENTREGA*',deliveryLabel(q));
- var fields=[['nombre','Cliente'],['telefono','Teléfono'],['departamento','Departamento'],['municipio','Municipio'],['direccion','Referencia']];
- fields.forEach(function(field){
-  var value=String(customer[field[0]]||'').trim();
-  if(value)lines.push(field[1]+': '+value);
- });
-
- lines.push('','*PAGO · '+paymentNames[payMode]+'*',
-  'Productos: '+money(q.subtotal),
-  'Envío: '+(q.shipping===null?'Por confirmar':money(q.shipping)));
- if(payMode==='tigo')lines.push(tigoFeeLabel+': '+tigoFeeAmount(q));
- if(payMode==='cod'&&total!==null){
-  lines.push('Comisión pago al recibir (15%): '+money(q.codFee));
- }
- lines.push('',total===null?'*TOTAL POR CONFIRMAR*':'*TOTAL: '+paymentAmount(total,payMode)+'*');
- if(payMode==='cod'&&total!==null){
-  lines.push('Anticipo: '+money(q.shipping+q.codFee),'Saldo al recibir: '+money(q.subtotal));
- }
- if(shippingMode==='local'){
-  lines.push('','Tarifa base desde Col. Piedras Bonitas. Los servicios adicionales se cotizan por separado.');
- }
- lines.push('','Gracias por su atención.');
- return lines.join('\n');
-}
 function customerData(draft){
  var fields={nombre:'customerName',telefono:'customerPhone',departamento:'customerDepartment',municipio:'customerMunicipality',direccion:'customerAddress'};
  var data=Object.fromEntries(Object.entries(fields).map(function(pair){return [pair[0],$(pair[1])?.value.trim()||''];}));
@@ -670,39 +639,18 @@ function quoteReference(now){
  var serial=Array.from(crypto.getRandomValues(new Uint8Array(3)),function(n){return n.toString(16).padStart(2,'0');}).join('').toUpperCase();
  return 'GC-'+parts.year+parts.month+parts.day+'-'+parts.hour+parts.minute+parts.second+'-'+serial;
 }
-function comparativeQuote(q){
- var options=[
-  ['Transferencia',q.prices.transfer,'Sin comisión'],
-  ['Tigo Money',q.prices.tigo],
-  ['Pagar al recibir',q.prices.cod,q.codAllowed?'Comisión del 15%: '+(q.codFee===null?'Por confirmar':money(q.codFee)):esc(q.codReason)]
- ];
- return '<section class="quote-compare"><h2>Comparativo de las 3 formas de pago</h2><div class="quote-methods">'+options.map(function(option,index){
-  var allowed=index!==2||q.codAllowed;
-  var amount=allowed?paymentAmount(option[1],index===1?'tigo':''):'No disponible';
-  return '<div class="box"><strong>'+option[0]+'</strong><b>'+amount+'</b>'+(index===1?tigoFeeLine(q):'<small>'+option[2]+'</small>')+
-    (index===2&&allowed&&q.prices.cod!==null?'<small>Anticipo: '+money(q.shipping+q.codFee)+' · Saldo al recibir: '+money(q.subtotal)+'</small>':'')+'</div>';
- }).join('')+'</div></section>';
-}
-function printQuote(items,q,comparative){
- var labels={transfer:'Transferencia',tigo:'Tigo Money',cod:'Pagar al recibir'},
- customer=customerData(),now=new Date(),reference=quoteReference(now),
- date=new Intl.DateTimeFormat('es-HN',{timeZone:'America/Tegucigalpa',dateStyle:'long',timeStyle:'short'}).format(now),
- rows=items.map(function(i){
-  return '<tr><td>'+esc(i.p.name)+'</td><td>'+i.qty+'</td><td>'+money(i.p.price)+'</td><td class="last">'+money(i.p.price*i.qty)+'</td></tr>';
- }).join('');
- var quoteLogo=logoUrl()?'<img class="quote-logo" alt="" src="'+esc(new URL(logoUrl(),location.href).href)+'">':'';
- var marks=watermarkMarkup('quotes');
- var win=window.open('','_blank');
- if(!win){toast('Permití ventanas emergentes para guardar la cotización');return;}
- var pay=labels[payMode],fee=payMode==='cod'?q.codFee:0;
- var subtotal=money(q.grossSubtotal),total=q.prices[payMode]===null?'Por confirmar':paymentAmount(q.prices[payMode],payMode);
- var shipping=q.shipping===null?'Por confirmar':q.shipping===0?'GRATIS':money(q.shipping);
- var customerInfo=[customer.nombre,customer.telefono,customer.departamento,customer.municipio,customer.direccion].filter(Boolean).map(esc).join(' · ');
- var comparison=comparative?comparativeQuote(q):'';
- var full='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+reference+' | Gamer Comayagua</title>'+
- '<style>'+(window.GC_MARKS?window.GC_MARKS.styles:'')+'*.gc-tigo-fee{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-variant-numeric:tabular-nums}.gc-tigo-fee strong{white-space:nowrap}.quote-methods .gc-tigo-fee{font-size:.75rem;color:#344764;margin-top:6px}*{box-sizing:border-box}.quote-logo{width:48px;height:48px;object-fit:contain;vertical-align:middle;margin-right:10px}.content{position:relative}.content> :not(.gc-watermark){position:relative;z-index:2}body{background:#eff3f8;color:#182847;font-family:Arial,Helvetica,sans-serif;margin:0;padding:24px;font-size:12px}.wrap{max-width:810px;margin:auto;background:white;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px #15253e1a}.head{background:#fff;color:#182847;border-bottom:4px solid #b8273c;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px}.brand{font-size:23px;font-weight:900;letter-spacing:.01em}.label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#afc4e3;margin-bottom:6px}.headerinfo{text-align:right;font-size:11px;line-height:1.7;color:#516482}.content{padding:30px 34px}.intro{display:flex;justify-content:space-between;gap:15px;margin-bottom:24px}.intro h1{font-size:22px;margin:2px 0 5px}.muted{color:#6e7e98}.badge{border:1px solid #cce5d8;color:#116b45;background:#f0f9f4;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:bold;align-self:flex-start}.table{width:100%;border-collapse:collapse;margin:14px 0 24px}.table thead{background:#edf2f8}.table th{text-align:left;font-size:10px;color:#516482;text-transform:uppercase;letter-spacing:.05em;padding:11px 9px}.table td{padding:12px 9px;border-bottom:1px solid #e8edf4;line-height:1.4}.table th:last-child,.table td.last{text-align:right}.n{color:#a4afbf;font-weight:bold;font-size:10px;margin-right:7px}.sumgrid{display:grid;grid-template-columns:1fr .95fr;gap:22px}.box{border:1px solid #e1e8f0;border-radius:11px;padding:16px}.boxtitle{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7384a0;font-weight:bold;margin:0 0 12px}.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}.line strong{text-align:right}.grand{background:#fae9ec;color:#901c2d;padding:15px 16px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:12px}.grand strong{font-size:21px}.data{font-size:11px;line-height:1.65;color:#536782;overflow-wrap:anywhere}.foot{margin-top:22px;padding-top:13px;border-top:1px solid #e5ebf3;color:#7e8ba0;font-size:10px;line-height:1.5}.quote-ref{display:block;font-size:15px;font-weight:bold;color:#182847}.quote-kind{display:block;font-weight:bold;color:#526683}.quote-compare{margin-top:16px;break-inside:avoid}.quote-compare h2{font-size:15px;margin:0 0 8px}.quote-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.quote-methods .box{padding:10px}.quote-methods b{display:block;font-size:17px;color:#9e1b33;margin:5px 0}.quote-methods small{display:block;line-height:1.4;margin-top:3px}.tools{text-align:center;padding-bottom:18px}.tools button{font-weight:bold;background:#df354c;color:white;border:0;border-radius:9px;padding:12px 21px;font-size:13px}.note{padding:9px 11px;background:#f6f8fb;border-radius:8px;color:#5f6e88;font-size:10px;margin-top:11px}@page{size:letter;margin:12mm}@media print{body{background:white;margin:0;padding:0}.wrap{max-width:none;box-shadow:none;border-radius:0}.head{padding:20px 24px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.content{padding:22px 24px}.tools{display:none}.grand{-webkit-print-color-adjust:exact;print-color-adjust:exact}.badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}.box,.grand,.intro,tbody tr{break-inside:avoid}}@media screen and (max-width:620px){body{padding:8px}.head{padding:14px;display:grid;gap:8px}.brand{font-size:17px}.quote-logo{width:34px;height:34px}.content{padding:12px}.intro{display:block}.badge{display:inline-block;margin:10px 0}.sumgrid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:5px}.sumgrid .box{padding:8px}.boxtitle{font-size:9px;margin-bottom:6px}.line{gap:4px;font-size:10px}.quote-compare h2{font-size:14px}.quote-methods{gap:4px}.quote-methods .box{padding:7px 5px;min-width:0;overflow-wrap:anywhere}.quote-methods strong{display:block;font-size:10px;line-height:1.25;min-height:2.5em}.quote-methods b{font-size:clamp(11px,3.1vw,16px);line-height:1.2;font-variant-numeric:tabular-nums}.quote-methods small{font-size:9px}.quote-ref{font-size:12px}.table td{padding:8px 5px;font-size:11px}.table th{padding:8px 5px;font-size:9px}.grand strong{font-size:19px}.headerinfo{font-size:10px;text-align:left}.table{margin-bottom:14px}.table td:not(:first-child){white-space:nowrap}.data{font-size:10px}}</style>'+
- '</head><body><div class="tools"><button type="button" onclick="window.print()">Imprimir / Guardar PDF</button></div><div class="wrap"><header class="head"><div><div class="brand">'+quoteLogo+'GAMER COMAYAGUA</div></div><div class="headerinfo"><span class="quote-kind">'+(comparative?'Cotización · 3 formas de pago':'Cotización')+'</span><span class="quote-ref">'+reference+'</span><time datetime="'+now.toISOString()+'">'+esc(date)+' · Honduras</time></div></header><main class="content">'+marks+'<div class="intro"><div><h1>Cotización</h1></div></div><table class="table"><thead><tr><th>Producto</th><th>Cant.</th><th>Unitario</th><th>Importe</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sumgrid"><div class="box"><div class="boxtitle">ENTREGA Y CLIENTE</div><div class="data"><strong>'+esc(deliveryLabel(q))+'</strong><br>Costo de envío: '+shipping+'<br><br>'+(customerInfo||'Datos de entrega pendientes de confirmar')+'</div></div><div class="box"><div class="boxtitle">RESUMEN DEL PEDIDO</div><div class="line"><span>Productos</span><strong>'+subtotal+'</strong></div>'+(q.discount?'<div class="line"><span>Descuento</span><strong>− '+money(q.discount)+'</strong></div><div class="line"><span>Productos con descuento</span><strong>'+money(q.subtotal)+'</strong></div>':'')+'<div class="line"><span>Envío</span><strong>'+shipping+'</strong></div>'+(comparative?'':'<div class="line"><span>Forma de pago</span><strong>'+pay+'</strong></div>'+(payMode==='tigo'?'<div class="line gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>':'<div class="line"><span>Comisión'+(payMode==='cod'?' (15%)':'')+'</span><strong>'+(fee===null?'Por confirmar':money(fee))+'</strong></div>')+'<div class="grand"><span>TOTAL</span><strong>'+total+'</strong></div>')+'</div></div>'+comparison+'<p class="note">Los precios y existencias se confirman al realizar el pedido. '+(!comparative&&payMode==='cod'&&q.prices.cod!==null?'Anticipo: '+money(q.shipping+q.codFee)+' · Saldo al recibir: '+money(q.subtotal)+'. ':'')+'Consulta o confirma tu pedido por WhatsApp al +504 3151-7755.</p><footer class="foot">Gamer Comayagua · Envíos a toda Honduras · Este documento no constituye una factura ni una confirmación de existencias.</footer></main></div></body></html>';
- win.document.open();win.document.write(full);win.document.close();
+function quoteDocument(items,q,customer,draft){
+ var now=draft.date;
+ var details=[['Entrega',deliveryLabel(q)],['Cliente',customer.nombre],['Celular',customer.telefono],['Departamento',customer.departamento],['Municipio',customer.municipio],['Dirección',customer.direccion]];
+ var totals=[['Productos',money(q.grossSubtotal)]];
+ if(q.discount)totals.push(['Descuento','− '+money(q.discount)],['Productos con descuento',money(q.subtotal)]);
+ totals.push(['Envío',money(q.shipping)],['Forma de pago',paymentNames[payMode]]);
+ if(payMode==='tigo')totals.push([tigoFeeLabel,tigoFeeAmount(q)]);
+ if(payMode==='cod')totals.push(['Comisión de pago',money(q.codFee)],['Anticipo',money(q.shipping+q.codFee)],['Saldo al recibir',money(q.subtotal)]);
+ return {reference:draft.reference,
+  date:new Intl.DateTimeFormat('es-HN',{timeZone:'America/Tegucigalpa',dateStyle:'medium',timeStyle:'short'}).format(now),
+  items:items.map(function(item){return [item.p.name,item.qty+' × '+money(item.p.price),money(Math.round(item.p.price*100)*item.qty/100)];}),
+  details:details.filter(function(field){return field[1];}),totals:totals,total:paymentAmount(q.prices[payMode],payMode)};
 }
 function showBankAccounts(root){
  var groups=[
@@ -764,70 +712,73 @@ function showBankAccounts(root){
 ['bankTop','bankNav'].forEach(function(id){$(id).onclick=function(){showBankAccounts(document.body);};});
 function cartView(refresh){
  var previous=refresh===true?customerData(true):null;
+ if(!previous||!cartView.draft){
+  var date=new Date();
+  cartView.draft={date:date,reference:quoteReference(date)};
+ }
  var removed=previous?cartView.removed:null;
  cartView.removed=removed;
  var previousScroll=previous?$('gcCartScroll')?.scrollTop||0:0;
  var previousSearch=previous?$('gcLocalSearch')?.value||'':'';
  var previousPdfDiscount=previous?[$('gcPdfDiscountMode')?.value,$('gcPdfDiscountValue')?.value]:null;
  var previousTab=previous?$('gcCartTabs')?.querySelector('[aria-pressed=true]')?.dataset.cartTarget:null;
- var previousPanels=previous?['gcPaymentCompare'].filter(function(id){return $(id)?.open;}):[];
+ var previousPanels=previous?['gcPaymentCompare','gcCustomerDetails','gcQuoteDiscount'].filter(function(id){return $(id)?.open;}):[];
  currentDialog='cart';
  var root=wrap(`<div class="gc-checkout"><header class="gc-cart-head"><img alt="" src="${esc(logoUrl())}"><div><h2>Mi cotización</h2><p id="gcCartCount"></p></div></header>
  <div class="gc-cart-scroll" id="gcCartScroll">
-  <label class="gc-step-picker">Paso de la cotización<select id="gcStepSelect"></select></label>
   <nav class="gc-cart-jumps" id="gcCartTabs" aria-label="Secciones de la cotización">
    <button class="btn outline" type="button" data-cart-target="gcItemsSection">Productos</button>
-   <button class="btn outline" type="button" data-cart-target="gcDeliverySection">Envío</button>
-   <button class="btn outline" type="button" data-cart-target="gcPaymentSection">Pago</button>
-   <button class="btn outline" type="button" data-cart-target="gcCustomerDetails">Datos</button>
-   <button class="btn outline" type="button" data-cart-target="gcQuoteTools">PDF</button>
-   <button class="btn outline" type="button" data-cart-target="gcReviewSection">Revisar</button>
+   <button class="btn outline" type="button" data-cart-target="gcDeliverySection">Entrega y pago</button>
+   <button class="btn outline" type="button" data-cart-target="gcReviewSection">Compartir</button>
   </nav>
 <div class="gc-cart-layout"><div class="gc-cart-main">
-<section class="gc-section" id="gcItemsSection"><h3>Productos</h3><div class="gc-cart-undo" id="gcCartUndo" hidden><span role="status">Producto quitado</span><button type="button" class="btn outline">Deshacer</button></div><div id="gcCartItems"></div></section>
-<section class="gc-section" id="gcDeliverySection"><h3>Entrega y envío</h3><div class="gc-ship-choices"><label><input type="radio" name="gcShipping" value="national"><span>Envío nacional <small>L 110 (o gratis si aplica)</small></span></label><label><input type="radio" name="gcShipping" value="local"><span>Comayagua y alrededores <small>Tarifa según destino</small></span></label><label><input type="radio" name="gcShipping" value="pickup"><span>Retiro en tienda <small>Sin costo</small></span></label></div><div id="gcLocalField" class="gc-local-chooser" hidden>
+<section class="gc-section" id="gcItemsSection" data-cart-group="gcItemsSection"><h3>Productos</h3><div class="gc-cart-undo" id="gcCartUndo" hidden><span role="status">Producto quitado</span><button type="button" class="btn outline">Deshacer</button></div><div id="gcCartItems"></div><button id="gcClear" type="button" class="btn outline">Vaciar carrito</button></section>
+<section class="gc-section" id="gcDeliverySection" data-cart-group="gcDeliverySection"><h3>Entrega y envío</h3><div class="gc-ship-choices"><label><input type="radio" name="gcShipping" value="national"><span>Envío nacional <small>L 110 (o gratis si aplica)</small></span></label><label><input type="radio" name="gcShipping" value="local"><span>Comayagua y alrededores <small>Tarifa según destino</small></span></label><label><input type="radio" name="gcShipping" value="pickup"><span>Retiro en tienda <small>Sin costo</small></span></label></div><div id="gcLocalField" class="gc-local-chooser" hidden>
  <div class="gc-local-fields"><label for="gcLocalSearch">Buscar barrio, colonia o destino<input id="gcLocalSearch" type="search" placeholder="Ej. Lomas del Río, Suyapa, Lejamaní" autocomplete="off"></label>
  <label for="gcLocalZone">Zona de entrega<select id="gcLocalZone"><option value="">Seleccioná un destino</option></select></label></div>
  <div id="gcLocalSummary" class="gc-local-summary" aria-live="polite"><div><strong id="gcLocalName">Elegí tu zona de entrega</strong><span id="gcLocalPlace">El costo se agrega a tu cotización.</span></div><b id="gcLocalCost" hidden></b></div>
  <details class="gc-local-terms"><summary>Condiciones de entrega local</summary><p>Salida desde Col. Piedras Bonitas. Incluye 10 min de cortesía. Si solicitás espera adicional (L 15–20), una parada extra (L 15 en la ciudad o L 20 fuera) o entrega calle adentro en Jarín (L 5–10), acordaremos el cargo antes del cobro. Sin servicio local en Siguatepeque ni La Libertad.</p></details>
 </div></section>
-<section class="gc-section" id="gcCustomerDetails"><h3 id="gcCustomerHeading">Datos de entrega</h3><div class="gc-customer-grid">
- <label>Nombre<input id="customerName" placeholder="Nombre del cliente" autocomplete="name" maxlength="100"></label>
- <label>Celular<input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+504..." maxlength="30"></label>
- <label id="gcDepartmentField">Departamento<select id="customerDepartment"></select></label>
- <label id="gcMunicipalityField">Municipio<select id="customerMunicipality"></select></label>
- <label id="gcAddressField" class="gc-full"><span id="gcAddressLabel">Barrio, colonia o referencia</span><input id="customerAddress" maxlength="160" placeholder="Dirección para la entrega"></label>
-</div></section></div>
+</div>
 <aside class="gc-cart-summary">
- <section class="gc-section" id="gcPaymentSection"><h3>Forma de pago</h3>
+ <section class="gc-section" id="gcPaymentSection" data-cart-group="gcDeliverySection"><h3>Forma de pago</h3>
   <div class="gc-pay-choices"><label><input type="radio" name="gcPayment" value="transfer"> Transferencia</label><label><input type="radio" name="gcPayment" value="tigo"> Tigo Money</label><label><input type="radio" name="gcPayment" value="cod"> Pagar al recibir</label></div>
   <dl id="gcPriceBreakdown" class="gc-price-breakdown"></dl>
   <p id="gcSelectedTotal" class="gc-payment-note"></p><button type="button" id="gcPaymentBanks" class="btn outline gc-payment-banks">Ver datos de pago</button>
   <details class="gc-cart-compare" id="gcPaymentCompare"><summary>Comparar las formas de pago</summary><div id="gcCompare"></div></details>
  </section>
- <section class="gc-section" id="gcQuoteTools"><h3>PDF y otras acciones</h3>
-  <fieldset class="gc-pdf-discount"><legend>Descuento para el PDF</legend>
-   <label>Aplicar por<select id="gcPdfDiscountMode"><option value="percent">Porcentaje (%)</option><option value="amount">Precio final de productos (L)</option></select></label>
-   <label>Valor<input type="number" id="gcPdfDiscountValue" inputmode="decimal" step="0.01" min="0" placeholder="Sin descuento" aria-describedby="gcPdfDiscountHelp"></label>
-   <small id="gcPdfDiscountHelp">Se aplica solo al PDF. El envío y las comisiones se calculan aparte.</small>
-  </fieldset>
-  <div class="gc-cart-actions"><button type="button" id="gcPrint" class="btn gc-quote-button">Cotización en PDF<small>Pago seleccionado</small></button><button type="button" id="gcPrintCompare" class="btn gc-quote-button">Comparativa en PDF<small>3 formas de pago</small></button><button type="button" id="gcBank" class="btn outline">Datos de pago</button><button type="button" id="gcClear" class="btn outline">Vaciar carrito</button></div>
- </section>
- <section class="gc-section" id="gcReviewSection" hidden>
-  <h3>Revisá tu cotización</h3>
-  <dl class="gc-review-context">
-   <div><dt>Entrega</dt><dd id="gcReviewDelivery"></dd><button type="button" class="btn outline" data-review-edit="gcDeliverySection" aria-label="Cambiar entrega">Cambiar</button></div>
-   <div><dt>Pago</dt><dd id="gcReviewPayment"></dd><button type="button" class="btn outline" data-review-edit="gcPaymentSection" aria-label="Cambiar forma de pago">Cambiar</button></div>
-  </dl>
+ <details class="gc-section" id="gcCustomerDetails" data-cart-group="gcDeliverySection"><summary id="gcCustomerHeading">Datos de entrega (opcional)</summary><div class="gc-customer-grid">
+ <label>Nombre<input id="customerName" placeholder="Nombre del cliente" autocomplete="name" maxlength="100"></label>
+ <label>Celular<input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+504..." maxlength="30"></label>
+ <label id="gcDepartmentField">Departamento<select id="customerDepartment"></select></label>
+ <label id="gcMunicipalityField">Municipio<select id="customerMunicipality"></select></label>
+ <label id="gcAddressField" class="gc-full"><span id="gcAddressLabel">Barrio, colonia o referencia</span><input id="customerAddress" maxlength="160" placeholder="Dirección para la entrega"></label>
+</div></details>
+ <section class="gc-section" id="gcReviewSection" data-cart-group="gcReviewSection" hidden>
+  <h3>Revisá y compartí</h3>
+  <p id="gcQuoteContext" class="gc-quote-context"></p>
+  <p id="gcQuoteCustomer" class="gc-quote-context" hidden></p>
+  <details id="gcQuoteDiscount"><summary>Aplicar descuento</summary>
+   <fieldset class="gc-pdf-discount" aria-label="Descuento de la cotización">
+    <label>Aplicar por<select id="gcPdfDiscountMode"><option value="percent">Porcentaje (%)</option><option value="amount">Precio final (L)</option></select></label>
+    <label>Valor<input type="text" id="gcPdfDiscountValue" inputmode="decimal" maxlength="14" placeholder="Sin descuento"></label>
+   </fieldset>
+  </details>
   <dl class="gc-price-breakdown" id="gcReviewBreakdown"></dl>
+  <div class="gc-cart-actions">
+   <button type="button" id="gcSharePdf" class="btn red">Compartir PDF</button>
+   <button type="button" id="gcDownloadPdf" class="btn outline">Descargar PDF</button>
+   <button type="button" id="gcDownloadPng" class="btn outline">Descargar PNG</button>
+  </div>
+  <p id="gcQuoteStatus" class="hint" role="status"></p>
  </section>
- <p class="hint">Los importes son de referencia y están sujetos a existencias y confirmación de Gamer Comayagua.</p>
 </aside></div></div>
-<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong><small id="gcQuickBreakdown"></small></div><button type="button" id="gcWhatsapp" class="btn red">Continuar por WhatsApp</button></footer>
+<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong></div><button type="button" id="gcCartNext" class="btn red">Elegir entrega y pago</button></footer>
 </div>`);
 var itemsBox=root.querySelector('#gcCartItems'),compare=root.querySelector('#gcCompare'),
  breakdown=root.querySelector('#gcPriceBreakdown'),paymentNote=root.querySelector('#gcSelectedTotal'),
- whatsapp=root.querySelector('#gcWhatsapp'),
+ nextButton=root.querySelector('#gcCartNext'),
+ discountInput=root.querySelector('#gcPdfDiscountValue'),discountMode=root.querySelector('#gcPdfDiscountMode'),quoteStatus=root.querySelector('#gcQuoteStatus'),
  localField=root.querySelector('#gcLocalField'),localSearch=root.querySelector('#gcLocalSearch'),localSelect=root.querySelector('#gcLocalZone'),
  localName=root.querySelector('#gcLocalName'),localPlace=root.querySelector('#gcLocalPlace'),localCost=root.querySelector('#gcLocalCost');
 function fillLocations(){
@@ -855,7 +806,7 @@ function updateDeliveryFields(){
  root.querySelector('#gcDepartmentField').hidden=!national;
  root.querySelector('#gcMunicipalityField').hidden=!national;
  root.querySelector('#gcAddressField').hidden=!national&&!local;
- root.querySelector('#gcCustomerHeading').textContent=local||national?'Datos de entrega':'Datos de contacto';
+ root.querySelector('#gcCustomerHeading').textContent=local||national?'Datos de entrega (opcional)':'Datos de contacto (opcional)';
  root.querySelector('#gcAddressLabel').textContent=local?'Dirección y referencia':'Barrio, colonia o referencia';
  root.querySelector('#customerAddress').placeholder=local?'Ej. Casa azul frente al parque':'Dirección para la entrega';
  localName.textContent=zone?zone.name:'Elegí tu zona de entrega';
@@ -880,6 +831,7 @@ function itemRender(){
  undo.hidden=!removed;
  itemsBox.replaceChildren();
  var items=cartItems(),count=items.reduce(function(sum,i){return sum+i.qty;},0);
+ root.querySelector('#gcClear').hidden=!items.length;
  root.querySelector('#gcCartCount').textContent=count===1?'1 artículo':count+' artículos';
  root.querySelector('#gcCartScroll').classList.toggle('gc-cart-empty',!items.length);
  if(!items.length){
@@ -916,79 +868,53 @@ function itemRender(){
   itemsBox.appendChild(row.firstElementChild);
  });
 }
-function totalsRender(){var items=cartItems(),q=calc(items,shippingMode);if(q.zone)localCost.textContent=q.shipping===0?'Envío gratis':money(q.shipping);
-var cod=root.querySelector('input[name=gcPayment][value=cod]');cod.disabled=!q.codAllowed;if(!q.codAllowed&&payMode==='cod')payMode='transfer';
+function totalsRender(){var items=cartItems(),base=calc(items,shippingMode);
+var discount=quoteDiscountCents(discountInput.value,discountMode.value,base.subtotal);
+var q=discount?calc(items,shippingMode,discount):base;if(q.zone)localCost.textContent=q.shipping===0?'Envío gratis':money(q.shipping);
+var cod=root.querySelector('input[name=gcPayment][value=cod]');cod.disabled=!base.codAllowed;if(cod.disabled&&payMode==='cod')payMode='transfer';
 root.querySelector('input[name=gcPayment][value='+payMode+']').checked=true;
 var chosen=q.prices[payMode],fee=payMode==='cod'?q.codFee:0;
 var needsZone=q.shipping===null;
 compare.innerHTML=paymentRows(q);
-breakdown.innerHTML='<div><dt>Subtotal de productos</dt><dd>'+money(q.subtotal)+'</dd></div><div><dt>Envío</dt><dd>'+(needsZone?'Pendiente de zona':q.shipping===0?(shippingMode==='pickup'?'Sin costo':'Gratis'):money(q.shipping))+'</dd></div>'+(payMode==='tigo'?'<div><dt>'+tigoFeeLabel+'</dt><dd>'+tigoFeeAmount(q)+'</dd></div>':'<div><dt>Comisión de pago</dt><dd>'+(fee===null?'Por calcular':fee===0?'Sin comisión':money(fee))+'</dd></div>');
+breakdown.innerHTML='<div><dt>Subtotal de productos</dt><dd>'+money(q.grossSubtotal)+'</dd></div>'+(q.discount?'<div><dt>Descuento</dt><dd>− '+money(q.discount)+'</dd></div>':'')+'<div><dt>Envío</dt><dd>'+(needsZone?'Pendiente de zona':q.shipping===0?(shippingMode==='pickup'?'Sin costo':'Gratis'):money(q.shipping))+'</dd></div>'+(payMode==='tigo'?'<div><dt>'+tigoFeeLabel+'</dt><dd>'+tigoFeeAmount(q)+'</dd></div>':'<div><dt>Comisión de pago</dt><dd>'+(fee===null?'Por calcular':fee===0?'Sin comisión':money(fee))+'</dd></div>');
 var review=root.querySelector('#gcReviewBreakdown');
 review.innerHTML=breakdown.innerHTML+'<div class="gc-review-total"><dt>Total</dt><dd>'+paymentAmount(chosen,payMode)+'</dd></div>';
 if(payMode==='cod'&&chosen!==null)review.insertAdjacentHTML('beforeend','<div><dt>Anticipo</dt><dd>'+money(q.shipping+fee)+'</dd></div><div><dt>Saldo al recibir</dt><dd>'+money(q.subtotal)+'</dd></div>');
-root.querySelector('#gcReviewDelivery').textContent=deliveryLabel(q);
-root.querySelector('#gcReviewPayment').textContent=paymentNames[payMode];
-paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el total.':payMode==='cod'?'Anticipo '+money(q.shipping+fee)+' · Saldo al recibir '+money(q.subtotal):'';
+root.querySelector('#gcQuoteContext').textContent=deliveryLabel(q)+' · '+paymentNames[payMode];
+var contact=root.querySelector('#gcQuoteCustomer');
+contact.textContent=Object.values(customerData()).filter(Boolean).join(' · ');
+contact.hidden=!contact.textContent;
+paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el total.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
 paymentNote.hidden=!paymentNote.textContent;
-root.querySelector('#gcQuickLabel').textContent=needsZone?'Subtotal sin envío':payMode==='transfer'?'Total con transferencia':payMode==='tigo'?'Total con Tigo Money':'Total con pago al recibir';
+root.querySelector('#gcQuickLabel').textContent=chosen===null?'Subtotal sin envío ni comisión':'Total';
 root.querySelector('#gcQuickTotal').textContent=chosen===null?money(q.subtotal):paymentAmount(chosen,payMode);
-root.querySelector('#gcQuickBreakdown').textContent='Productos '+money(q.subtotal)+' · '+(needsZone?'Envío por calcular':q.shipping===0?(shippingMode==='pickup'?'Retiro sin costo':'Envío gratis'):'Envío '+money(q.shipping));
-whatsapp.disabled=!items.length;
-whatsapp.textContent=needsZone?'Elegir zona de entrega':nextSteps[activeTab]?.label||(activeTab==='gcReviewSection'?'Continuar por WhatsApp':'Revisar cotización');
-return q;}
+nextButton.disabled=!items.length;
+nextButton.textContent=activeTab==='gcItemsSection'?'Elegir entrega y pago':'Revisar y compartir';
+quoteStatus.textContent=discount===null?'Ingresá un descuento válido.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
+return {items:items,q:q,discount:discount};}
 root.querySelectorAll('input[name=gcShipping]').forEach(function(input){input.checked=input.value===shippingMode;input.onchange=function(){shippingMode=this.value;updateDeliveryFields();totalsRender();};});
 root.querySelectorAll('input[name=gcPayment]').forEach(function(input){input.checked=input.value===payMode;input.onchange=function(){payMode=this.value;totalsRender();};});
 if(window.GC_HONDURAS)window.GC_HONDURAS.bind(root.querySelector('#customerDepartment'),root.querySelector('#customerMunicipality'));
 else {root.querySelector('#customerDepartment').outerHTML='<input id="customerDepartment" placeholder="Departamento">';root.querySelector('#customerMunicipality').outerHTML='<input id="customerMunicipality" placeholder="Municipio">';}
 root.querySelector('#gcClear').onclick=function(){if(!cartItems().length||!window.confirm('¿Vaciar todos los productos de la cotización?'))return;cartView.removed=removed=null;cart=Object.create(null);saveCart();itemRender();totalsRender();};
-whatsapp.onclick=function(){var items=cartItems();if(!items.length)return;var q=totalsRender();if(shippingMode==='local'&&!q.zone){showCartTab('gcDeliverySection');localSelect.focus();return;}if(activeTab!=='gcReviewSection'){showCartTab(nextSteps[activeTab]?.id||'gcReviewSection');return;}if(!catalogReady){toast('Espera a que se actualicen los precios.');return;}var url='https://wa.me/'+PHONE+'?text='+encodeURIComponent(buildMessage(items,q,customerData()));window.open(url,'_blank','noopener');};
-function pdfDiscountCents(raw,mode,subtotal){
+function quoteDiscountCents(raw,mode,subtotal){
+ raw=raw.trim();
  if(raw==='')return 0;
- var value=Number(raw),gross=Math.round(subtotal*100);
+ if(!/^\d+(?:[.,]\d{0,2})?$/.test(raw))return null;
+ var value=Number(raw.replace(',','.')),gross=Math.round(subtotal*100);
  if(!Number.isFinite(value)||value<0)return null;
  if(mode==='percent')return value<=100?Math.round(gross*value/100):null;
  var target=Math.round(value*100);
  return target<=gross?gross-target:null;
 }
-function openQuote(comparative){
- if(!catalogReady){toast('Espera a que se actualicen los precios.');return;}
- var items=cartItems();
- if(!items.length){toast('Primero agregá productos');return;}
- var q=totalsRender();
- if(shippingMode==='local'&&!q.zone){toast('Elegí el destino antes de imprimir');showCartTab('gcDeliverySection');localSelect.focus();return;}
- var discountInput=root.querySelector('#gcPdfDiscountValue');
- var discount=pdfDiscountCents(discountInput.value,root.querySelector('#gcPdfDiscountMode').value,q.subtotal);
- if(discount===null||discountInput.validity.badInput){
-  toast('Ingresá un porcentaje de 0 a 100 o un monto que no supere el subtotal.');
-  discountInput.focus();
-  return;
- }
- printQuote(items,discount?calc(items,shippingMode,discount):q,comparative);
-}
-root.querySelector('#gcPrint').onclick=function(){openQuote(false);};
-root.querySelector('#gcPrintCompare').onclick=function(){openQuote(true);};
-['gcBank','gcPaymentBanks'].forEach(function(id){root.querySelector('#'+id).onclick=function(){showBankAccounts(root);};});
+discountInput.oninput=discountMode.onchange=totalsRender;
 var cartTabs=Array.from(root.querySelectorAll('[data-cart-target]'));
-var activeTab=previousTab||'gcItemsSection';
-var nextSteps={
- gcItemsSection:{id:'gcDeliverySection',label:'Elegir envío'},
- gcDeliverySection:{id:'gcPaymentSection',label:'Elegir pago'},
- gcPaymentSection:{id:'gcCustomerDetails',label:'Datos de entrega'},
- gcCustomerDetails:{id:'gcReviewSection',label:'Revisar cotización'}
-};
-var stepSelect=root.querySelector('#gcStepSelect');
-cartTabs.forEach(function(button,index){
- stepSelect.add(new Option((index+1)+' de '+cartTabs.length+' · '+button.textContent,button.dataset.cartTarget));
-});
-stepSelect.onchange=function(){showCartTab(stepSelect.value);};
+var activeTab=cartTabs.some(function(tab){return tab.dataset.cartTarget===previousTab;})?previousTab:'gcItemsSection';
 function showCartTab(id){
  activeTab=id;
- stepSelect.value=id;
- cartTabs.forEach(function(button){
-  var active=button.dataset.cartTarget===id;
-  button.setAttribute('aria-pressed',String(active));
-  root.querySelector('#'+button.dataset.cartTarget).hidden=!active;
- });
+ cartTabs.forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.cartTarget===id));});
+ root.querySelectorAll('[data-cart-group]').forEach(function(section){section.hidden=section.dataset.cartGroup!==id;});
+ root.querySelector('.gc-cart-bottom').hidden=id==='gcReviewSection';
  root.querySelector('#gcCartScroll').scrollTop=0;
  totalsRender();
 }
@@ -996,13 +922,46 @@ cartTabs.forEach(function(button){
  button.setAttribute('aria-controls',button.dataset.cartTarget);
  button.onclick=function(){showCartTab(button.dataset.cartTarget);};
 });
-root.querySelectorAll('[data-review-edit]').forEach(function(button){
- button.onclick=function(){
-  var section=button.dataset.reviewEdit;
-  showCartTab(section);
-  (stepSelect.getClientRects().length?stepSelect:cartTabs.find(function(tab){return tab.dataset.cartTarget===section;}))?.focus({preventScroll:true});
- };
-});
+nextButton.onclick=function(){
+ if(activeTab==='gcItemsSection'){showCartTab('gcDeliverySection');return;}
+ if(shippingMode==='local'&&!localDestination()){localSelect.focus();return;}
+ showCartTab('gcReviewSection');
+};
+var exportButtons=['gcSharePdf','gcDownloadPdf','gcDownloadPng'].map(function(id){return root.querySelector('#'+id);});
+async function exportQuote(format,share){
+ var result=totalsRender(),q=result.q;
+ if(!catalogReady){quoteStatus.textContent='Esperá a que se actualice el catálogo.';return;}
+ if(!result.items.length){quoteStatus.textContent='Agregá un producto para preparar la cotización.';return;}
+ if(q.shipping===null){showCartTab('gcDeliverySection');localSelect.focus();return;}
+ if(result.discount===null){root.querySelector('#gcQuoteDiscount').open=true;discountInput.focus();return;}
+ if(q.prices[payMode]===null)return;
+ var quote=quoteDocument(result.items,q,customerData(),cartView.draft);
+ exportButtons.forEach(function(button){button.disabled=true;});
+ quoteStatus.textContent='Preparando cotización…';
+ try{
+  var file=await window.GC_EXPORT.quoteFile(quote,format);
+  if(!root.isConnected)return;
+  if(share&&navigator.share&&navigator.canShare?.({files:[file]})){
+   try{
+    await navigator.share({files:[file]});
+    quoteStatus.textContent='';
+    return;
+   }catch(error){
+    if(error.name==='AbortError'){
+     quoteStatus.textContent='También podés descargar el PDF y adjuntarlo en la app.';
+     return;
+    }
+   }
+  }
+  window.GC_EXPORT.saveFile(file);
+  quoteStatus.textContent=share?'PDF descargado. Adjuntalo en la app que prefieras.':'';
+ }catch(error){quoteStatus.textContent='No se pudo generar el archivo. Probá de nuevo.';}
+ finally{exportButtons.forEach(function(button){button.disabled=false;});}
+}
+exportButtons[0].onclick=function(){exportQuote('pdf',true);};
+exportButtons[1].onclick=function(){exportQuote('pdf',false);};
+exportButtons[2].onclick=function(){exportQuote('png',false);};
+root.querySelector('#gcPaymentBanks').onclick=function(){showBankAccounts(root);};
 itemRender();open(root,'cart');showCartTab(activeTab);
 if(previous){
  if(previousPdfDiscount?.[0]){
@@ -1014,6 +973,7 @@ if(previous){
  $('customerName').value=previous.nombre;$('customerPhone').value=previous.telefono;
  $('customerDepartment').value=previous.departamento;$('customerDepartment').dispatchEvent(new Event('change'));
  $('customerMunicipality').value=previous.municipio;$('customerAddress').value=previous.direccion;
+ totalsRender();
 }}
 async function fetchStatic(){var meta=await fetch('data/meta.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Catálogo no disponible');return r.json();});
 var chunks=await Promise.all(meta.parts.map(function(path){return fetch(path,{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error('Archivo faltante: '+path);return r.json();});}));
