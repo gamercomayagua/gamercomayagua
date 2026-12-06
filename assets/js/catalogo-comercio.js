@@ -316,7 +316,7 @@ function promoBadge(p){
 }
 function productPrice(p){
  if(p.vendorOffer){
-  return '<span class="gc-v-price"><span class="gc-v-normal"><span>Normal</span> <del>'+money(p.regularPrice)+'</del></span><span class="gc-v-offer"><span>Oferta</span> '+money(p.price)+'</span></span>';
+  return '<span class="gc-v-price"><span class="gc-v-offer"><span class="gc-sr-only">Precio de oferta: </span>'+money(p.price)+'</span><span class="gc-v-normal"><span class="gc-sr-only">Precio normal: </span><del>'+money(p.regularPrice)+'</del></span></span>';
  }
  return (p.regularPrice>p.price?'<del class="gc-old-price">'+money(p.regularPrice)+'</del> ':'')+money(p.price);}
 var categoryIndex=new WeakMap(),storeCategoryKeys=new Set();
