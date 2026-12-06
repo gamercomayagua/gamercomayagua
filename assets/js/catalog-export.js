@@ -549,10 +549,10 @@ async function downloadProduct(product,options){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  }finally{canvas.width=canvas.height=1;}
 }
-function quotePages(quote,paginated,logo){
+function quotePages(quote,paginated,logo,marks){
  const width=816, pageHeight=1056, margin=44, right=width-margin, inner=right-margin;
  const ink='#14243c', muted='#52647a', line='#dce5ef', soft='#f4f7fb', accent='#a6203a';
- const contentTop=164, tableHeader=38, contentEnd=pageHeight-78;
+ const contentTop=164, tableHeader=36, contentEnd=pageHeight-110;
  const measure=document.createElement('canvas').getContext('2d');
  function wrapText(text,font,max){
   measure.font=font;
@@ -587,7 +587,7 @@ function quotePages(quote,paginated,logo){
  return plan.map((page,index)=>{
   const isLast=index===plan.length-1;
   const panelY=contentTop+(page.rows.length?tableHeader+page.height+22:0);
-  const height=paginated?pageHeight:panelY+panelsHeight+78;
+  const height=paginated?pageHeight:panelY+panelsHeight+110;
   const scale=Math.min(paginated?1.5:1.3,15360/height,Math.sqrt(12000000/(height*width)));
   const output=document.createElement('canvas');
   output.width=Math.round(width*scale);
@@ -603,25 +603,24 @@ function quotePages(quote,paginated,logo){
    ctx.fillStyle=line;ctx.fillRect(x,y,w,1);
   }
   ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
-  ctx.fillStyle=accent;ctx.fillRect(0,0,width,5);
-  if(logo)picture(ctx,logo,margin,28,52,52);
-  write('GAMER COMAYAGUA',logo?margin+66:margin,51,{font:'bold 21px Arial'});
-  write('WhatsApp +504 3151-7755',logo?margin+66:margin,75,{font:'15px Arial',color:muted});
-  write('Cotización',right,51,{font:'bold 30px Arial',align:'right'});
-  write(quote.date,right,75,{font:'15px Arial',color:muted,align:'right'});
-  rule(margin,103,inner);
-  write(quote.reference,margin,131,{font:'bold 16px Arial',color:muted});
-  if(plan.length>1)write('Página '+(index+1)+' de '+plan.length,right,131,{font:'15px Arial',color:muted,align:'right'});
+  if(logo)picture(ctx,logo,margin,24,54,54);
+  write('GAMER COMAYAGUA',logo?margin+64:margin,58,{font:'bold 24px Arial'});
+  write('Cotización',right,34,{font:'bold 14px Arial',color:muted,align:'right'});
+  write(quote.reference,right,55,{font:'bold 17px Arial',align:'right'});
+  write(quote.date+' · Honduras',right,76,{font:'14px Arial',color:muted,align:'right'});
+  ctx.fillStyle='#b8273c';ctx.fillRect(margin,96,inner,4);
+  markPhoto(ctx,marks,{x:margin,y:112,w:inner,h:Math.max(1,Math.min(height-220,(isLast?panelY+panelsHeight:contentTop+tableHeader+page.height)-112))});
+  write('Cotización',margin,143,{font:'bold 27px Arial'});
+  if(plan.length>1)write('Página '+(index+1)+' de '+plan.length,right,143,{font:'15px Arial',color:muted,align:'right'});
   if(page.rows.length){
-   roundBox(ctx,margin,contentTop,inner,tableHeader,8,soft,line);
+   ctx.fillStyle='#edf2f8';ctx.fillRect(margin,contentTop,inner,tableHeader);
    const rightText={font:'bold 14px Arial',color:muted,align:'right'};
    write('PRODUCTO',margin+14,contentTop+25,{font:'bold 14px Arial',color:muted});
    write('CANT.',right-228,contentTop+25,rightText);
    write('UNITARIO',right-119,contentTop+25,rightText);
    write('IMPORTE',right-14,contentTop+25,rightText);
    let y=contentTop+tableHeader;
-   page.rows.forEach((row,i)=>{
-    if(i%2===1){ctx.fillStyle='#f9fbfd';ctx.fillRect(margin,y,inner,row.height);}
+   page.rows.forEach(row=>{
     row.nameLines.forEach((text,k)=>write(text,margin+14,y+27+k*23,{font:'bold 18px Arial',max:365}));
     write(row.quantity,right-228,y+27,{align:'right',max:76});
     write(row.unitPrice,right-119,y+27,{align:'right',max:98});
@@ -633,9 +632,9 @@ function quotePages(quote,paginated,logo){
   if(isLast){
    const summaryX=margin+panelWidth+panelGap;
    roundBox(ctx,margin,panelY,panelWidth,panelsHeight,12,'#fff',line);
-   roundBox(ctx,summaryX,panelY,panelWidth,panelsHeight,12,soft,line);
-   write('Entrega y cliente',margin+16,panelY+31,{font:'bold 20px Arial'});
-   write('Resumen del pedido',summaryX+16,panelY+31,{font:'bold 20px Arial'});
+   roundBox(ctx,summaryX,panelY,panelWidth,panelsHeight,11,'#fff',line);
+   write('ENTREGA Y CLIENTE',margin+16,panelY+29,{font:'bold 14px Arial',color:muted});
+   write('RESUMEN DEL PEDIDO',summaryX+16,panelY+29,{font:'bold 14px Arial',color:muted});
    let y=panelY+58;
    details.forEach(row=>{
     write(row.name,margin+16,y,{font:'bold 14px Arial',color:muted});
@@ -654,15 +653,25 @@ function quotePages(quote,paginated,logo){
    write('TOTAL',summaryX+19,totalY+26,{font:'bold 16px Arial',color:accent});
    write(quote.total,right-19,totalY+27,{font:'bold 23px Arial',color:accent,align:'right',max:panelWidth-100});
   }
-  rule(margin,height-53,inner);
-  write('Precios y existencias sujetos a confirmación.',margin,height-28,{font:'15px Arial',color:muted});
+  if(isLast){
+   roundBox(ctx,margin,height-91,inner,32,8,soft);
+   write('Precios y existencias sujetos a confirmación · WhatsApp +504 3151-7755',margin+12,height-70,{font:'14px Arial',color:muted,max:inner-24});
+  }
+  rule(margin,height-47,inner);
+  write('Gamer Comayagua · Envíos a toda Honduras · Cotización comercial',margin,height-24,{font:'13px Arial',color:muted});
   return output;
  });
 }
 async function quoteFile(quote,format){
  const pdf=format==='pdf';
- const logo=await loadImage(new URL('assets/logo-gamer-comayagua.webp',location.href).href);
- const canvases=quotePages(quote,pdf,logo);
+ const logoPath=new URL('assets/logo-gamer-comayagua.webp',location.href).href;
+ let settings=window.GC_BOOT_WATERMARK;
+ try{settings=JSON.parse(localStorage.getItem('gc-mark-config')||'null')?.watermark||settings;}catch(error){}
+ const [logo,marks]=await Promise.all([
+  loadImage(logoPath),
+  settings?.quotes!==false?markAssets(settings,logoPath):null
+ ]);
+ const canvases=quotePages(quote,pdf,logo,marks);
  try{
   const data=pdf?makePdf(canvases.map(canvas=>{
    const url=canvas.toDataURL('image/jpeg',.92);
