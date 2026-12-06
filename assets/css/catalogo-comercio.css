@@ -2003,12 +2003,10 @@ footer.gc-store-footer {
   }
 }
 
-.gc-v-price{display:inline-grid;gap:4px;line-height:1.15}
-.gc-v-normal,.gc-v-offer{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-.gc-v-normal{font-size:.56em;font-weight:600;color:var(--muted)}
+.gc-v-price{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:.5em;row-gap:2px;line-height:1.2}
+.gc-v-offer,.gc-v-normal{white-space:nowrap}
+.gc-v-normal{font-size:clamp(.78rem,.58em,1.15rem);font-weight:600;color:var(--muted);letter-spacing:normal}
 .gc-v-normal del{text-decoration-thickness:1.5px}
-.gc-v-offer>span,.gc-v-normal>span{font-size:.72rem;font-weight:650}
-.gc-v-offer>span{color:#991e36}
 .gc-checkout .gc-cart-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 10px}
 .gc-checkout .gc-cart-jumps .btn[aria-pressed]{font-size:.8rem}
 .gc-checkout .gc-cart-empty .gc-cart-jumps{display:none}
