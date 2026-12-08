@@ -101,16 +101,50 @@ body { background:var(--bg); }
  #dialog .gc-detail-menu button small {font-size:.59rem;}
 }
 
-/* Compact navigation directly attached to the brand header. */
-.top .gc-store-intro {margin:0;background:#101d3a;border:0;border-top:1px solid #ffffff20;}
-.top .gc-store-intro .gc-store-intro-inner {min-height:0;display:block;padding-block:0;}
-.top .gc-store-intro .gc-store-nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding-block:3px;}
-.top .gc-store-intro .gc-store-nav :is(a,#bankNav) {background:transparent;border:0;color:#d6dfef;border-radius:6px;min-height:40px;font-size:.77rem;padding-inline:3px;}
-.top .gc-store-intro .gc-store-nav [aria-current=page] {background:#ffffff19;color:#fff;box-shadow:inset 0 -3px #e65470;}
-.top .gc-store-intro .gc-store-nav #bankNav {color:#bde4d3;}
-#catalogo {padding-top:12px;scroll-margin-top:120px;}
-@media(min-width:651px){.top .gc-store-intro .gc-store-nav{display:flex;gap:8px;}.top .gc-store-intro .gc-store-nav :is(a,#bankNav){padding-inline:16px;}}
-@media(max-width:650px){.top .gc-store-intro .gc-store-nav :is(a,#bankNav){font-size:clamp(.65rem,2.7vw,.78rem);}}
+/* A single responsive header, with the catalogue navigation centered on desktop. */
+.top.gc-header {
+ background:#fff;color:#15243d;border:0;border-bottom:1px solid #dce4ee;
+ box-shadow:0 2px 10px #101d3a08;backdrop-filter:none;
+}
+.top.gc-header .gc-header-layout {
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;gap:22px;min-height:76px;padding-block:8px;
+}
+.top.gc-header .brand {width:max-content;max-width:100%;min-width:0;gap:10px;}
+.top.gc-header .gc-brand-copy {min-width:0;gap:3px;}
+.top.gc-header .gc-brand-copy strong {font-size:1.05rem;color:#15243d;white-space:nowrap;letter-spacing:-.025em;}
+.top.gc-header .gc-brand-copy small {color:#64748b;font-size:.73rem;white-space:nowrap;}
+.gc-primary-nav {display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;}
+.gc-primary-nav :is(a,button) {
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ border:0;border-radius:8px;padding:0 13px;background:transparent;
+ color:#435269;font:650 .87rem/1.2 system-ui,sans-serif;white-space:nowrap;text-decoration:none;
+}
+.gc-primary-nav [aria-current=page] {color:#a8203d;background:#fae9ed;font-weight:750;}
+.gc-primary-nav #bankNav {color:#216447;}
+.gc-primary-nav :is(a,button):focus-visible {outline:2px solid #a8203d;outline-offset:2px;}
+@media(hover:hover){.gc-primary-nav :is(a,button):not([aria-current=page]):hover{background:#f0f3f7;}}
+.top.gc-header #cartTop {
+ justify-self:end;display:flex;align-items:center;gap:8px;min-height:44px;
+ padding:0 12px;background:#101d3a;color:white;border:0;border-radius:10px;
+}
+.top.gc-header #countTop {background:#fff;color:#101d3a;padding:3px 6px;border-radius:5px;min-width:23px;text-align:center;}
+.gc-header-cart-label {font-size:.8rem;}
+#catalogo {padding-top:12px;scroll-margin-top:92px;}
+@media(max-width:1000px) {
+ .top.gc-header .gc-header-layout {grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding-block:8px 6px;min-height:0;}
+ .gc-primary-nav {grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,.9fr) minmax(0,.9fr);gap:3px;border-top:1px solid #eef1f5;padding-top:5px;}
+ .gc-primary-nav :is(a,button) {min-width:0;padding:0 2px;min-height:44px;font-size:clamp(.67rem,2.7vw,.85rem);}
+ .top.gc-header #cartTop {grid-column:2;grid-row:1;}
+ #catalogo {scroll-margin-top:132px;}
+}
+@media(max-width:420px) {
+ .top.gc-header .gc-brand-copy strong {font-size:.95rem;}
+ .top.gc-header .gc-brand-copy small {font-size:.66rem;}
+ .top.gc-header .logo,.top.gc-header .logo img {width:37px;height:37px;}
+ .top.gc-header #cartTop {padding-inline:9px;gap:5px;}
+ .gc-header-cart-label {display:none;}
+}
 /* Compact product rows: title and thumbnail on the left, quantity and amount on the right. */
 .gc-checkout #gcCartItems .gc-item {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;}
 .gc-checkout #gcCartItems .gc-quote-item {gap:8px;align-items:center;}
