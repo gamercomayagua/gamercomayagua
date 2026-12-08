@@ -614,6 +614,20 @@ function detail(p){
   };
   box.querySelector('.gc-detail-menu').appendChild(download);
  });
+ // Consistent line icons and descriptive labels for the fixed product action bar.
+ var detailActions=[
+  ['M6 3h8l4 4v14H6z M14 3v5h5 M9 13h6 M9 17h6','Ficha de producto','PNG o PDF'],
+  ['M8 12h8 M8 8l-4 4 4 4 M16 8l4 4-4 4','Compartir','Enlace'],
+  ['M7 3h10v18H7z M10 8h4 M10 16h4','Imagen','Vertical'],
+  ['M4 4h16v16H4z M8 16l3-4 2 2 3-4','Publicar','Cuadrada'],
+  ['M3 5h18v14H3z M7 15l4-4 3 3 3-4 M8 9h.01','Solo foto','Con marca']
+ ];
+ box.querySelectorAll('.gc-detail-menu button').forEach(function(button,i){
+  var action=detailActions[i];
+  button.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+action[0]+'"/></svg><span>'+(['Ficha','Compartir','Imagen','Publicar','Solo foto'][i])+'</span><small>'+action[2]+'</small>';
+  button.setAttribute('aria-label',action[1]+' · '+action[2]);
+  if(i===3)button.classList.add('gc-publish-square');
+ });
  box.classList.add('gc-fixed-product');
  open(box,'product');
 }

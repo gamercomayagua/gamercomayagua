@@ -188,24 +188,45 @@ async function drawMarketplaceProduct(options,product,photoOnly){
   markPhoto(ctx,marks,picture(ctx,photo,0,0,canvas.width,canvas.height));
   return {canvas,missing:0};
  }
- ctx.fillStyle='#f4f6fa';ctx.fillRect(0,0,1080,1080);
- roundBox(ctx,26,24,1028,88,16,'#14223e');
- if(logo)picture(ctx,logo,42,35,68,66);
- ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 35px system-ui';
- ctx.fillText('GAMER COMAYAGUA',126,68,885);
- roundBox(ctx,26,132,1028,730,18,'#fff');
+ // Square publication: keep all of the same essential data as the vertical card.
+ ctx.fillStyle='#f6f2eb';ctx.fillRect(0,0,1080,1080);
+ ctx.fillStyle='#a82739';ctx.fillRect(0,0,1080,9);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ if(logo)picture(ctx,logo,32,20,72,72);
+ ctx.fillStyle='#24201f';ctx.font='800 34px system-ui';
+ ctx.fillText('GAMER COMAYAGUA',574,55,900);
+ roundBox(ctx,28,108,1024,614,24,'#eae4dc');
  ctx.save();ctx.clip();
  if(product.soldOut)ctx.filter='grayscale(100%)';
- const area=picture(ctx,photo,30,136,1020,722);
- ctx.filter='none';
- markPhoto(ctx,marks,area);
- ctx.restore();
- ctx.textBaseline='top';ctx.fillStyle='#14223e';ctx.font='750 32px system-ui';
- label(ctx,product.name,32,881,1016,2,36);
- ctx.fillStyle='#a82739';ctx.font='850 54px system-ui';
- ctx.fillText(product.soldOut?'Agotado':options.money(product.price),32,972,500);
- ctx.textAlign='right';ctx.fillStyle='#344965';ctx.font='650 24px system-ui';
- ctx.fillText('WhatsApp +'+options.phone,1048,994,500);
+ const area=picture(ctx,photo,28,108,1024,614);
+ ctx.filter='none';markPhoto(ctx,marks,area);ctx.restore();
+ ctx.textBaseline='top';ctx.fillStyle='#24201f';ctx.font='800 37px system-ui';
+ const name=lines(ctx,product.name,1000,2);
+ name.forEach((line,i)=>ctx.fillText(line,540,737+i*43,1000));
+ // Reserve fixed rows for price, availability, reference and contact even with long names.
+ const priceY=825;
+ ctx.fillStyle='#a82739';ctx.font='850 58px system-ui';
+ ctx.fillText(product.soldOut?'AGOTADO':options.money(product.price),540,priceY,1000);
+ const stock=stockLabel(product,options.stockText);
+ const reference='REF. '+String(product.ref||product.id).toUpperCase();
+ const palette=product.soldOut?['#f9dfe3','#8e2337']:product.stock!=null?['#dceee3','#155638']:['#eee4cc','#665017'];
+ ctx.font='750 26px system-ui';
+ const left=Math.min(470,Math.ceil(ctx.measureText(stock).width)+44);
+ const right=Math.min(480,Math.ceil(ctx.measureText(reference).width)+44);
+ const x=(1080-left-right-14)/2;
+ roundBox(ctx,x,894,left,44,12,palette[0]);
+ roundBox(ctx,x+left+14,894,right,44,12,'#e8e1d8');
+ ctx.fillStyle=palette[1];ctx.fillText(stock,x+left/2,900,left-18);
+ ctx.fillStyle='#514944';ctx.fillText(reference,x+left+14+right/2,900,right-18);
+ if(options.productCode){
+  ctx.font='700 24px ui-monospace,monospace';
+  ctx.fillText(String(options.productCode).toUpperCase(),540,944,1000);
+ }
+ roundBox(ctx,28,978,1024,62,20,'#272321');
+ ctx.fillStyle='#fff';ctx.font='800 30px system-ui';
+ ctx.fillText('WhatsApp  +'+options.phone.slice(0,3)+' '+options.phone.slice(3,7)+'-'+options.phone.slice(7),540,992,970);
+ ctx.fillStyle='#514944';ctx.font='23px system-ui';
+ ctx.fillText('Envíos a toda Honduras',540,1048,1000);
  return {canvas,missing:0};
 }
 async function drawPage(options,items,index,total){
