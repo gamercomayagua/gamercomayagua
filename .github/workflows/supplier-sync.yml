@@ -1,8 +1,6 @@
 name: Sincronizar catálogo autorizado
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 */2 * * *'
 permissions:
   contents: write
 concurrency:
