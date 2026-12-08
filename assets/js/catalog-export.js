@@ -544,12 +544,19 @@ function quotePages(quote,paginated,logo,marks){
  });
  const panelGap=16, panelWidth=(inner-panelGap)/2;
  const details=quote.details.map(([name,value])=>({name,value:wrapText(value,'18px Arial',panelWidth-32)}));
- const totals=quote.totals.map(([name,value])=>({
-  name,value:wrapText(value,'bold 17px Arial',name==='Forma de pago'?panelWidth-32:122),
-  stacked:name==='Forma de pago',unavailable:value==='NO DISPONIBLE'
- }));
+ const paymentColors={
+  'Transferencia':['#e3f3e9','#14633e'],
+  'Tigo Money':['#e5efff','#164b9b'],
+  'Pagar al recibir':['#fff1da','#845009']
+ };
+ const totals=quote.totals.map(([name,value])=>{
+  const unavailable=value==='NO DISPONIBLE';
+  const payment=quote.paymentOptions&&paymentColors[name];
+  return {name,value:payment?[unavailable?'No disponible':value]:wrapText(value,'bold 17px Arial',name==='Forma de pago'?panelWidth-32:122),
+   stacked:name==='Forma de pago',unavailable,payment:payment?(unavailable?['#fae9ed','#a6203a']:payment):null};
+ });
  const detailHeight=details.reduce((sum,row)=>sum+24+row.value.length*22,0);
- const totalHeight=totals.reduce((sum,row)=>sum+(row.stacked?25:5)+row.value.length*22,0);
+ const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?46:(row.stacked?25:5)+row.value.length*22),0);
  const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight,48+detailHeight);
  const plan=[{rows:[],height:0}];
  for(const row of rows){
@@ -622,6 +629,14 @@ function quotePages(quote,paginated,logo,marks){
    });
    y=panelY+58;
    totals.forEach(row=>{
+    if(row.payment){
+     const [background,foreground]=row.payment;
+     roundBox(ctx,summaryX+9,y-19,panelWidth-18,40,8,background);
+     write(row.name,summaryX+20,y+6,{font:'bold 16px Arial',color:foreground,max:panelWidth-181});
+     write(row.value[0],right-20,y+6,{font:row.unavailable?'bold 15px Arial':'bold 21px Arial',color:foreground,align:'right',max:145});
+     y+=46;
+     return;
+    }
     write(row.name,summaryX+16,y,{font:'16px Arial',color:muted,max:panelWidth-158});
     row.value.forEach((value,i)=>write(value,row.stacked?summaryX+16:right-16,y+(row.stacked?21:0)+i*22,
      {font:'bold 17px Arial',color:row.unavailable?accent:ink,align:row.stacked?'left':'right',max:row.stacked?panelWidth-32:122}));

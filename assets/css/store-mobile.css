@@ -136,3 +136,10 @@ body { background:var(--bg); }
 .gc-checkout .gc-preview-pages canvas {display:block;width:100%;height:auto;border:1px solid #dce4ee;border-radius:5px;background:white;}
 .gc-checkout .gc-review-total.gc-payment-unavailable {background:#fae9ed;color:#a6203a;}
 .gc-checkout .gc-review-total.gc-payment-unavailable dd {font-size:.77rem;color:#a6203a;}
+
+/* Separate payment alternatives by consistent, readable color bands. */
+.gc-checkout .gc-review-total.gc-payment-transfer {background:#e3f3e9;color:#14633e;}
+.gc-checkout .gc-review-total.gc-payment-tigo {background:#e5efff;color:#164b9b;}
+.gc-checkout .gc-review-total.gc-payment-cod {background:#fff1da;color:#845009;}
+.gc-checkout .gc-review-total.gc-payment-cod.gc-payment-unavailable {background:#fae9ed;color:#a6203a;}
+.gc-checkout .gc-review-total.gc-payment-unavailable dd {font-size:.9rem;white-space:nowrap;color:inherit;}
