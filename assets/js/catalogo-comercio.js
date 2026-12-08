@@ -659,13 +659,16 @@ function quoteDocument(items,q,customer,draft){
  var details=[['Entrega',deliveryLabel(q)],['Cliente',customer.nombre],['Celular',customer.telefono],['Departamento',customer.departamento],['Municipio',customer.municipio],['Dirección',customer.direccion]];
  var totals=[['Productos',money(q.grossSubtotal)]];
  if(q.discount)totals.push(['Descuento','− '+money(q.discount)],['Productos con descuento',money(q.subtotal)]);
- totals.push(['Envío',money(q.shipping)],['Forma de pago',paymentNames[payMode]]);
+ totals.push(['Envío',money(q.shipping)]);
+ if(payMode==='all'){
+  totals.push(['Transferencia',paymentAmount(q.prices.transfer,'transfer')],['Tigo Money',paymentAmount(q.prices.tigo,'tigo')],['Pagar al recibir',q.codAllowed?paymentAmount(q.prices.cod,'cod'):'NO DISPONIBLE']);
+ }else totals.push(['Forma de pago',paymentNames[payMode]]);
  if(payMode==='tigo')totals.push([tigoFeeLabel,tigoFeeAmount(q)]);
  if(payMode==='cod')totals.push(['Comisión de pago',money(q.codFee)],['Anticipo',money(q.shipping+q.codFee)],['Saldo al recibir',money(q.subtotal)]);
  return {reference:draft.reference,
   date:new Intl.DateTimeFormat('es-HN',{timeZone:'America/Tegucigalpa',dateStyle:'medium',timeStyle:'short'}).format(now),
   items:items.map(function(item){return [item.p.name,item.qty+' × '+money(item.p.price),money(Math.round(item.p.price*100)*item.qty/100)];}),
-  details:details.filter(function(field){return field[1];}),totals:totals,total:paymentAmount(q.prices[payMode],payMode)};
+  details:details.filter(function(field){return field[1];}),totals:totals,paymentOptions:payMode==='all',total:payMode==='all'?'':paymentAmount(q.prices[payMode],payMode)};
 }
 function showBankAccounts(root){
  var groups=[
@@ -736,6 +739,7 @@ function cartView(refresh){
  var previousScroll=previous?$('gcCartScroll')?.scrollTop||0:0;
  var previousSearch=previous?$('gcLocalSearch')?.value||'':'';
  var previousPdfDiscount=previous?[$('gcPdfDiscountMode')?.value,$('gcPdfDiscountValue')?.value]:null;
+ var previousPreviewFormat=previous?$('gcPreviewFormat')?.value:null;
  var previousTab=previous&&$('gcItemsSection')?.hidden?'gcReviewSection':'gcItemsSection';
  var previousPanels=previous?['gcPaymentCompare','gcCustomerDetails','gcQuoteDiscount'].filter(function(id){return $(id)?.open;}):[];
  currentDialog='cart';
@@ -747,7 +751,7 @@ function cartView(refresh){
  <button class="gc-cart-back" id="gcCartBack" type="button">← Volver a productos</button>
  <div class="gc-cart-fields">
   <label>Entrega<select id="gcCartShipping"><option value="national">Envío nacional</option><option value="local">Comayagua y alrededores</option><option value="pickup">Retiro en tienda</option></select></label>
-  <label>Pago<select id="gcCartPayment"><option value="transfer">Transferencia</option><option value="tigo">Tigo Money</option><option value="cod">Pagar al recibir</option></select></label>
+  <label>Pago<select id="gcCartPayment"><option value="transfer">Transferencia</option><option value="tigo">Tigo Money</option><option value="cod">Pagar al recibir</option><option value="all">Todas las formas de pago</option></select></label>
  </div><div id="gcLocalField" class="gc-local-chooser" hidden>
  <div class="gc-local-fields"><label for="gcLocalSearch">Buscar barrio, colonia o destino<input id="gcLocalSearch" type="search" placeholder="Ej. Lomas del Río, Suyapa, Lejamaní" autocomplete="off"></label>
  <label for="gcLocalZone">Zona de entrega<select id="gcLocalZone"><option value="">Seleccioná un destino</option></select></label></div>
@@ -776,6 +780,11 @@ function cartView(refresh){
    </fieldset>
   </details>
   <dl class="gc-price-breakdown" id="gcReviewBreakdown"></dl>
+  <section class="gc-quote-preview" aria-labelledby="gcPreviewTitle">
+   <div class="gc-preview-head"><h3 id="gcPreviewTitle">Vista previa de la cotización</h3><label>Formato <select id="gcPreviewFormat"><option value="png">PNG</option><option value="pdf">PDF</option></select></label></div>
+   <p id="gcPreviewStatus" role="status">Preparando vista previa…</p>
+   <div id="gcPreviewPages" class="gc-preview-pages"></div>
+  </section>
   <div class="gc-cart-actions">
    <button type="button" id="gcSharePdf" class="btn red">Compartir PDF</button>
    <button type="button" id="gcDownloadPdf" class="btn outline">Descargar PDF</button>
@@ -856,7 +865,7 @@ function itemRender(){
    <div class="gc-item-side">
     <div class="qty" role="group" aria-label="Cantidad de ${esc(i.p.name)}"><button type="button" class="gc-dec" aria-label="Disminuir cantidad">−</button><span>${i.qty}</span><button type="button" class="gc-inc" aria-label="Aumentar cantidad">+</button></div>
     <div class="gc-line-total"><small>Importe</small><b>${money(i.p.price*i.qty)}</b></div>
-    <button type="button" class="gc-remove-item" aria-label="Quitar ${esc(i.p.name)}" title="Quitar producto"><span aria-hidden="true">🗑</span></button>
+    <button type="button" class="gc-remove-item" aria-label="Quitar ${esc(i.p.name)}" title="Quitar producto"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
    </div>
   </div>`);
   function changeQty(quantity,button){
@@ -883,10 +892,10 @@ function totalsRender(){var items=cartItems(),base=calc(items,shippingMode);
 var discount=quoteDiscountCents(discountInput.value,discountMode.value,base.subtotal);
 var q=discount?calc(items,shippingMode,discount):base;if(q.zone)localCost.textContent=q.shipping===0?'Envío gratis':money(q.shipping);
 var cod=paymentSelect.querySelector('option[value=cod]');
-cod.disabled=!base.codAllowed;
+cod.disabled=!q.codAllowed;
 if(cod.disabled&&payMode==='cod')payMode='transfer';
 paymentSelect.value=payMode;
-var chosen=q.prices[payMode],fee=payMode==='cod'?q.codFee:0;
+var chosen=q.prices[payMode==='all'?'transfer':payMode],fee=payMode==='cod'?q.codFee:0;
 var needsZone=q.shipping===null;
 compare.innerHTML=paymentRows(q);
 var review=root.querySelector('#gcReviewBreakdown');
@@ -895,7 +904,7 @@ review.innerHTML='<div><dt>Productos</dt><dd>'+money(q.grossSubtotal)+'</dd></di
  '<div><dt>Envío</dt><dd>'+(needsZone?'Elegí una zona':q.shipping===0?'Sin costo':money(q.shipping))+'</dd></div>'+
  (payMode==='tigo'?'<div><dt>'+tigoFeeLabel+'</dt><dd>'+tigoFeeAmount(q)+'</dd></div>':
   payMode==='cod'&&fee!==null?'<div><dt>Comisión</dt><dd>'+money(fee)+'</dd></div>':'')+
- '<div class="gc-review-total"><dt>Total</dt><dd>'+paymentAmount(chosen,payMode)+'</dd></div>';
+ (payMode==='all'?'<div class="gc-review-total"><dt>Transferencia</dt><dd>'+paymentAmount(q.prices.transfer,'transfer')+'</dd></div><div class="gc-review-total"><dt>Tigo Money</dt><dd>'+paymentAmount(q.prices.tigo,'tigo')+'</dd></div><div class="gc-review-total '+(!q.codAllowed?'gc-payment-unavailable':'')+'"><dt>Pagar al recibir</dt><dd>'+(q.codAllowed?paymentAmount(q.prices.cod,'cod'):'NO DISPONIBLE')+'</dd></div>':'<div class="gc-review-total"><dt>Total</dt><dd>'+paymentAmount(chosen,payMode)+'</dd></div>');
 if(payMode==='cod'&&chosen!==null)review.insertAdjacentHTML('beforeend','<div><dt>Anticipo</dt><dd>'+money(q.shipping+fee)+'</dd></div><div><dt>Saldo al recibir</dt><dd>'+money(q.subtotal)+'</dd></div>');
 paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el total.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
 paymentNote.hidden=!paymentNote.textContent;
@@ -903,7 +912,7 @@ root.querySelector('#gcQuickLabel').textContent='Subtotal de productos';
 root.querySelector('#gcQuickTotal').textContent=money(q.grossSubtotal);
 nextButton.disabled=!items.length;
 quoteStatus.textContent=discount===null?'Ingresá un descuento válido.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
-return {items:items,q:q,discount:discount};}
+var result={items:items,q:q,discount:discount};schedulePreview(result);return result;}
 shippingSelect.value=shippingMode;
 shippingSelect.onchange=function(){shippingMode=this.value;updateDeliveryFields();totalsRender();};
 paymentSelect.onchange=function(){payMode=this.value;totalsRender();};
@@ -931,15 +940,57 @@ function showCartTab(id,focus){
 nextButton.onclick=function(){showCartTab('gcReviewSection',true);};
 root.querySelector('#gcCartBack').onclick=function(){showCartTab('gcItemsSection',true);};
 var exportButtons=['gcSharePdf','gcDownloadPdf','gcDownloadPng'].map(function(id){return root.querySelector('#'+id);});
+var previewFormat=root.querySelector('#gcPreviewFormat'),previewPages=root.querySelector('#gcPreviewPages'),previewStatus=root.querySelector('#gcPreviewStatus');
+var previewTimer,previewVersion=0,previewKey='',previewReady=false,exportBusy=false;
+function clearPreview(){
+ previewPages.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=1;});
+ previewPages.replaceChildren();
+}
+function schedulePreview(result){
+ if(!previewPages)return;
+ var valid=catalogReady&&result.items.length&&result.q.shipping!==null&&result.discount!==null&&result.q.prices[payMode==='all'?'transfer':payMode]!==null;
+ var reviewing=!root.querySelector('#gcQuoteSummary').hidden;
+ if(!reviewing||!valid){
+  ++previewVersion;clearTimeout(previewTimer);previewKey='';previewReady=false;clearPreview();
+  exportButtons.forEach(function(button){button.disabled=true;});
+  if(reviewing)previewStatus.textContent='Completá los datos válidos para ver tu cotización.';
+  return;
+ }
+ var quote=quoteDocument(result.items,result.q,customerData(),cartView.draft);
+ var key=JSON.stringify([quote,previewFormat.value]);
+ if(key===previewKey)return;
+ previewKey=key;previewReady=false;
+ var version=++previewVersion;clearTimeout(previewTimer);clearPreview();
+ exportButtons.forEach(function(button){button.disabled=true;});
+ previewStatus.textContent='Actualizando vista previa…';
+ previewTimer=setTimeout(async function(){
+  try{
+   var canvases=await window.GC_EXPORT.quotePreview(quote,previewFormat.value);
+   if(version!==previewVersion||!root.isConnected||currentDialog!=='cart'){
+    canvases.forEach(function(canvas){canvas.width=canvas.height=1;});return;
+   }
+   canvases.forEach(function(canvas,index){canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Cotización, página '+(index+1));previewPages.appendChild(canvas);});
+   previewStatus.textContent='';previewReady=true;
+   if(!exportBusy)exportButtons.forEach(function(button){button.disabled=false;});
+  }catch(error){
+   if(version!==previewVersion)return;
+   previewKey='';previewStatus.textContent='No se pudo generar la vista previa. Cambiá el formato o verificá los datos.';
+  }
+ },250);
+}
+if(previousPreviewFormat)previewFormat.value=previousPreviewFormat;
+previewFormat.onchange=totalsRender;
+root.querySelector('#gcCustomerDetails').addEventListener('input',totalsRender);
+root.querySelector('#gcCustomerDetails').addEventListener('change',totalsRender);
 async function exportQuote(format,share){
  var result=totalsRender(),q=result.q;
  if(!catalogReady){quoteStatus.textContent='Esperá a que se actualice el catálogo.';return;}
  if(!result.items.length){quoteStatus.textContent='Agregá un producto para preparar la cotización.';return;}
  if(q.shipping===null){localSelect.focus();return;}
  if(result.discount===null){root.querySelector('#gcQuoteDiscount').open=true;discountInput.focus();return;}
- if(q.prices[payMode]===null)return;
+ if(q.prices[payMode==='all'?'transfer':payMode]===null||!previewReady)return;
  var quote=quoteDocument(result.items,q,customerData(),cartView.draft);
- exportButtons.forEach(function(button){button.disabled=true;});
+ exportBusy=true;exportButtons.forEach(function(button){button.disabled=true;});
  quoteStatus.textContent='Preparando cotización…';
  try{
   var file=await window.GC_EXPORT.quoteFile(quote,format);
@@ -959,7 +1010,7 @@ async function exportQuote(format,share){
   window.GC_EXPORT.saveFile(file);
   quoteStatus.textContent=share?'PDF descargado. Adjuntalo en la app que prefieras.':'';
  }catch(error){quoteStatus.textContent='No se pudo generar el archivo. Probá de nuevo.';}
- finally{exportButtons.forEach(function(button){button.disabled=false;});}
+ finally{exportBusy=false;exportButtons.forEach(function(button){button.disabled=!previewReady;});}
 }
 exportButtons[0].onclick=function(){exportQuote('pdf',true);};
 exportButtons[1].onclick=function(){exportQuote('pdf',false);};

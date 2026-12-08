@@ -108,63 +108,59 @@ function roundBox(ctx,x,y,w,h,r,fill,stroke){
 function stockLabel(product,stockText){
  return product.soldOut?'Agotado':stockText(product);
 }
+// Shared compact composition: title and price share one band, with product data below.
+function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
+ const w=1080,h=canvas.height,vertical=h>1080,margin=26;
+ const photoY=100,photoH=h-340,photoW=w-margin*2;
+ ctx.fillStyle='#f6f2eb';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#a82739';ctx.fillRect(0,0,w,9);
+ ctx.textBaseline='middle';ctx.textAlign='left';
+ if(logo)picture(ctx,logo,margin,18,70,70);
+ ctx.fillStyle='#24201f';ctx.font='800 34px system-ui';
+ ctx.fillText('GAMER COMAYAGUA',logo?114:margin,53,900);
+ roundBox(ctx,margin,photoY,photoW,photoH,24,'#eae4dc');
+ ctx.save();ctx.clip();
+ if(product.soldOut)ctx.filter='grayscale(100%)';
+ const area=picture(ctx,photo,margin,photoY,photoW,photoH);
+ ctx.filter='none';
+ if(area)markPhoto(ctx,marks,area);
+ else{ctx.textAlign='center';ctx.fillStyle='#514944';ctx.font='600 36px system-ui';ctx.fillText('Foto por consultar',540,photoY+photoH/2,980);}
+ ctx.restore();
+ const y=photoY+photoH+16,showPrice=options.prices!==false&&!product.soldOut;
+ const nameWidth=showPrice?690:1000;
+ ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#24201f';
+ ctx.font='800 '+(vertical?39:36)+'px system-ui';
+ const name=lines(ctx,options.title||product.name,nameWidth,2);
+ name.forEach((line,i)=>ctx.fillText(line,margin,y+21+i*41,nameWidth));
+ if(showPrice){ctx.textAlign='right';ctx.fillStyle='#a82739';ctx.font='850 62px system-ui';ctx.fillText(options.money(product.price),w-margin,y+39,310);}
+ const stock=stockLabel(product,options.stockText);
+ const reference='REF. '+String(product.ref||product.id).toUpperCase();
+ const code=options.productCode?String(options.productCode).toUpperCase():'';
+ const palette=product.soldOut?['#f9dfe3','#8e2337']:product.stock!=null?['#dceee3','#155638']:['#eee4cc','#665017'];
+ const badgeY=y+86;
+ ctx.font='750 25px system-ui';ctx.textAlign='left';
+ const left=Math.min(code?382:500,Math.ceil(ctx.measureText(stock).width)+32);
+ const right=Math.min(code?280:480,Math.ceil(ctx.measureText(reference).width)+32);
+ roundBox(ctx,margin,badgeY,left,43,10,palette[0]);
+ roundBox(ctx,margin+left+10,badgeY,right,43,10,'#e8e1d8');
+ ctx.fillStyle=palette[1];ctx.fillText(stock,margin+16,badgeY+22,left-32);
+ ctx.fillStyle='#514944';ctx.fillText(reference,margin+left+26,badgeY+22,right-32);
+ if(code){ctx.textAlign='right';ctx.font='700 23px ui-monospace,monospace';ctx.fillText(code,w-margin,badgeY+22,Math.max(100,w-2*margin-left-right-22));}
+ const contactY=h-75;
+ roundBox(ctx,margin,contactY,photoW,49,16,'#272321');
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='800 27px system-ui';
+ ctx.fillText('WhatsApp  +'+options.phone.slice(0,3)+' '+options.phone.slice(3,7)+'-'+options.phone.slice(7),margin+18,contactY+25,630);
+ ctx.textAlign='right';ctx.font='600 23px system-ui';
+ ctx.fillText('Envíos a toda Honduras',w-margin-18,contactY+25,350);
+}
 async function drawVerticalProduct(options,product){
  const [logo,photo,marks]=await Promise.all([
   loadImage(options.logo),
   productImage(product.photo).then(img=>img||productImage(product.photoFallback)),
   markAssets(options.watermark,options.logo)
  ]);
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
- const ctx=canvas.getContext('2d',{alpha:false});
- ctx.textBaseline='top';
- ctx.fillStyle='#f6f2eb';ctx.fillRect(0,0,1080,1920);
- ctx.fillStyle='#a82739';ctx.fillRect(0,0,1080,12);
- if(logo)picture(ctx,logo,490,40,100,100);
- ctx.textAlign='center';ctx.fillStyle='#22201f';ctx.font='800 34px system-ui';
- ctx.fillText('GAMER COMAYAGUA',540,158,970);
- roundBox(ctx,36,219,1008,1008,34,'#eae4dc');
- ctx.save();ctx.clip();
- if(product.soldOut)ctx.filter='grayscale(100%)';
- const area=picture(ctx,photo,36,219,1008,1008);
- ctx.filter='none';
- if(area)markPhoto(ctx,marks,area);
- else{
-  ctx.fillStyle='#4b4541';ctx.font='600 38px system-ui';
-  ctx.fillText('Foto por consultar',540,690);
- }
- ctx.restore();
- ctx.textAlign='center';
- ctx.fillStyle='#24201f';ctx.font='800 48px system-ui';
- const name=lines(ctx,options.title||product.name,980,3);
- name.forEach((line,i)=>ctx.fillText(line,540,1265+i*56,980));
- let y=1276+name.length*56;
- if(options.prices&&!product.soldOut){
-  ctx.fillStyle='#a82739';ctx.font='850 82px system-ui';
-  ctx.fillText(options.money(product.price),540,y,980);
-  y+=100;
- }
- const stock=stockLabel(product,options.stockText);
- const availability=product.soldOut?['#f9dfe3','#8e2337']:product.stock!=null?['#dceee3','#155638']:['#eee4cc','#665017'];
- const reference='REF. '+String(product.ref||product.id).toUpperCase();
- ctx.font='750 29px system-ui';
- const left=Math.min(360,Math.ceil(ctx.measureText(stock).width)+52);
- const right=Math.min(600,Math.ceil(ctx.measureText(reference).width)+52);
- const badgeX=(1080-left-right-18)/2;
- roundBox(ctx,badgeX,y,left,59,16,availability[0]);
- roundBox(ctx,badgeX+left+18,y,right,59,16,'#e8e1d8');
- ctx.fillStyle=availability[1];ctx.fillText(stock,badgeX+left/2,y+12,left-22);
- ctx.fillStyle='#514944';ctx.fillText(reference,badgeX+left+18+right/2,y+12,right-22);
- if(options.productCode){
-  const code=String(options.productCode).toUpperCase();
-  ctx.fillStyle='#514944';ctx.font='700 27px ui-monospace,monospace';
-  ctx.fillText(code,540,y+70,936);
- }
- const contactY=1740;
- roundBox(ctx,72,contactY,936,88,44,'#272321');
- ctx.fillStyle='#fff';ctx.font='800 37px system-ui';
- ctx.fillText('WhatsApp  +'+options.phone.slice(0,3)+' '+options.phone.slice(3,7)+'-'+options.phone.slice(7),540,contactY+20,866);
- ctx.fillStyle='#514944';ctx.font='28px system-ui';
- ctx.fillText('Envíos a toda Honduras',540,contactY+107,936);
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1440;
+ drawProductCard(canvas.getContext('2d',{alpha:false}),canvas,options,product,logo,photo,marks);
  return {canvas,missing:!photo&&product.photo?1:0};
 }
 async function drawMarketplaceProduct(options,product,photoOnly){
@@ -188,45 +184,7 @@ async function drawMarketplaceProduct(options,product,photoOnly){
   markPhoto(ctx,marks,picture(ctx,photo,0,0,canvas.width,canvas.height));
   return {canvas,missing:0};
  }
- // Square publication: keep all of the same essential data as the vertical card.
- ctx.fillStyle='#f6f2eb';ctx.fillRect(0,0,1080,1080);
- ctx.fillStyle='#a82739';ctx.fillRect(0,0,1080,9);
- ctx.textAlign='center';ctx.textBaseline='middle';
- if(logo)picture(ctx,logo,32,20,72,72);
- ctx.fillStyle='#24201f';ctx.font='800 34px system-ui';
- ctx.fillText('GAMER COMAYAGUA',574,55,900);
- roundBox(ctx,28,108,1024,614,24,'#eae4dc');
- ctx.save();ctx.clip();
- if(product.soldOut)ctx.filter='grayscale(100%)';
- const area=picture(ctx,photo,28,108,1024,614);
- ctx.filter='none';markPhoto(ctx,marks,area);ctx.restore();
- ctx.textBaseline='top';ctx.fillStyle='#24201f';ctx.font='800 37px system-ui';
- const name=lines(ctx,product.name,1000,2);
- name.forEach((line,i)=>ctx.fillText(line,540,737+i*43,1000));
- // Reserve fixed rows for price, availability, reference and contact even with long names.
- const priceY=825;
- ctx.fillStyle='#a82739';ctx.font='850 58px system-ui';
- ctx.fillText(product.soldOut?'AGOTADO':options.money(product.price),540,priceY,1000);
- const stock=stockLabel(product,options.stockText);
- const reference='REF. '+String(product.ref||product.id).toUpperCase();
- const palette=product.soldOut?['#f9dfe3','#8e2337']:product.stock!=null?['#dceee3','#155638']:['#eee4cc','#665017'];
- ctx.font='750 26px system-ui';
- const left=Math.min(470,Math.ceil(ctx.measureText(stock).width)+44);
- const right=Math.min(480,Math.ceil(ctx.measureText(reference).width)+44);
- const x=(1080-left-right-14)/2;
- roundBox(ctx,x,894,left,44,12,palette[0]);
- roundBox(ctx,x+left+14,894,right,44,12,'#e8e1d8');
- ctx.fillStyle=palette[1];ctx.fillText(stock,x+left/2,900,left-18);
- ctx.fillStyle='#514944';ctx.fillText(reference,x+left+14+right/2,900,right-18);
- if(options.productCode){
-  ctx.font='700 24px ui-monospace,monospace';
-  ctx.fillText(String(options.productCode).toUpperCase(),540,944,1000);
- }
- roundBox(ctx,28,978,1024,62,20,'#272321');
- ctx.fillStyle='#fff';ctx.font='800 30px system-ui';
- ctx.fillText('WhatsApp  +'+options.phone.slice(0,3)+' '+options.phone.slice(3,7)+'-'+options.phone.slice(7),540,992,970);
- ctx.fillStyle='#514944';ctx.font='23px system-ui';
- ctx.fillText('Envíos a toda Honduras',540,1048,1000);
+ drawProductCard(ctx,canvas,{...options,prices:true},product,logo,photo,marks);
  return {canvas,missing:0};
 }
 async function drawPage(options,items,index,total){
@@ -588,11 +546,11 @@ function quotePages(quote,paginated,logo,marks){
  const details=quote.details.map(([name,value])=>({name,value:wrapText(value,'18px Arial',panelWidth-32)}));
  const totals=quote.totals.map(([name,value])=>({
   name,value:wrapText(value,'bold 17px Arial',name==='Forma de pago'?panelWidth-32:122),
-  stacked:name==='Forma de pago'
+  stacked:name==='Forma de pago',unavailable:value==='NO DISPONIBLE'
  }));
  const detailHeight=details.reduce((sum,row)=>sum+24+row.value.length*22,0);
  const totalHeight=totals.reduce((sum,row)=>sum+(row.stacked?25:5)+row.value.length*22,0);
- const panelsHeight=Math.max(90+totalHeight,48+detailHeight);
+ const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight,48+detailHeight);
  const plan=[{rows:[],height:0}];
  for(const row of rows){
   let page=plan.at(-1);
@@ -666,13 +624,15 @@ function quotePages(quote,paginated,logo,marks){
    totals.forEach(row=>{
     write(row.name,summaryX+16,y,{font:'16px Arial',color:muted,max:panelWidth-158});
     row.value.forEach((value,i)=>write(value,row.stacked?summaryX+16:right-16,y+(row.stacked?21:0)+i*22,
-     {font:'bold 17px Arial',align:row.stacked?'left':'right',max:row.stacked?panelWidth-32:122}));
+     {font:'bold 17px Arial',color:row.unavailable?accent:ink,align:row.stacked?'left':'right',max:row.stacked?panelWidth-32:122}));
     y+=(row.stacked?25:5)+row.value.length*22;
    });
+   if(!quote.paymentOptions){
    const totalY=panelY+panelsHeight-49;
    roundBox(ctx,summaryX+9,totalY,panelWidth-18,40,8,'#fae9ed');
    write('TOTAL',summaryX+19,totalY+26,{font:'bold 16px Arial',color:accent});
    write(quote.total,right-19,totalY+27,{font:'bold 23px Arial',color:accent,align:'right',max:panelWidth-100});
+   }
   }
   if(isLast){
    roundBox(ctx,margin,height-91,inner,32,8,soft);
@@ -683,8 +643,7 @@ function quotePages(quote,paginated,logo,marks){
   return output;
  });
 }
-async function quoteFile(quote,format){
- const pdf=format==='pdf';
+async function quoteCanvases(quote,paginated){
  const logoPath=new URL('assets/logo-gamer-comayagua.webp',location.href).href;
  let settings=window.GC_BOOT_WATERMARK;
  try{settings=JSON.parse(localStorage.getItem('gc-mark-config')||'null')?.watermark||settings;}catch(error){}
@@ -692,7 +651,12 @@ async function quoteFile(quote,format){
   loadImage(logoPath),
   settings?.quotes!==false?markAssets(settings,logoPath):null
  ]);
- const canvases=quotePages(quote,pdf,logo,marks);
+ return quotePages(quote,paginated,logo,marks);
+}
+async function quotePreview(quote,format){return quoteCanvases(quote,format==='pdf');}
+async function quoteFile(quote,format){
+ const pdf=format==='pdf';
+ const canvases=await quoteCanvases(quote,pdf);
  try{
   const data=pdf?makePdf(canvases.map(canvas=>{
    const url=canvas.toDataURL('image/jpeg',.92);
@@ -711,5 +675,5 @@ function saveFile(file){
  link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-window.GC_EXPORT={open,downloadProduct,exportPhotoUrl,quoteFile,saveFile};
+window.GC_EXPORT={open,downloadProduct,exportPhotoUrl,quoteFile,quotePreview,saveFile};
 })();
