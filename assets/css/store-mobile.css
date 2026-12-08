@@ -241,3 +241,15 @@ body { background:var(--bg); }
 #gcReviewBreakdown .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod) dd {color:inherit;white-space:nowrap;}
 
 #gcReviewBreakdown .gc-review-total dd.gc-payment-difference {text-align:left;white-space:normal;font-size:.83rem;}
+
+/* Clean payment comparison: neutral rows, small price badges and no redundant text. */
+#gcReviewBreakdown .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod) {
+ background:transparent;color:#17243a;border:0;border-bottom:1px solid #e5e9f0;border-radius:0;padding:9px 0;gap:4px 8px;
+}
+#gcReviewBreakdown .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod) dt {font-size:.9rem;font-weight:700;}
+#gcReviewBreakdown .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod) dd:not(.gc-payment-difference) {border-radius:7px;padding:5px 8px;font-size:1rem;font-weight:800;}
+#gcReviewBreakdown .gc-payment-transfer dd:not(.gc-payment-difference) {background:#e3f3e9;color:#14633e;}
+#gcReviewBreakdown .gc-payment-tigo dd:not(.gc-payment-difference) {background:#e5efff;color:#164b9b;}
+#gcReviewBreakdown .gc-payment-cod dd:not(.gc-payment-difference) {background:#fff1da;color:#845009;}
+#gcReviewBreakdown .gc-payment-cod.gc-payment-unavailable dd:not(.gc-payment-difference) {background:#fae9ed;color:#a6203a;font-size:.78rem;}
+#gcReviewBreakdown .gc-review-total dd.gc-payment-difference {text-align:right;color:#52647a;font-size:.78rem;font-weight:600;}

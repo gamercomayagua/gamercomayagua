@@ -556,7 +556,7 @@ function quotePages(quote,paginated,logo,marks){
    stacked:name==='Forma de pago',unavailable,note,payment:payment?(unavailable?['#fae9ed','#a6203a']:payment):null};
  });
  const detailHeight=details.reduce((sum,row)=>sum+24+row.value.length*22,0);
- const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?(row.note?63:47):(row.stacked?25:5)+row.value.length*22),0);
+ const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?(row.note?54:36):(row.stacked?25:5)+row.value.length*22),0);
  const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight,48+detailHeight);
  const plan=[{rows:[],height:0}];
  for(const row of rows){
@@ -631,12 +631,12 @@ function quotePages(quote,paginated,logo,marks){
    totals.forEach(row=>{
     if(row.payment){
      const [background,foreground]=row.payment;
-     roundBox(ctx,summaryX+9,y-19,panelWidth-18,row.note?57:41,9,background);
-     roundBox(ctx,summaryX+12,y-13,4,row.note?45:29,2,foreground);
-     write(row.name,summaryX+23,y+5,{font:'bold 16px Arial',color:foreground,max:panelWidth-181});
-     write(row.value[0],right-20,y+5,{font:row.unavailable?'bold 15px Arial':'bold 22px Arial',color:foreground,align:'right',max:145});
-     if(row.note)write(row.note,summaryX+23,y+25,{font:'14px Arial',color:foreground,max:panelWidth-45});
-     y+=row.note?63:47;
+     // Quiet rows with color reserved for the price, rather than large colored blocks.
+     write(row.name,summaryX+16,y+3,{font:'bold 16px Arial',color:ink,max:panelWidth-181});
+     roundBox(ctx,right-166,y-17,150,30,7,background);
+     write(row.value[0],right-23,y+4,{font:row.unavailable?'bold 14px Arial':'bold 20px Arial',color:foreground,align:'right',max:132});
+     if(row.note)write(row.note,right-16,y+24,{font:'14px Arial',color:muted,align:'right',max:panelWidth-32});
+     y+=row.note?54:36;
      return;
     }
     write(row.name,summaryX+16,y,{font:'16px Arial',color:muted,max:panelWidth-158});

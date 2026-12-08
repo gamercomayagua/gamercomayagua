@@ -570,30 +570,30 @@ function paymentAmount(amount,method){
  if(amount===null)return 'Por confirmar';
  return money(amount);
 }
-var tigoFeeLabel='Recargo Tigo Money (20%)';
+var tigoFeeLabel='Recargo Tigo Money';
 function tigoFeeAmount(q){return q.tigoFee===null?'Por confirmar':money(q.tigoFee);}
 function paymentComparison(q){
- function extra(method,rate){
+ function extra(method){
   if(q.prices[method]===null||q.prices.transfer===null)return 'Importe por confirmar';
   var difference=Math.round((q.prices[method]-q.prices.transfer)*100)/100;
-  return '+ '+money(difference)+' extra ('+Math.round(rate*100)+'%)';
+  return 'Recargo: '+money(difference);
  }
  return [
-  ['Transferencia',paymentAmount(q.prices.transfer,'transfer'),'Sin recargo · L 0 extra','transfer'],
-  ['Tigo Money',paymentAmount(q.prices.tigo,'tigo'),extra('tigo',CONFIG.tigo),'tigo'],
-  ['Pagar al recibir',q.codAllowed?paymentAmount(q.prices.cod,'cod'):'NO DISPONIBLE',q.codAllowed?extra('cod',CONFIG.cod):'Servicio no disponible','cod']
+  ['Transferencia',paymentAmount(q.prices.transfer,'transfer'),'','transfer'],
+  ['Tigo Money',paymentAmount(q.prices.tigo,'tigo'),extra('tigo'),'tigo'],
+  ['Pagar al recibir',q.codAllowed?paymentAmount(q.prices.cod,'cod'):'NO DISPONIBLE',q.codAllowed?extra('cod'):'','cod']
  ];
 }
 function paymentComparisonMarkup(q){
  return paymentComparison(q).map(function(row){
   var unavailable=row[1]==='NO DISPONIBLE';
-  return '<div class="gc-review-total gc-payment-'+row[3]+(unavailable?' gc-payment-unavailable':'')+'"><dt>'+esc(row[0])+'</dt><dd>'+esc(unavailable?'No disponible':row[1])+'</dd><dd class="gc-payment-difference">'+esc(row[2])+'</dd></div>';
+  return '<div class="gc-review-total gc-payment-'+row[3]+(unavailable?' gc-payment-unavailable':'')+'"><dt>'+esc(row[0])+'</dt><dd>'+esc(unavailable?'No disponible':row[1])+'</dd>'+(row[2]?'<dd class="gc-payment-difference">'+esc(row[2])+'</dd>':'')+'</div>';
  }).join('');
 }
 function tigoFeeLine(q){
  return '<div class="gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>';
 }
-function paymentRows(q){var quoteAmount=function(amount){return amount===null?'Por confirmar':money(amount);};return '<div class="gc-paygrid"><div class="gc-payrow"><div><strong>Transferencia</strong><small>Sin comisión</small></div><b>'+quoteAmount(q.prices.transfer)+'</b></div><div class="gc-payrow gc-payrow-tigo"><strong>Tigo Money</strong><b>'+paymentAmount(q.prices.tigo,'tigo')+'</b>'+tigoFeeLine(q)+'</div><div class="gc-payrow '+(!q.codAllowed?'gc-pay-disabled':'')+'"><div><strong>Pagar al recibir</strong><small>'+(q.codAllowed?'Comisión del 15%: '+quoteAmount(q.codFee):esc(q.codReason))+'</small></div><b>'+(q.codAllowed?quoteAmount(q.prices.cod):'NO DISPONIBLE')+'</b></div></div>';}
+function paymentRows(q){var quoteAmount=function(amount){return amount===null?'Por confirmar':money(amount);};return '<div class="gc-paygrid"><div class="gc-payrow"><div><strong>Transferencia</strong><small>Sin comisión</small></div><b>'+quoteAmount(q.prices.transfer)+'</b></div><div class="gc-payrow gc-payrow-tigo"><strong>Tigo Money</strong><b>'+paymentAmount(q.prices.tigo,'tigo')+'</b>'+tigoFeeLine(q)+'</div><div class="gc-payrow '+(!q.codAllowed?'gc-pay-disabled':'')+'"><div><strong>Pagar al recibir</strong><small>'+(q.codAllowed?'Recargo: '+quoteAmount(q.codFee):esc(q.codReason))+'</small></div><b>'+(q.codAllowed?quoteAmount(q.prices.cod):'NO DISPONIBLE')+'</b></div></div>';}
 function displayProductCode(product){
  return [productCodes[product.id],product.code,product.sku,product.ref,product.id].map(function(code){return String(code||'').trim();}).find(Boolean)?.toUpperCase()||'';
 }
