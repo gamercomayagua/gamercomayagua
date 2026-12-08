@@ -3,7 +3,7 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var PHONE='50431517755';
-var CONFIG={shipping:110,tigo:0.15,cod:0.15,codMin:350};
+var CONFIG={shipping:110,tigo:0.20,cod:0.15,codMin:350};
 var catalogReady=false;
 var onlyNew=false;
 var currentSupplierAdditions=[];
@@ -557,19 +557,19 @@ function calc(items,mode,discountCents=0){
  var base=shipping===null?null:subtotal+cents(shipping);
  var codReason=store.cod===false?'Suspendido por la tienda':store.cod===null?'Por confirmar con la tienda':items.some(function(i){return i.p.cod===false;})?'Un producto del pedido no admite este pago':subtotal<cents(CONFIG.codMin)?'Compra mínima L 350 en productos':'';
  var fee=function(rate){return base===null?null:Math.round(base*Math.round(rate*100)/100);};
- var tigoScaled=base===null?null:base*(100+Math.round(CONFIG.tigo*100));
- var tigoTotal=tigoScaled===null?null:Math.ceil(tigoScaled/10000)+Number(tigoScaled%10000!==0);
+ var tigoFee=fee(CONFIG.tigo);
+ var tigoTotal=base===null?null:(base+tigoFee)/100;
  var cod=fee(CONFIG.cod);
  return {subtotal:subtotal/100,grossSubtotal:grossSubtotal/100,discount:discountCents/100,shipping:shipping,base:base===null?null:base/100,
   prices:{transfer:base===null?null:base/100,tigo:tigoTotal,cod:base===null||codReason?null:(base+cod)/100},
-  tigoFee:tigoTotal===null?null:(tigoTotal*100-base)/100,
+  tigoFee:tigoFee===null?null:tigoFee/100,
   codFee:cod===null||codReason?null:cod/100,codAllowed:!codReason,codReason:codReason,free:eligible,zone:zone};
 }
 function paymentAmount(amount,method){
  if(amount===null)return 'Por confirmar';
- return method==='tigo'?'L '+amount.toLocaleString('es-HN',{maximumFractionDigits:0}):money(amount);
+ return money(amount);
 }
-var tigoFeeLabel='Comisión de Tigo Money';
+var tigoFeeLabel='Recargo Tigo Money (20%)';
 function tigoFeeAmount(q){return q.tigoFee===null?'Por confirmar':money(q.tigoFee);}
 function tigoFeeLine(q){
  return '<div class="gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>';
@@ -672,7 +672,7 @@ function quoteDocument(items,q,customer,draft){
  if(q.discount)totals.push(['Descuento','− '+money(q.discount)],['Productos con descuento',money(q.subtotal)]);
  totals.push(['Envío',money(q.shipping)]);
  if(payMode==='all'){
-  totals.push(['Transferencia',paymentAmount(q.prices.transfer,'transfer')],['Tigo Money',paymentAmount(q.prices.tigo,'tigo')],['Pagar al recibir',q.codAllowed?paymentAmount(q.prices.cod,'cod'):'NO DISPONIBLE']);
+  totals.push(['Transferencia',paymentAmount(q.prices.transfer,'transfer')],['Tigo Money',paymentAmount(q.prices.tigo,'tigo'),'+'+tigoFeeAmount(q)+' vs. transferencia (20%)'],['Pagar al recibir',q.codAllowed?paymentAmount(q.prices.cod,'cod'):'NO DISPONIBLE']);
  }else totals.push(['Forma de pago',paymentNames[payMode]]);
  if(payMode==='tigo')totals.push([tigoFeeLabel,tigoFeeAmount(q)]);
  if(payMode==='cod')totals.push(['Comisión de pago',money(q.codFee)],['Anticipo',money(q.shipping+q.codFee)],['Saldo al recibir',money(q.subtotal)]);
@@ -699,16 +699,17 @@ function showBankAccounts(root){
  var panel=document.createElement('dialog');panel.className='gc-bank-panel';
  panel.setAttribute('aria-labelledby','gcBankHeading');
  var copyValues=[];
+ var copyIcon='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
  function copyButton(label,value,context,short,primary){
   var index=copyValues.push(value)-1;
-  return '<button type="button" class="'+(short?'gc-bank-action'+(primary?' gc-bank-action-primary':''):'btn outline gc-bank-copy-one')+'" data-copy="'+index+'" aria-label="'+esc(label+' · '+context)+'">'+(short||label)+'</button>';
+  return '<button type="button" class="'+(short?'gc-bank-action'+(primary?' gc-bank-action-primary':''):'btn outline gc-bank-copy-one')+'" data-copy="'+index+'" aria-label="'+esc(label+' · '+context)+'">' +copyIcon+'<span>'+(short||label)+'</span></button>';
  }
  var allText=['Gamer Comayagua','Titular: '+holder].concat(groups.flatMap(function(group){
   return ['',group.title].concat(group.rows.map(function(row){return row.join(': ');}));
  })).join('\n');
- panel.innerHTML='<header><div><h2 id="gcBankHeading">Datos de pago</h2><p>Gamer Comayagua</p><p role="status" class="gc-bank-status"></p></div>'+
+ panel.innerHTML='<header><div><h2 id="gcBankHeading">Datos de pago</h2><p>Elegí tu forma de pago y copiá los datos.</p></div>'+
   '<form method="dialog"><button class="btn outline" aria-label="Cerrar datos de pago">×</button></form></header>'+
-  '<div class="gc-bank-content"><p class="gc-bank-holder"><span>Titular</span><strong>'+holder+'</strong></p>'+
+  '<div class="gc-bank-content"><div class="gc-bank-holder"><div><span>Titular de las cuentas</span><strong>'+holder+'</strong></div>'+copyButton('Copiar titular',holder,'Datos de pago','Copiar',true)+'</div>'+
   groups.map(function(group){
    return '<section class="gc-bank-group"><h3>'+group.title+'</h3><dl>'+
     group.rows.map(function(row){
@@ -716,15 +717,14 @@ function showBankAccounts(root){
      var context=tigo?group.title+' · '+row[0]:row[0];
      var details=(tigo?group.title:row[0])+' · '+holder;
      var valueLabel=row[0]==='DNI'?'Copiar DNI':row[0]==='Kash'?'Copiar usuario':'Copiar número';
-     return '<div><dt>'+row[0]+'</dt><dd>'+row[1]+'</dd><dd class="gc-bank-row-actions">'+
-      (row[0]==='DNI'?'':copyButton('Copiar nombre y titular',details,context,'Titular'))+
-      copyButton(valueLabel,row[1],context,valueLabel.slice(7),true)+
-      (group.title==='Cuentas bancarias'?copyButton('Copiar cuenta completa',details+'\n'+row[1],context,'Todo de esta cuenta'):'')+'</dd></div>';
+     return '<div><dt>'+row[0]+'</dt><dd class="gc-bank-account-number">'+row[1]+'</dd><dd class="gc-bank-row-actions">'+
+      (group.title==='Cuentas bancarias'?copyButton('Copiar cuenta completa',details+'\n'+row[1],context,'Cuenta completa'):'')+
+      copyButton(valueLabel,row[1],context,'Copiar '+valueLabel.slice(7).toLowerCase(),true)+'</dd></div>';
     }).join('')+
     '</dl></section>';
   }).join('')+
-  '<div class="gc-bank-share-actions">'+copyButton('Copiar todos',allText,'Datos de pago')+
-  '<a class="btn gc-bank-whatsapp" href="https://wa.me/?text='+encodeURIComponent(allText)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div></div>';
+  '</div><footer class="gc-bank-footer"><p role="status" class="gc-bank-status"></p><div class="gc-bank-share-actions">'+copyButton('Copiar todos',allText,'Datos de pago')+
+  '<a class="btn gc-bank-whatsapp" href="https://wa.me/?text='+encodeURIComponent(allText)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div></footer>';
  panel.addEventListener('click',async function(event){
   var button=event.target.closest('[data-copy]');
   if(!button)return;
@@ -732,6 +732,8 @@ function showBankAccounts(root){
   try{
    await navigator.clipboard.writeText(copyValues[Number(button.dataset.copy)]);
    status.textContent='Copiado al portapapeles.';
+   var label=button.querySelector('span');
+   if(label){var original=label.textContent;label.textContent='¡Copiado!';button.disabled=true;setTimeout(function(){label.textContent=original;button.disabled=false;},1300);}
   }catch(error){status.textContent='Podés seleccionar los datos y copiarlos manualmente.';}
  });
  panel.addEventListener('close',function(){panel.remove();});
@@ -915,7 +917,7 @@ review.innerHTML='<div><dt>Productos</dt><dd>'+money(q.grossSubtotal)+'</dd></di
  '<div><dt>Envío</dt><dd>'+(needsZone?'Elegí una zona':q.shipping===0?'Sin costo':money(q.shipping))+'</dd></div>'+
  (payMode==='tigo'?'<div><dt>'+tigoFeeLabel+'</dt><dd>'+tigoFeeAmount(q)+'</dd></div>':
   payMode==='cod'&&fee!==null?'<div><dt>Comisión</dt><dd>'+money(fee)+'</dd></div>':'')+
- (payMode==='all'?'<div class="gc-review-total gc-payment-transfer"><dt>Transferencia</dt><dd>'+paymentAmount(q.prices.transfer,'transfer')+'</dd></div><div class="gc-review-total gc-payment-tigo"><dt>Tigo Money</dt><dd>'+paymentAmount(q.prices.tigo,'tigo')+'</dd></div><div class="gc-review-total gc-payment-cod '+(!q.codAllowed?'gc-payment-unavailable':'')+'"><dt>Pagar al recibir</dt><dd>'+(q.codAllowed?paymentAmount(q.prices.cod,'cod'):'No disponible')+'</dd></div>':'<div class="gc-review-total"><dt>Total</dt><dd>'+paymentAmount(chosen,payMode)+'</dd></div>');
+ (payMode==='all'?'<div class="gc-review-total gc-payment-transfer"><dt>Transferencia</dt><dd>'+paymentAmount(q.prices.transfer,'transfer')+'</dd></div><div class="gc-review-total gc-payment-tigo"><dt>Tigo Money<small class="gc-payment-difference">+'+tigoFeeAmount(q)+' · 20% adicional</small></dt><dd>'+paymentAmount(q.prices.tigo,'tigo')+'</dd></div><div class="gc-review-total gc-payment-cod '+(!q.codAllowed?'gc-payment-unavailable':'')+'"><dt>Pagar al recibir</dt><dd>'+(q.codAllowed?paymentAmount(q.prices.cod,'cod'):'No disponible')+'</dd></div>':'<div class="gc-review-total"><dt>Total</dt><dd>'+paymentAmount(chosen,payMode)+'</dd></div>');
 if(payMode==='cod'&&chosen!==null)review.insertAdjacentHTML('beforeend','<div><dt>Anticipo</dt><dd>'+money(q.shipping+fee)+'</dd></div><div><dt>Saldo al recibir</dt><dd>'+money(q.subtotal)+'</dd></div>');
 paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el total.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
 paymentNote.hidden=!paymentNote.textContent;

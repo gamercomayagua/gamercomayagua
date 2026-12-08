@@ -549,14 +549,14 @@ function quotePages(quote,paginated,logo,marks){
   'Tigo Money':['#e5efff','#164b9b'],
   'Pagar al recibir':['#fff1da','#845009']
  };
- const totals=quote.totals.map(([name,value])=>{
+ const totals=quote.totals.map(([name,value,note])=>{
   const unavailable=value==='NO DISPONIBLE';
   const payment=quote.paymentOptions&&paymentColors[name];
   return {name,value:payment?[unavailable?'No disponible':value]:wrapText(value,'bold 17px Arial',name==='Forma de pago'?panelWidth-32:122),
-   stacked:name==='Forma de pago',unavailable,payment:payment?(unavailable?['#fae9ed','#a6203a']:payment):null};
+   stacked:name==='Forma de pago',unavailable,note,payment:payment?(unavailable?['#fae9ed','#a6203a']:payment):null};
  });
  const detailHeight=details.reduce((sum,row)=>sum+24+row.value.length*22,0);
- const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?46:(row.stacked?25:5)+row.value.length*22),0);
+ const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?(row.note?63:47):(row.stacked?25:5)+row.value.length*22),0);
  const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight,48+detailHeight);
  const plan=[{rows:[],height:0}];
  for(const row of rows){
@@ -631,10 +631,12 @@ function quotePages(quote,paginated,logo,marks){
    totals.forEach(row=>{
     if(row.payment){
      const [background,foreground]=row.payment;
-     roundBox(ctx,summaryX+9,y-19,panelWidth-18,40,8,background);
-     write(row.name,summaryX+20,y+6,{font:'bold 16px Arial',color:foreground,max:panelWidth-181});
-     write(row.value[0],right-20,y+6,{font:row.unavailable?'bold 15px Arial':'bold 21px Arial',color:foreground,align:'right',max:145});
-     y+=46;
+     roundBox(ctx,summaryX+9,y-19,panelWidth-18,row.note?57:41,9,background);
+     roundBox(ctx,summaryX+12,y-13,4,row.note?45:29,2,foreground);
+     write(row.name,summaryX+23,y+5,{font:'bold 16px Arial',color:foreground,max:panelWidth-181});
+     write(row.value[0],right-20,y+5,{font:row.unavailable?'bold 15px Arial':'bold 22px Arial',color:foreground,align:'right',max:145});
+     if(row.note)write(row.note,summaryX+23,y+25,{font:'14px Arial',color:foreground,max:panelWidth-45});
+     y+=row.note?63:47;
      return;
     }
     write(row.name,summaryX+16,y,{font:'16px Arial',color:muted,max:panelWidth-158});

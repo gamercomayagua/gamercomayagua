@@ -186,3 +186,44 @@ body { background:var(--bg); }
 #productPageBody .gc-detail-menu {position:static;margin-top:18px;display:flex;flex-wrap:wrap;justify-content:center;}
 #productPageBody .gc-detail-menu button {flex:1 1 85px;}
 #productPageBody .gc-detail-image {max-width:420px;margin-inline:auto;}
+
+/* Distinct payment cards, including the exact Tigo surcharge. */
+.gc-checkout .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod) {border-left:4px solid currentColor;padding:10px 12px;align-items:center;}
+.gc-checkout .gc-review-total .gc-payment-difference {display:block;font-size:.72rem;font-weight:600;line-height:1.35;margin-top:3px;color:inherit;}
+.gc-checkout .gc-review-total.gc-payment-tigo dd {white-space:nowrap;}
+
+/* Payment accounts: a compact, readable modal with persistent actions. */
+.gc-bank-panel[open] {display:flex;flex-direction:column;width:min(580px,calc(100% - 24px));max-height:min(85dvh,760px);overflow:hidden;border-radius:20px;background:#f5f7fa;}
+.gc-bank-panel > header {position:static;flex:none;align-items:center;padding:15px 18px;gap:10px;}
+.gc-bank-panel > header h2 {font-size:1.16rem;letter-spacing:-.025em;}
+.gc-bank-panel > header p {color:#56667b;font-size:.77rem;line-height:1.4;margin:4px 0 0;}
+.gc-bank-panel > header button {width:44px;height:44px;border-radius:50%;font-size:1.3rem;background:#f2f5f9;border:0;}
+.gc-bank-panel .gc-bank-content {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px;}
+.gc-bank-panel .gc-bank-content .gc-bank-holder {display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101d3a;color:white;border-radius:12px;padding:12px;margin-bottom:18px;}
+.gc-bank-panel .gc-bank-holder div {display:grid;gap:4px;min-width:0;}
+.gc-bank-panel .gc-bank-holder span {color:#cad6e9;font-size:.73rem;}
+.gc-bank-panel .gc-bank-holder strong {font-size:.87rem;line-height:1.3;}
+.gc-bank-panel .gc-bank-holder button {background:#ffffff1e;color:white;flex:none;border:1px solid #ffffff35;}
+.gc-bank-panel .gc-bank-group h3 {font-size:.84rem;color:#43536a;margin-bottom:8px;}
+.gc-bank-panel .gc-bank-group dl {display:grid;gap:7px;border:0;}
+.gc-bank-panel .gc-bank-group dl > div {background:#fff;border:1px solid #e0e6ee;border-radius:11px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:10px 12px;}
+.gc-bank-panel .gc-bank-group dt {font-size:.87rem;font-weight:750;color:#17243a;}
+.gc-bank-panel .gc-bank-account-number {color:#17243a;font-size:.91rem;letter-spacing:.015em;overflow-wrap:anywhere;max-width:100%;}
+.gc-bank-panel .gc-bank-row-actions {justify-content:flex-end;gap:6px;padding:0;min-width:0;}
+.gc-bank-panel .gc-bank-action,.gc-bank-panel .gc-bank-copy-one {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:5px 9px;border-radius:8px;font-size:.75rem;}
+.gc-bank-panel .gc-bank-action:not(.gc-bank-action-primary) {color:#435875;}
+.gc-bank-panel .gc-bank-action-primary {background:#e3f3e9;color:#14633e;}
+.gc-bank-panel .gc-bank-holder .gc-bank-action-primary {background:#ffffff1e;color:white;}
+.gc-bank-panel .gc-bank-footer {flex:none;background:white;border-top:1px solid #dce4ee;padding:10px 14px max(10px,env(safe-area-inset-bottom));}
+.gc-bank-panel .gc-bank-footer .gc-bank-status {font-size:.76rem;color:#14633e;margin:0 0 6px;}
+.gc-bank-panel .gc-bank-share-actions {display:grid;grid-template-columns:1fr 1.5fr;gap:8px;}
+.gc-bank-panel .gc-bank-share-actions .btn {display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;border-radius:9px;}
+@media(max-width:440px){
+ .gc-bank-panel[open] {width:calc(100% - 16px);max-height:calc(100dvh - 24px);border-radius:15px;}
+ .gc-bank-panel .gc-bank-content {padding:10px;}
+ .gc-bank-panel .gc-bank-group dl > div {padding:9px 10px;gap:3px 6px;}
+ .gc-bank-panel .gc-bank-group dt {font-size:.8rem;}
+ .gc-bank-panel .gc-bank-account-number {font-size:.82rem;}
+ .gc-bank-panel .gc-bank-row-actions {justify-content:flex-end;}
+ .gc-bank-panel .gc-bank-action {font-size:.72rem;min-height:40px;}
+}
