@@ -1,0 +1,32 @@
+name: Sincronizar catálogo autorizado
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */2 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: supplier-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: vars.GC_SUPPLIER_FEED_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Actualizar existencias y novedades
+        env:
+          FEED: ${{ secrets.GC_SUPPLIER_FEED_URL }}
+        run: |
+          test -n "$FEED"
+          python scripts/sync-supplier-feed.py "$FEED"
+          python scripts/generate-share-pages.py
+      - name: Publicar cambios
+        run: |
+          git config user.name "Gamer Comayagua catalog sync"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data p c
+          if ! git diff --cached --quiet; then
+            git commit -m "Sincronizar catálogo autorizado"
+            git push
+          fi
