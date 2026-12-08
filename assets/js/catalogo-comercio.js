@@ -557,8 +557,8 @@ function calc(items,mode,discountCents=0){
  var base=shipping===null?null:subtotal+cents(shipping);
  var codReason=store.cod===false?'Suspendido por la tienda':store.cod===null?'Por confirmar con la tienda':items.some(function(i){return i.p.cod===false;})?'Un producto del pedido no admite este pago':subtotal<cents(CONFIG.codMin)?'Compra mínima L 350 en productos':'';
  var fee=function(rate){return base===null?null:Math.round(base*Math.round(rate*100)/100);};
- var tigoFee=fee(CONFIG.tigo);
- var tigoTotal=base===null?null:(base+tigoFee)/100;
+ var tigoTotal=base===null?null:Math.ceil(base*(100+Math.round(CONFIG.tigo*100))/10000);
+ var tigoFee=base===null?null:tigoTotal*100-base;
  var cod=fee(CONFIG.cod);
  return {subtotal:subtotal/100,grossSubtotal:grossSubtotal/100,discount:discountCents/100,shipping:shipping,base:base===null?null:base/100,
   prices:{transfer:base===null?null:base/100,tigo:tigoTotal,cod:base===null||codReason?null:(base+cod)/100},

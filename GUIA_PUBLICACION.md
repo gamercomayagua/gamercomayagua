@@ -17,7 +17,7 @@ Ejemplo: proveedor L 150 → precio automático L 165. Si escribís 190 en T, la
 - En Comayagua: costo de entrega **por confirmar**; la cotización muestra el importe pendiente, sin inventar cargos.
 - Retiro en tienda: **L 0**, sujeto a confirmación.
 - Transferencia bancaria: **sin comisión**.
-- Tigo Money: **20 %** sobre productos + envío.
+- Tigo Money: **20 %** sobre productos + envío, redondeando el total hacia arriba al siguiente lempira entero.
 - Pagar al recibir: **15 %** sobre productos + envío; mínimo **L 350** en productos. Anticipo de envío + comisión y saldo en efectivo al recibir. Las condiciones se confirman por WhatsApp.
 - Carrito persistente (solo IDs y cantidades), datos de destino opcionales y cotización imprimible en PDF desde el navegador.
 
