@@ -227,3 +227,17 @@ body { background:var(--bg); }
  .gc-bank-panel .gc-bank-row-actions {justify-content:flex-end;}
  .gc-bank-panel .gc-bank-action {font-size:.72rem;min-height:40px;}
 }
+
+/* Use the same payment comparison in the checkout as in the exported quote. */
+#gcReviewBreakdown .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod) {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;
+ border:0;border-left:4px solid currentColor;padding:10px 12px;margin:0;border-radius:10px;
+}
+#gcReviewBreakdown .gc-payment-transfer {background:#e3f3e9;color:#14633e;}
+#gcReviewBreakdown .gc-payment-tigo {background:#e5efff;color:#164b9b;}
+#gcReviewBreakdown .gc-payment-cod {background:#fff1da;color:#845009;}
+#gcReviewBreakdown .gc-payment-cod.gc-payment-unavailable {background:#fae9ed;color:#a6203a;}
+#gcReviewBreakdown .gc-payment-difference {grid-column:1/-1;font-size:.83rem;font-weight:650;line-height:1.4;color:inherit;margin:0;}
+#gcReviewBreakdown .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod) dd {color:inherit;white-space:nowrap;}
+
+#gcReviewBreakdown .gc-review-total dd.gc-payment-difference {text-align:left;white-space:normal;font-size:.83rem;}
