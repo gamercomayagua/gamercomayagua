@@ -143,3 +143,12 @@ body { background:var(--bg); }
 .gc-checkout .gc-review-total.gc-payment-cod {background:#fff1da;color:#845009;}
 .gc-checkout .gc-review-total.gc-payment-cod.gc-payment-unavailable {background:#fae9ed;color:#a6203a;}
 .gc-checkout .gc-review-total.gc-payment-unavailable dd {font-size:.9rem;white-space:nowrap;color:inherit;}
+/* Ficha individual compartible; se mantiene el diseño de la tienda. */
+.gc-product-page {padding-block:22px 40px;max-width:900px;margin-inline:auto;}
+.gc-product-page[hidden] {display:none!important;}
+.gc-product-page > a {display:inline-flex;margin-bottom:16px;}
+#productPageBody {background:white;border:1px solid #dce2ec;border-radius:18px;padding: clamp(12px,3vw,28px);color:#142348;}
+#productPageBody .gc-detail-compact {height:auto;overflow:visible;max-height:none;}
+#productPageBody .gc-detail-menu {position:static;margin-top:18px;display:flex;flex-wrap:wrap;justify-content:center;}
+#productPageBody .gc-detail-menu button {flex:1 1 85px;}
+#productPageBody .gc-detail-image {max-width:420px;margin-inline:auto;}
