@@ -492,7 +492,8 @@ function render(){
   quickAdd.className='gc-quick-add';
   quickAdd.dataset.product=p.id;
   quickAdd.title='Añadir '+p.name+' al carrito';
-  quickAdd.innerHTML='<span aria-hidden="true">🛒</span><span aria-hidden="true" class="gc-quick-quantity" hidden></span>';
+  quickAdd.setAttribute('aria-label','Añadir '+p.name+' a la cotización');
+  quickAdd.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span aria-hidden="true" class="gc-quick-quantity" hidden></span>';
   quickAdd.onclick=function(){add(p);};
   updateQuickAdd(quickAdd);
   purchaseRow.appendChild(quickAdd);
