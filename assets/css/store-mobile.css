@@ -1,0 +1,79 @@
+/* Storefront presentation. Loaded after legacy catalogue styles. */
+:root { --bg:#f5f6f8; --ink:#17243a; --muted:#56667b; --line:#e0e5ec; --red:#b52543; }
+body { background:var(--bg); }
+.top { background:#101d3a; color:#fff; border:0; box-shadow:0 3px 12px #101d3a18; }
+.top .container { min-height:72px; }
+.top .brand { gap:10px; }
+.top .logo,.top .logo img { width:42px;height:42px;border-radius:10px; }
+.gc-brand-copy { display:grid;gap:4px; }
+.gc-brand-copy strong { font-size:1rem;letter-spacing:-.025em; }
+.gc-brand-copy small { font-size:.68rem;color:#d5deef;font-weight:500; }
+.top #cartTop { display:flex;align-items:center;background:#ffffff14;color:white;border:1px solid #ffffff35;min-width:56px;justify-content:center; }
+.top #cartTop span { font-weight:800; }
+.gc-store-intro { background:#fff; border-bottom:1px solid var(--line); margin-bottom:16px; }
+.gc-store-intro .gc-store-intro-inner { display:flex;gap:24px;align-items:center;padding-block:22px; }
+.gc-store-intro .gc-store-heading { position:static;display:block;width:auto;height:auto;clip-path:none;overflow:visible; }
+.gc-eyebrow { color:#a8203d;font-size:.65rem;font-weight:800;letter-spacing:.1em; }
+.gc-store-intro h1 { font-size:clamp(1.45rem,3vw,2.25rem);margin:5px 0;letter-spacing:-.045em; }
+.gc-store-intro p { color:var(--muted);font-size:.84rem;margin:0; }
+.gc-store-intro .gc-store-nav { display:flex;flex-wrap:wrap;gap:5px;background:transparent;border:0;border-radius:0;padding:0;margin:0; }
+.gc-store-intro .gc-store-nav :is(a,#bankNav) { min-height:44px;border:1px solid var(--line);border-radius:9px;padding:0 12px;background:white;color:#35465e;font-weight:700;font-size:.8rem;text-decoration:none; }
+.gc-store-intro .gc-store-nav [aria-current=page] { background:#101d3a;color:white;border-color:#101d3a;box-shadow:none; }
+.gc-store-intro .gc-store-nav #bankNav { background:#edf5f1;color:#205d47;border-color:#dce9e2; }
+#catalogo .searchpanel { gap:8px; align-items:start; }
+#catalogo .gc-catalog-search { border:1px solid #d4dce7;border-radius:12px; padding-left:13px; }
+#catalogo .gc-catalog-search .btn { background:#101d3a; border-radius:9px; min-height:44px; }
+#catalogo .gc-search-filters summary { background:white;border:1px solid #d4dce7;border-radius:12px;min-height:52px;padding:0 14px; }
+#catalogo .gc-results-bar { gap:8px; margin:18px 0 12px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+#catalogo .resultshead h2 { font-size:1.2rem; letter-spacing:-.025em; }
+#resultCount { color:#56667b; font-size:.78rem; }
+#catalogo .gc-catalog-options { margin:0; }
+#catalogo .gc-catalog-options summary { min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#43536a;font-size:.78rem;font-weight:700; }
+#catalogo .gc-catalog-options summary::after { content:"+";font-size:1rem; }
+#catalogo .gc-catalog-options[open] summary::after { content:"−"; }
+#catalogo .gc-catalog-options[open] { flex-basis:100%; }
+#catalogo .gc-results-bar .gc-catalog-tools { gap:6px; }
+#catalogo .gc-results-bar .gc-catalog-tools .btn.outline { border:1px solid var(--line);background:white;padding:8px 12px;text-decoration:none;border-radius:8px; }
+#products { gap:15px; }
+#products .product { background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 6px #17243a06; }
+#products .product .photo { background:#f0f2f5; }
+#products .product .photo .tag { background:#ffffffed;color:#47566a;border:0;border-radius:5px;letter-spacing:0;font-size:.65rem; }
+#products .product .details { padding:13px;gap:7px; }
+#products .product .gc-product-title { font-size:.94rem;line-height:1.35;font-weight:650;min-height:2.7em;color:#17243a; }
+#products .product .gc-product-price { font-size:1.35rem;color:#a8203d; }
+#products .product .gc-stock-line { color:#58687c;font-size:.73rem; }
+#products .product .gc-stock-line.is-in { color:#14634a; }
+#products .product .gc-stock-line.is-out { color:#8a3545; }
+#products .gc-quick-add { border:0;background:#101d3a;color:#fff;border-radius:10px; }
+#products .gc-quick-quantity { background:#b52543; }
+#products .gc-soldout .gc-product-price { color:#637083; }
+@media(max-width:650px) {
+ .container { padding-inline:12px; }
+ .top .container { min-height:64px; }
+ .gc-store-intro { margin-bottom:12px; }
+ .gc-store-intro .gc-store-intro-inner { display:grid;gap:12px;padding-block:15px 12px; }
+ .gc-store-intro .gc-store-nav { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px; }
+ .gc-store-intro .gc-store-nav :is(a,#bankNav) { min-width:0;padding:0 2px;font-size:clamp(.62rem,2.65vw,.78rem); }
+ #catalogo .searchpanel { grid-template-columns:minmax(0,1fr) auto;gap:6px; }
+ #catalogo .searchpanel:has(.gc-search-filters[open]) { grid-template-columns:minmax(0,1fr); }
+ #catalogo .gc-search-filters summary { padding-inline:9px; }
+ #catalogo .gc-catalog-search .btn { padding-inline:9px; }
+ #catalogo .gc-results-bar { margin-top:12px;gap:4px; }
+ #catalogo .gc-catalog-options summary { font-size:.72rem; }
+ #products { gap:9px; }
+ #products .product .details { padding:10px;gap:5px; }
+ #products .product .gc-product-title { font-size:.85rem;line-height:1.35;min-height:2.7em; }
+ #products .product .gc-product-price { font-size:1.18rem; }
+ #products .product .gc-card-purchase { gap:4px; }
+ #products .product .gc-stock-line { font-size:.69rem; }
+ #cartFloat { display:flex;align-items:center;gap:8px;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:12px;background:#101d3a;border:1px solid #ffffff2b;border-radius:12px;color:white;font-size:.84rem;padding:11px 14px;min-height:48px;box-shadow:0 5px 20px #101d3a30; }
+ #countFloat { background:#fff;color:#101d3a;border-radius:7px;padding:3px 7px;min-width:23px; }
+ body { padding-bottom:80px; }
+}
+@media(max-width:350px) {
+ #catalogo .searchpanel { grid-template-columns:minmax(0,1fr); }
+ #catalogo .gc-search-filters summary { min-height:44px; }
+ #products .product .details { padding:8px; }
+ #products .product .gc-product-price { font-size:1.05rem; }
+}
+@media(hover:none) { #products .product:hover { transform:none; } }
