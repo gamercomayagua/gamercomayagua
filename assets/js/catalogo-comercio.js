@@ -421,6 +421,32 @@ function searchScore(p,words,key){
  return words.every(function(word){return entry.full.includes(word);})?1:0;
 }
 var searchTimer,onlyAvailable=incomingLink.get('disponibles')==='1',showSoldOut=incomingLink.get('agotados')==='1';
+// Rotate the unfiltered storefront once per page load, not on each render.
+var homeRanks=new Map(),previousHomeFront={};
+try{previousHomeFront=JSON.parse(sessionStorage.getItem('gc-home-front')||'{}')||{};}catch(error){}
+function homeRank(p){
+ if(!homeRanks.has(p.id))homeRanks.set(p.id,Math.random());
+ return homeRanks.get(p.id);
+}
+function homeStockPriority(p){
+ return p.soldOut?3:confirmedStock(p)?0:p.stock!==null?1:2;
+}
+function rotateHome(list,view){
+ var previous=new Set(Array.isArray(previousHomeFront[view])?previousHomeFront[view]:[]);
+ list.sort(function(a,b){
+  return homeStockPriority(a)-homeStockPriority(b)||
+   Number(previous.has(a.id))-Number(previous.has(b.id))||
+   homeRank(a)-homeRank(b);
+ });
+ if(catalogReady&&list.length){
+  try{
+   var stored=JSON.parse(sessionStorage.getItem('gc-home-front')||'{}')||{};
+   stored[view]=list.filter(function(p){return !p.soldOut&&p.stock!==null;}).slice(0,4).map(function(p){return p.id;});
+   sessionStorage.setItem('gc-home-front',JSON.stringify(stored));
+  }catch(error){}
+ }
+}
+
 function applySearch(){
  clearTimeout(searchTimer);
  var url=new URL(location.href),query=$('search').value.trim();
@@ -442,7 +468,9 @@ listed=all.filter(function(p){
  scores.set(p,score);
  return score>0;
 });
-if(sort==='default')listed.sort(function(a,b){
+var rotateInitial=sort==='default'&&!q&&!cat&&!sub&&!onlyOwn&&!onlyPromos&&!onlyAvailable&&!showSoldOut;
+if(rotateInitial)rotateHome(listed,onlyNew?'nuevo':'todos');
+else if(sort==='default')listed.sort(function(a,b){
  var relevance=key?(scores.get(b)||0)-(scores.get(a)||0):0;
  return relevance||(recentProductOrder.get(a.id)??Infinity)-(recentProductOrder.get(b.id)??Infinity)||0;
 });
