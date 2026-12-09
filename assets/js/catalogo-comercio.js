@@ -804,7 +804,7 @@ function cartView(refresh){
  var previousPdfDiscount=previous?[$('gcPdfDiscountMode')?.value,$('gcPdfDiscountValue')?.value]:null;
  var previousPreviewFormat=previous?$('gcPreviewFormat')?.value:null;
  var previousTab=previous&&$('gcItemsSection')?.hidden?'gcReviewSection':'gcItemsSection';
- var previousPanels=previous?['gcPaymentCompare','gcCustomerDetails','gcQuoteDiscount'].filter(function(id){return $(id)?.open;}):[];
+ var previousPanels=previous?['gcPaymentCompare','gcCustomerDetails','gcQuoteDiscount','gcPreviewDetails'].filter(function(id){return $(id)?.open;}):[];
  currentDialog='cart';
  var root=wrap(`<div class="gc-checkout"><header class="gc-cart-head"><img alt="" src="${esc(logoUrl())}"><div><h2>Mi cotización</h2><p id="gcCartCount"></p></div></header>
  <div class="gc-cart-scroll" id="gcCartScroll">
@@ -843,11 +843,11 @@ function cartView(refresh){
    </fieldset>
   </details>
   <dl class="gc-price-breakdown" id="gcReviewBreakdown"></dl>
-  <section class="gc-quote-preview" aria-labelledby="gcPreviewTitle">
-   <div class="gc-preview-head"><h3 id="gcPreviewTitle">Vista previa de la cotización</h3><label>Formato <select id="gcPreviewFormat"><option value="png">PNG</option><option value="pdf">PDF</option></select></label></div>
+  <details id="gcPreviewDetails" class="gc-quote-preview" aria-labelledby="gcPreviewTitle"><summary id="gcPreviewTitle">Ver vista previa de la cotización</summary>
+   <div class="gc-preview-head"><label>Formato <select id="gcPreviewFormat"><option value="png">PNG</option><option value="pdf">PDF</option></select></label></div>
    <p id="gcPreviewStatus" role="status">Preparando vista previa…</p>
    <div id="gcPreviewPages" class="gc-preview-pages"></div>
-  </section>
+  </details>
   <div id="gcCustomerWhatsApp" class="gc-customer-wa" hidden>
    <h3>Enviar por WhatsApp</h3><p id="gcWaRecipient"></p>
    <div class="gc-wa-choices"><button type="button" id="gcWaText" disabled>Enviar texto</button><button type="button" id="gcWaImage" disabled>Enviar imagen</button></div>

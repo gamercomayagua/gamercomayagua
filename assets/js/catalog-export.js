@@ -571,7 +571,9 @@ function quotePages(quote,paginated,logo,marks){
  });
  const detailHeight=detailRows.reduce((sum,row)=>sum+row.gap+row.leading*row.text.length,0);
  const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?(row.note?54:36):(row.stacked?25:5)+row.value.length*22),0);
- const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight,58+detailHeight);
+ const compactDelivery=!hasContact&&detailRows.length<=1;
+ const deliveryOffset=compactDelivery?42:0;
+ const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight+deliveryOffset,58+detailHeight);
  const plan=[{rows:[],height:0}];
  for(const row of rows){
   let page=plan.at(-1);
@@ -630,13 +632,17 @@ function quotePages(quote,paginated,logo,marks){
    });
   }
   if(isLast){
-   const summaryX=margin+panelWidth+panelGap;
-   roundBox(ctx,margin,panelY,panelWidth,panelsHeight,12,'#f7f9fc',line);
-   roundBox(ctx,summaryX,panelY,panelWidth,panelsHeight,11,'#fff',line);
-   write(hasContact?'CLIENTE Y ENTREGA':'ENTREGA',margin+18,panelY+29,{font:'bold 14px Arial',color:muted});
-   write('RESUMEN DEL PEDIDO',summaryX+16,panelY+29,{font:'bold 14px Arial',color:muted});
+   const summaryX=compactDelivery?margin:margin+panelWidth+panelGap;
+   const summaryWidth=compactDelivery?inner:panelWidth;
+   if(!compactDelivery)roundBox(ctx,margin,panelY,panelWidth,Math.min(panelsHeight,58+detailHeight+10),12,'#f7f9fc',line);
+   roundBox(ctx,summaryX,panelY+deliveryOffset,summaryWidth,panelsHeight-deliveryOffset,11,'#fff',line);
+   if(compactDelivery){
+    write('ENTREGA',margin,panelY+24,{font:'bold 14px Arial',color:muted});
+    write(contact.Entrega||'Por confirmar',right,panelY+24,{font:'bold 17px Arial',align:'right',max:inner-120});
+   }else write(hasContact?'CLIENTE Y ENTREGA':'ENTREGA',margin+18,panelY+29,{font:'bold 14px Arial',color:muted});
+   write('RESUMEN DEL PEDIDO',summaryX+16,panelY+deliveryOffset+29,{font:'bold 14px Arial',color:muted});
    let y=panelY+58;
-   detailRows.forEach(row=>{
+   if(!compactDelivery)detailRows.forEach(row=>{
     if(row.gap>=14)rule(margin+18,y-10,panelWidth-36);
     y+=row.gap;
     row.text.forEach(text=>{
@@ -644,28 +650,28 @@ function quotePages(quote,paginated,logo,marks){
      y+=row.leading;
     });
    });
-   y=panelY+58;
+   y=panelY+deliveryOffset+58;
    totals.forEach(row=>{
     if(row.payment){
      const [background,foreground]=row.payment;
      // Quiet rows with color reserved for the price, rather than large colored blocks.
-     write(row.name,summaryX+16,y+3,{font:'bold 16px Arial',color:ink,max:panelWidth-181});
+     write(row.name,summaryX+16,y+3,{font:'bold 16px Arial',color:ink,max:summaryWidth-181});
      roundBox(ctx,right-166,y-17,150,30,7,background);
      write(row.value[0],right-23,y+4,{font:row.unavailable?'bold 14px Arial':'bold 20px Arial',color:foreground,align:'right',max:132});
      if(row.note)write(row.note,right-16,y+24,{font:'14px Arial',color:muted,align:'right',max:panelWidth-32});
      y+=row.note?54:36;
      return;
     }
-    write(row.name,summaryX+16,y,{font:'16px Arial',color:muted,max:panelWidth-158});
+    write(row.name,summaryX+16,y,{font:'16px Arial',color:muted,max:summaryWidth-158});
     row.value.forEach((value,i)=>write(value,row.stacked?summaryX+16:right-16,y+(row.stacked?21:0)+i*22,
-     {font:'bold 17px Arial',color:row.unavailable?accent:ink,align:row.stacked?'left':'right',max:row.stacked?panelWidth-32:122}));
+     {font:'bold 17px Arial',color:row.unavailable?accent:ink,align:row.stacked?'left':'right',max:row.stacked?summaryWidth-32:122}));
     y+=(row.stacked?25:5)+row.value.length*22;
    });
    if(!quote.paymentOptions){
    const totalY=panelY+panelsHeight-49;
-   roundBox(ctx,summaryX+9,totalY,panelWidth-18,40,8,'#fae9ed');
+   roundBox(ctx,summaryX+9,totalY,summaryWidth-18,40,8,'#fae9ed');
    write('TOTAL',summaryX+19,totalY+26,{font:'bold 16px Arial',color:accent});
-   write(quote.total,right-19,totalY+27,{font:'bold 23px Arial',color:accent,align:'right',max:panelWidth-100});
+   write(quote.total,right-19,totalY+27,{font:'bold 23px Arial',color:accent,align:'right',max:summaryWidth-100});
    }
   }
   if(isLast){
