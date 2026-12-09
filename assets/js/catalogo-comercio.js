@@ -488,12 +488,13 @@ function render(){
  var fragment=document.createDocumentFragment();
  listed.slice(0,offset).forEach(function(p,index){
  var card=document.createElement('article');card.className='product'+(p.soldOut?' gc-soldout':'');
- card.innerHTML='<div class="photo gc-open-product" tabindex="0" role="button" aria-label="Ver '+esc(p.name)+'">'+(p.soldOut?'<span class="gc-sold-badge">AGOTADO</span>':p.freeShipping?'<span class="gc-free-badge">ENVÍO GRATIS</span>':'<span class="tag">'+esc(categoryName(p))+'</span>')+photoMarkup(p)+promoBadge(p)+'</div><div class="details"><p class="category">'+esc(subcategoryName(p))+'</p>'+'<button class="name gc-product-title gc-open-product" type="button">'+esc(p.name)+'</button><button class="price gc-product-price gc-open-product" type="button">' +productPrice(p)+'</button><p class="gc-stock-line '+(p.soldOut?'is-out':confirmedStock(p)?'is-in':'')+'">'+esc(stockText(p))+'</p></div>';
- var availability=card.querySelector('.gc-stock-line');
- var purchaseRow=document.createElement('div');
- purchaseRow.className='gc-card-purchase';
- availability.replaceWith(purchaseRow);
- purchaseRow.appendChild(availability);
+ var photoBadge=p.soldOut?'<span class="gc-sold-badge">AGOTADO</span>':p.freeShipping?'<span class="gc-free-badge">ENVÍO GRATIS</span>':'';
+ card.innerHTML='<div class="photo gc-open-product" tabindex="0" role="button" aria-label="Ver '+esc(p.name)+'">'+photoBadge+photoMarkup(p)+promoBadge(p)+'</div>'+
+  '<div class="details"><p class="category">'+esc(categoryName(p)||subcategoryName(p))+'</p>'+
+  '<button class="name gc-product-title gc-open-product" type="button">'+esc(p.name)+'</button>'+
+  '<div class="gc-card-purchase"><button class="price gc-product-price gc-open-product" type="button">'+productPrice(p)+'</button></div>'+
+  '<p class="gc-stock-line '+(p.soldOut?'is-out':confirmedStock(p)?'is-in':'')+'">'+esc(stockText(p))+'</p></div>';
+ var purchaseRow=card.querySelector('.gc-card-purchase');
  if(!p.soldOut&&p.price!==null&&!selectingCatalog){
   var quickAdd=document.createElement('button');
   quickAdd.type='button';
@@ -700,6 +701,33 @@ function quoteDocument(items,q,customer,draft){
   items:items.map(function(item){return [item.p.name,item.qty+' × '+money(item.p.price),money(Math.round(item.p.price*100)*item.qty/100)];}),
   details:details.filter(function(field){return field[1];}),totals:totals,paymentOptions:payMode==='all',total:payMode==='all'?'':paymentAmount(q.prices[payMode],payMode)};
 }
+function whatsappCustomerPhone(raw){
+ var input=String(raw||'').trim();
+ if(!/^(?:\+|00)?[\d\s().-]+$/.test(input))return '';
+ var digits=input.replace(/\D/g,'');
+ var international=/^(?:\+|00)/.test(input);
+ if(input.startsWith('00'))digits=digits.slice(2);
+ if(!international&&digits.length===8)digits='504'+digits;
+ if(digits.startsWith('504'))return /^504[1-9]\d{7}$/.test(digits)?digits:'';
+ return international&&/^[1-9]\d{7,14}$/.test(digits)?digits:'';
+}
+function whatsappQuoteText(quote){
+ var message=['*Gamer Comayagua*','Cotización '+quote.reference,''];
+ quote.items.forEach(function(item){
+  message.push('• '+item[0], '  '+item[1]+' = '+item[2]);
+ });
+ message.push('', '*Resumen del pedido*');
+ quote.totals.forEach(function(row){
+  message.push(row[0]+': '+(row[1]==='NO DISPONIBLE'?'No disponible':row[1])+(row[2]?' · '+row[2]:''));
+ });
+ if(quote.total)message.push('*Total: '+quote.total+'*');
+ message.push('', '*Datos de entrega*');
+ quote.details.forEach(function(row){message.push(row[0]+': '+row[1]);});
+ return message.join('\n');
+}
+function whatsappCustomerUrl(phone,message){
+ return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+}
 function showBankAccounts(root){
  var groups=[
   {title:'Cuentas bancarias',rows:[
@@ -723,9 +751,12 @@ function showBankAccounts(root){
   var index=copyValues.push(value)-1;
   return '<button type="button" class="'+(short?'gc-bank-action'+(primary?' gc-bank-action-primary':''):'btn outline gc-bank-copy-one')+'" data-copy="'+index+'" aria-label="'+esc(label+' · '+context)+'">' +copyIcon+'<span>'+(short||label)+'</span></button>';
  }
- var allText=['Gamer Comayagua','Titular: '+holder].concat(groups.flatMap(function(group){
-  return ['',group.title].concat(group.rows.map(function(row){return row.join(': ');}));
- })).join('\n');
+ var bankMessage=['*Gamer Comayagua*', 'Datos de pago', '', '*Titular*', holder];
+ groups.forEach(function(group){
+  bankMessage.push('', '*'+group.title+'*');
+  group.rows.forEach(function(row){bankMessage.push('• '+row[0]+' · '+row[1]);});
+ });
+ var bankText=bankMessage.join('\n');
  panel.innerHTML='<header><div><h2 id="gcBankHeading">Datos de pago</h2><p>Elegí tu forma de pago y copiá los datos.</p></div>'+
   '<form method="dialog"><button class="btn outline" aria-label="Cerrar datos de pago">×</button></form></header>'+
   '<div class="gc-bank-content"><div class="gc-bank-holder"><div><span>Titular de las cuentas</span><strong>'+holder+'</strong></div>'+copyButton('Copiar titular',holder,'Datos de pago','Copiar',true)+'</div>'+
@@ -742,8 +773,8 @@ function showBankAccounts(root){
     }).join('')+
     '</dl></section>';
   }).join('')+
-  '</div><footer class="gc-bank-footer"><p role="status" class="gc-bank-status"></p><div class="gc-bank-share-actions">'+copyButton('Copiar todos',allText,'Datos de pago')+
-  '<a class="btn gc-bank-whatsapp" href="https://wa.me/?text='+encodeURIComponent(allText)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div></footer>';
+  '</div><footer class="gc-bank-footer"><p role="status" class="gc-bank-status"></p><div class="gc-bank-share-actions">'+copyButton('Copiar todos',bankText,'Datos de pago')+
+  '<a class="btn gc-bank-whatsapp" href="https://wa.me/?text='+encodeURIComponent(bankText)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div></footer>';
  panel.addEventListener('click',async function(event){
   var button=event.target.closest('[data-copy]');
   if(!button)return;
@@ -799,7 +830,7 @@ function cartView(refresh){
 <aside class="gc-cart-summary">
  <details class="gc-section" id="gcCustomerDetails" data-cart-group="gcReviewSection"><summary id="gcCustomerHeading">Datos de entrega (opcional)</summary><div class="gc-customer-grid">
  <label>Nombre<input id="customerName" placeholder="Nombre del cliente" autocomplete="name" maxlength="100"></label>
- <label>Celular<input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+504..." maxlength="30"></label>
+ <label>Celular<input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 9876-5432" maxlength="30" aria-describedby="gcPhoneHelp"><small id="gcPhoneHelp" hidden>Usá 8 dígitos de Honduras o un número internacional con +.</small></label>
  <label id="gcDepartmentField">Departamento<select id="customerDepartment"></select></label>
  <label id="gcMunicipalityField">Municipio<select id="customerMunicipality"></select></label>
  <label id="gcAddressField" class="gc-full"><span id="gcAddressLabel">Barrio, colonia o referencia</span><input id="customerAddress" maxlength="160" placeholder="Dirección para la entrega"></label>
@@ -817,11 +848,18 @@ function cartView(refresh){
    <p id="gcPreviewStatus" role="status">Preparando vista previa…</p>
    <div id="gcPreviewPages" class="gc-preview-pages"></div>
   </section>
+  <div id="gcCustomerWhatsApp" class="gc-customer-wa" hidden>
+   <h3>Enviar por WhatsApp</h3><p id="gcWaRecipient"></p>
+   <div class="gc-wa-choices"><button type="button" id="gcWaText" disabled>Enviar texto</button><button type="button" id="gcWaImage" disabled>Enviar imagen</button></div>
+   <p id="gcWaHandoff" hidden><span></span> <a target="_blank" rel="noopener noreferrer">Abrir chat del cliente</a></p>
+  </div>
+  <details id="gcFileOptions" open><summary hidden>Descargar o compartir archivo</summary>
   <div class="gc-cart-actions">
    <button type="button" id="gcSharePdf" class="btn red">Compartir PDF</button>
    <button type="button" id="gcDownloadPdf" class="btn outline">Descargar PDF</button>
    <button type="button" id="gcDownloadPng" class="btn outline">Descargar PNG</button>
   </div>
+  </details>
   <p id="gcQuoteStatus" class="hint" role="status"></p>
  </section>
 </aside></div></div>
@@ -974,7 +1012,57 @@ root.querySelector('#gcCartBack').onclick=function(){showCartTab('gcItemsSection
 var exportButtons=['gcSharePdf','gcDownloadPdf','gcDownloadPng'].map(function(id){return root.querySelector('#'+id);});
 var previewFormat=root.querySelector('#gcPreviewFormat'),previewPages=root.querySelector('#gcPreviewPages'),previewStatus=root.querySelector('#gcPreviewStatus');
 var previewTimer,previewVersion=0,previewKey='',previewReady=false,exportBusy=false;
+var waBox=root.querySelector('#gcCustomerWhatsApp'),waHandoff=root.querySelector('#gcWaHandoff');
+var waButtons=[root.querySelector('#gcWaText'),root.querySelector('#gcWaImage')];
+var fileOptions=root.querySelector('#gcFileOptions');
+var waContext=null;
+function setWhatsAppState(quote){
+ var phoneInput=root.querySelector('#customerPhone');
+ var phone=whatsappCustomerPhone(phoneInput.value);
+ var invalid=!!phoneInput.value.trim()&&!phone;
+ root.querySelector('#gcPhoneHelp').hidden=!invalid;
+ phoneInput.setAttribute('aria-invalid',String(invalid));
+ var fileSummary=fileOptions.querySelector('summary');
+ var prioritizeFiles=!phone;
+ if(fileSummary.hidden!==prioritizeFiles){
+  fileSummary.hidden=prioritizeFiles;
+  fileOptions.open=prioritizeFiles;
+ }
+ waBox.hidden=!phone;
+ root.querySelector('#gcWaRecipient').textContent=phone?'Cliente · +'+phone:'';
+ waContext=phone&&quote?{phone:phone,quote:quote}:null;
+ waButtons.forEach(function(button){button.disabled=!waContext;});
+ if(!waContext){
+  waHandoff.hidden=true;
+  waHandoff.querySelector('a').removeAttribute('href');
+ }
+}
+waButtons[0].onclick=function(){
+ if(!waContext)return;
+ window.open(whatsappCustomerUrl(waContext.phone,whatsappQuoteText(waContext.quote)),'_blank','noopener,noreferrer');
+};
+waButtons[1].onclick=async function(){
+ if(!waContext)return;
+ var context=waContext;
+ this.disabled=true;
+ waHandoff.hidden=true;
+ quoteStatus.textContent='Preparando imagen…';
+ try{
+  var file=await window.GC_EXPORT.quoteFile(context.quote,'png');
+  if(waContext!==context||!root.isConnected||currentDialog!=='cart')return;
+  window.GC_EXPORT.saveFile(file);
+  waHandoff.querySelector('span').textContent='Adjuntá '+file.name+' desde Descargas en el chat de +'+context.phone+'.';
+  var link=waHandoff.querySelector('a');
+  link.href=whatsappCustomerUrl(context.phone,'Te comparto la cotización '+context.quote.reference+' de Gamer Comayagua.');
+  waHandoff.hidden=false;
+  link.focus({preventScroll:true});
+  quoteStatus.textContent='';
+ }catch(error){
+  if(waContext===context)quoteStatus.textContent='No se pudo preparar la imagen. Volvé a intentarlo.';
+ }finally{if(waContext===context)this.disabled=false;}
+};
 function clearPreview(){
+ setWhatsAppState(null);
  previewPages.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=1;});
  previewPages.replaceChildren();
 }
@@ -1002,7 +1090,7 @@ function schedulePreview(result){
     canvases.forEach(function(canvas){canvas.width=canvas.height=1;});return;
    }
    canvases.forEach(function(canvas,index){canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Cotización, página '+(index+1));previewPages.appendChild(canvas);});
-   previewStatus.textContent='';previewReady=true;
+   previewStatus.textContent='';previewReady=true;setWhatsAppState(quote);
    if(!exportBusy)exportButtons.forEach(function(button){button.disabled=false;});
   }catch(error){
    if(version!==previewVersion)return;

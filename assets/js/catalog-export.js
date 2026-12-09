@@ -543,10 +543,24 @@ function quotePages(quote,paginated,logo,marks){
   return {nameLines,quantity,unitPrice,amount,height:Math.max(44,nameLines.length*23+20)};
  });
  const panelGap=16, panelWidth=(inner-panelGap)/2;
- const details=quote.details.map(([name,value])=>({name,value:wrapText(value,'18px Arial',panelWidth-32)}));
+ const contact=Object.fromEntries(quote.details);
+ const deliveryPlace=[...new Set([contact.Municipio,contact.Departamento].filter(Boolean))].join(', ');
+ const phone=String(contact.Celular||'').replace(/^(\d{4})(\d{4})$/,'$1-$2');
+ const detailRows=[];
+ function detailText(value,font,color,leading,gap=0){
+  if(!value)return;
+  const text=wrapText(value,font,panelWidth-36);
+  detailRows.push({text,font,color,leading,gap});
+ }
+ detailText(contact.Cliente,'bold 21px Arial',ink,25);
+ detailText(phone,'17px Arial',muted,21);
+ const hasContact=detailRows.length>0;
+ detailText(contact.Entrega,'bold 17px Arial',ink,22,hasContact?14:0);
+ detailText(deliveryPlace,'17px Arial',muted,21);
+ detailText(contact.Dirección,'16px Arial',ink,20,contact.Dirección?5:0);
  const paymentColors={
   'Transferencia':['#e3f3e9','#14633e'],
-  'Tigo Money':['#e5efff','#164b9b'],
+  'Tigo Money':['#ffedac','#684700'],
   'Pagar al recibir':['#fff1da','#845009']
  };
  const totals=quote.totals.map(([name,value,note])=>{
@@ -555,9 +569,9 @@ function quotePages(quote,paginated,logo,marks){
   return {name,value:payment?[unavailable?'No disponible':value]:wrapText(value,'bold 17px Arial',name==='Forma de pago'?panelWidth-32:122),
    stacked:name==='Forma de pago',unavailable,note,payment:payment?(unavailable?['#fae9ed','#a6203a']:payment):null};
  });
- const detailHeight=details.reduce((sum,row)=>sum+24+row.value.length*22,0);
+ const detailHeight=detailRows.reduce((sum,row)=>sum+row.gap+row.leading*row.text.length,0);
  const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?(row.note?54:36):(row.stacked?25:5)+row.value.length*22),0);
- const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight,48+detailHeight);
+ const panelsHeight=Math.max((quote.paymentOptions?68:90)+totalHeight,58+detailHeight);
  const plan=[{rows:[],height:0}];
  for(const row of rows){
   let page=plan.at(-1);
@@ -617,15 +631,18 @@ function quotePages(quote,paginated,logo,marks){
   }
   if(isLast){
    const summaryX=margin+panelWidth+panelGap;
-   roundBox(ctx,margin,panelY,panelWidth,panelsHeight,12,'#fff',line);
+   roundBox(ctx,margin,panelY,panelWidth,panelsHeight,12,'#f7f9fc',line);
    roundBox(ctx,summaryX,panelY,panelWidth,panelsHeight,11,'#fff',line);
-   write('ENTREGA Y CLIENTE',margin+16,panelY+29,{font:'bold 14px Arial',color:muted});
+   write(hasContact?'CLIENTE Y ENTREGA':'ENTREGA',margin+18,panelY+29,{font:'bold 14px Arial',color:muted});
    write('RESUMEN DEL PEDIDO',summaryX+16,panelY+29,{font:'bold 14px Arial',color:muted});
    let y=panelY+58;
-   details.forEach(row=>{
-    write(row.name,margin+16,y,{font:'bold 14px Arial',color:muted});
-    row.value.forEach((value,i)=>write(value,margin+16,y+21+i*22,{max:panelWidth-32}));
-    y+=24+row.value.length*22;
+   detailRows.forEach(row=>{
+    if(row.gap>=14)rule(margin+18,y-10,panelWidth-36);
+    y+=row.gap;
+    row.text.forEach(text=>{
+     write(text,margin+18,y,{font:row.font,color:row.color,max:panelWidth-36});
+     y+=row.leading;
+    });
    });
    y=panelY+58;
    totals.forEach(row=>{
