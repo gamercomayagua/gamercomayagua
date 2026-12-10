@@ -337,3 +337,6 @@ body { background:var(--bg); }
 .gc-bank-sender .gc-bank-instructions {color:#53647a;line-height:1.45;}
 .gc-bank-panel #gcBankSendActions {grid-template-columns:auto minmax(0,1fr);}
 .gc-bank-panel #gcBankSendActions :is(:disabled,[aria-disabled=true]) {opacity:.54;cursor:default;}
+
+.gc-bank-panel #gcBankListActions {grid-template-columns:1fr;}
+.gc-bank-preview .gc-bank-copy-message {margin-top:5px;color:#14553b;background:transparent;min-height:44px;padding-inline:0;}
