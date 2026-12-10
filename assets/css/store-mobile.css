@@ -78,6 +78,31 @@ body { background:var(--bg); }
 }
 @media(hover:none) { #products .product:hover { transform:none; } }
 
+/* 2026-12: compacta la entrada al catálogo para mostrar productos antes. */
+.top.gc-header .gc-header-layout{min-height:66px;padding-block:6px}
+#catalogo{padding-top:8px}
+#catalogo .searchpanel{padding:10px;border-radius:14px}
+#catalogo .gc-catalog-search,#catalogo .gc-search-filters summary{min-height:44px}
+#catalogo .gc-results-bar{margin:10px 0 9px}
+#catalogo .resultshead{margin:0}
+@media(max-width:1000px){
+ .top.gc-header .gc-header-layout{padding-block:5px 3px}
+ .gc-primary-nav{padding-top:3px}
+ .gc-primary-nav :is(a,button){min-height:38px}
+ #catalogo{padding-top:7px;scroll-margin-top:108px}
+}
+@media(max-width:650px){
+ .top.gc-header .logo,.top.gc-header .logo img{width:34px;height:34px}
+ .top.gc-header .gc-brand-copy strong{font-size:.9rem}
+ .top.gc-header .gc-brand-copy small{display:none}
+ .top.gc-header #cartTop{min-height:38px}
+ #catalogo .searchpanel{padding:7px;gap:5px}
+ #catalogo .gc-catalog-search,#catalogo .gc-search-filters summary{min-height:42px}
+ #catalogo .gc-catalog-search .btn{min-height:38px}
+ #catalogo .gc-results-bar{margin:8px 0}
+ #resultCount{font-size:.72rem}
+}
+
 /* Product export actions: spacious, consistent and anchored to the detail modal. */
 #dialog .gc-fixed-product > .gc-detail-menu {
  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
