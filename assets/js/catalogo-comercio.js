@@ -756,10 +756,10 @@ function whatsappQuoteText(quote){
 function whatsappCustomerUrl(phone,message){
  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
 }
-function showBankAccounts(root){
+function showBankAccounts(root,customerPhone){
  var groups=[
   {title:'Cuentas bancarias',rows:[
-   ['Banpaís','213450118392'],['BAC Honduras','755925871'],['Banco Atlántida','2020666940'],
+   ['Banco Banpaís','213450118392','Cuenta de ahorro en lempiras'],['BAC Honduras','755925871'],['Banco Atlántida','2020666940'],
    ['Banco Ficohsa','200021495637'],['Banco de Occidente','217020233253'],
    ['Banco Azteca','75080117613318'],['Banrural','500840002420']
   ]},
@@ -771,6 +771,10 @@ function showBankAccounts(root){
   ]}
  ];
  var holder='Renee Gabriel Guerrero Coello';
+ var banks=groups[0].rows;
+ function accountDetails(bank){
+  return [bank[0],bank[2],'A nombre de: '+holder].filter(Boolean).join('\n');
+ }
  var panel=document.createElement('dialog');panel.className='gc-bank-panel';
  panel.setAttribute('aria-labelledby','gcBankHeading');
  var copyValues=[];
@@ -782,27 +786,96 @@ function showBankAccounts(root){
  var bankMessage=['*Gamer Comayagua*', 'Datos de pago', '', '*Titular*', holder];
  groups.forEach(function(group){
   bankMessage.push('', '*'+group.title+'*');
-  group.rows.forEach(function(row){bankMessage.push('• '+row[0]+' · '+row[1]);});
+  group.rows.forEach(function(row){bankMessage.push('• '+row[0]+(row[2]?' · '+row[2]:'')+'\n'+row[1]);});
  });
  var bankText=bankMessage.join('\n');
  panel.innerHTML='<header><div><h2 id="gcBankHeading">Datos de pago</h2><p>Elegí tu forma de pago y copiá los datos.</p></div>'+
   '<form method="dialog"><button class="btn outline" aria-label="Cerrar datos de pago">×</button></form></header>'+
-  '<div class="gc-bank-content"><div class="gc-bank-holder"><div><span>Titular de las cuentas</span><strong>'+holder+'</strong></div>'+copyButton('Copiar titular',holder,'Datos de pago','Copiar',true)+'</div>'+
+  '<div class="gc-bank-content" id="gcBankDirectory"><div class="gc-bank-holder"><div><span>Titular de las cuentas</span><strong>'+holder+'</strong></div>'+copyButton('Copiar titular',holder,'Datos de pago','Copiar',true)+'</div>'+
   groups.map(function(group){
    return '<section class="gc-bank-group"><h3>'+group.title+'</h3><dl>'+
     group.rows.map(function(row){
      var tigo=group.title==='Tigo Money';
      var context=tigo?group.title+' · '+row[0]:row[0];
-     var details=(tigo?group.title:row[0])+' · '+holder;
      var valueLabel=row[0]==='DNI'?'Copiar DNI':row[0]==='Kash'?'Copiar usuario':'Copiar número';
-     return '<div><dt>'+row[0]+'</dt><dd class="gc-bank-account-number">'+row[1]+'</dd><dd class="gc-bank-row-actions">'+
-      (group.title==='Cuentas bancarias'?copyButton('Copiar cuenta completa',details+'\n'+row[1],context,'Cuenta completa'):'')+
+     return '<div><dt>'+row[0]+(row[2]?'<small>'+row[2]+'</small>':'')+'</dt><dd class="gc-bank-account-number">'+row[1]+'</dd><dd class="gc-bank-row-actions">'+
+      (group.title==='Cuentas bancarias'?copyButton('Copiar cuenta completa',accountDetails(row)+'\n'+row[1],context,'Cuenta completa'):'')+
       copyButton(valueLabel,row[1],context,'Copiar '+valueLabel.slice(7).toLowerCase(),true)+'</dd></div>';
     }).join('')+
     '</dl></section>';
   }).join('')+
-  '</div><footer class="gc-bank-footer"><p role="status" class="gc-bank-status"></p><div class="gc-bank-share-actions">'+copyButton('Copiar todos',bankText,'Datos de pago')+
-  '<a class="btn gc-bank-whatsapp" href="https://wa.me/?text='+encodeURIComponent(bankText)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div></footer>';
+  '</div><div class="gc-bank-content gc-bank-sender" id="gcBankSender" hidden>'+
+  '<button type="button" class="gc-bank-back">← Volver a las cuentas</button>'+
+  '<div class="gc-bank-fields"><label>WhatsApp del cliente<input id="gcBankPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ej. 9876-5432" maxlength="30" aria-describedby="gcBankPhoneHelp"></label>'+
+  '<label>Banco<select id="gcBankSelect">'+banks.map(function(bank,index){return '<option value="'+index+'">'+bank[0]+'</option>';}).join('')+'<option value="all">Todos los bancos ('+banks.length+')</option></select></label></div>'+
+  '<p id="gcBankPhoneHelp" hidden>Ingresá 8 dígitos de Honduras o un número internacional con +.</p>'+
+  '<div class="gc-bank-preview" aria-live="polite"><p id="gcBankProgress"></p><strong id="gcBankMessageTitle"></strong><p id="gcBankMessageBody"></p></div>'+
+  '<p class="gc-bank-instructions">Enviá cada mensaje en WhatsApp y regresá aquí para abrir el siguiente.</p></div>'+
+  '<footer class="gc-bank-footer"><p role="status" class="gc-bank-status"></p><div id="gcBankListActions" class="gc-bank-share-actions">'+copyButton('Copiar todos',bankText,'Datos de pago')+
+  '<button type="button" class="btn gc-bank-whatsapp" id="gcBankStart">Enviar por WhatsApp</button></div>'+
+  '<div id="gcBankSendActions" class="gc-bank-share-actions" hidden><button type="button" class="btn outline" id="gcBankPrevious">Anterior</button>'+
+  '<a class="btn gc-bank-whatsapp" id="gcBankOpen" target="_blank" rel="noopener noreferrer"></a><button type="button" class="btn outline" id="gcBankRestart" hidden>Empezar de nuevo</button></div></footer>';
+ var directory=panel.querySelector('#gcBankDirectory'),sender=panel.querySelector('#gcBankSender');
+ var phoneInput=sender.querySelector('#gcBankPhone'),bankSelect=sender.querySelector('#gcBankSelect');
+ var launch=panel.querySelector('#gcBankOpen'),previous=panel.querySelector('#gcBankPrevious'),restart=panel.querySelector('#gcBankRestart');
+ var start=panel.querySelector('#gcBankStart');
+ var step=0,messages=[];
+ function resetMessages(){
+  var selected=bankSelect.value==='all'?banks:[banks[Number(bankSelect.value)]];
+  messages=selected.flatMap(function(bank){
+   return [{bank:bank[0],title:'Datos de la cuenta',text:accountDetails(bank)},
+    {bank:bank[0],title:'Número de cuenta',text:bank[1]}];
+  });
+  step=0;
+  displayMessage();
+ }
+ function displayMessage(){
+  var phone=whatsappCustomerPhone(phoneInput.value),message=messages[step];
+  var invalid=Boolean(phoneInput.value.trim()&&!phone);
+  phoneInput.setAttribute('aria-invalid',String(invalid));
+  sender.querySelector('#gcBankPhoneHelp').hidden=!invalid;
+  sender.querySelector('#gcBankProgress').textContent=message?'Mensaje '+(step+1)+' de '+messages.length+' · '+message.bank:'Fin de la lista';
+  sender.querySelector('#gcBankMessageTitle').textContent=message?message.title:'Ya abriste el último mensaje';
+  sender.querySelector('#gcBankMessageBody').textContent=message?message.text:'Podés volver al anterior para abrirlo otra vez.';
+  launch.hidden=!message;
+  restart.hidden=Boolean(message);
+  previous.disabled=step===0;
+  launch.textContent=message&&message.title==='Número de cuenta'?'Abrir número en WhatsApp':'Abrir datos en WhatsApp';
+  if(phone&&message)launch.href=whatsappCustomerUrl(phone,message.text);
+  else launch.removeAttribute('href');
+  launch.setAttribute('aria-disabled',String(!phone||!message));
+ }
+ function showSender(open){
+  directory.hidden=open;
+  sender.hidden=!open;
+  panel.querySelector('#gcBankListActions').hidden=open;
+  panel.querySelector('#gcBankSendActions').hidden=!open;
+  panel.querySelector('.gc-bank-status').textContent='';
+  panel.querySelector('#gcBankHeading').textContent=open?'Enviar cuentas por WhatsApp':'Datos de pago';
+  panel.querySelector('header p').textContent=open?'El número de cuenta va en un mensaje aparte.':'Elegí tu forma de pago y copiá los datos.';
+  if(open){
+   resetMessages();
+   phoneInput.focus();
+  }else start.focus();
+ }
+ phoneInput.value=customerPhone||'';
+ start.onclick=function(){showSender(true);};
+ sender.querySelector('.gc-bank-back').onclick=function(){showSender(false);};
+ bankSelect.onchange=resetMessages;
+ phoneInput.oninput=resetMessages;
+ previous.onclick=function(){if(step>0){step--;displayMessage();}};
+ restart.onclick=resetMessages;
+ launch.addEventListener('click',function(event){
+  if(!launch.hasAttribute('href')){event.preventDefault();phoneInput.focus();return;}
+  // Let the browser open the current link before preparing the next one.
+  var currentMessages=messages,currentStep=step;
+  setTimeout(function(){
+   if(!panel.open||messages!==currentMessages||step!==currentStep)return;
+   step++;
+   displayMessage();
+   if(launch.hidden)restart.focus({preventScroll:true});
+  },0);
+ });
  panel.addEventListener('click',async function(event){
   var button=event.target.closest('[data-copy]');
   if(!button)return;
@@ -1164,7 +1237,7 @@ async function exportQuote(format,share){
 exportButtons[0].onclick=function(){exportQuote('pdf',true);};
 exportButtons[1].onclick=function(){exportQuote('pdf',false);};
 exportButtons[2].onclick=function(){exportQuote('png',false);};
-root.querySelector('#gcPaymentBanks').onclick=function(){showBankAccounts(root);};
+root.querySelector('#gcPaymentBanks').onclick=function(){showBankAccounts(root,root.querySelector('#customerPhone').value);};
 itemRender();open(root,'cart');showCartTab(cartItems().length?previousTab:'gcItemsSection');
 if(previous){
  if(previousPdfDiscount?.[0]){
