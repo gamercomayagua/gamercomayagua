@@ -1487,7 +1487,6 @@ function renderStoreView(){
  onlyCombos=view==='combos';
  $('productPage').hidden=!productPageMode;
  $('catalogo').hidden=productPageMode;
- $('storeIntro').hidden=productPageMode||view!=='todos'||Boolean(params.get('categoria'))||params.get('propios')==='1';
  $('combos').hidden=true;
  document.querySelectorAll('[data-store-view]').forEach(function(link){
   if(link.dataset.storeView===view)link.setAttribute('aria-current','page');
