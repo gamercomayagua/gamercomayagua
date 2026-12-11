@@ -365,3 +365,101 @@ body { background:var(--bg); }
 
 .gc-bank-panel #gcBankListActions {grid-template-columns:1fr;}
 .gc-bank-preview .gc-bank-copy-message {margin-top:5px;color:#14553b;background:transparent;min-height:44px;padding-inline:0;}
+
+.gc-store-intro {display:grid;}
+body:has(.gc-primary-nav [aria-current=page]:not([data-store-view=todos])) .gc-store-intro {display:none;}
+.gc-store-intro {
+ grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+ align-items:center;
+ gap:clamp(12px,4vw,64px);
+ position:relative;
+ overflow:hidden;
+ margin:0 0 18px;
+ padding:clamp(22px,4vw,56px);
+ border-radius:20px;
+ color:#fff;
+ background:radial-gradient(ellipse at 90% 60%,#4c2b51 0,transparent 60%),#111d37;
+}
+.gc-store-intro h1 {
+ max-width:15ch;
+ margin:0;
+ font-size:clamp(2rem,5vw,4rem);
+ line-height:1.03;
+ letter-spacing:-.05em;
+ text-wrap:balance;
+}
+.gc-store-intro p {
+ max-width:47ch;
+ margin:14px 0 21px;
+ color:#e1e8f6;
+ line-height:1.55;
+}
+.gc-store-intro-actions {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:8px 12px;
+}
+.gc-store-intro-actions a {
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ min-height:44px;
+ padding:9px 14px;
+ border:1px solid #ffffff66;
+ border-radius:9px;
+ font-size:.88rem;
+ font-weight:750;
+}
+.gc-store-intro-actions a:hover {background:#ffffff23;}
+.gc-store-intro-actions .gc-store-explore {background:#fff;color:#19273f;border-color:#fff;}
+.gc-store-intro-actions .gc-store-explore:hover {background:#fce7ed;}
+.gc-store-intro-actions a:focus-visible {outline:2px solid #ffc4d6;outline-offset:3px;}
+.gc-store-intro-art {
+ display:grid;
+ place-items:center;
+ justify-self:center;
+ width:min(100%,286px);
+ aspect-ratio:1;
+ border:1px solid #ffffff40;
+ border-radius:30% 30% 44% 44%;
+ background:#ffffff12;
+}
+.gc-store-intro-art img {
+ display:block;
+ width:86%;
+ height:auto;
+ border-radius:26% 26% 40% 40%;
+}
+#buscar-productos {scroll-margin-top:125px;}
+@media(max-width:620px) {
+ .gc-store-intro {
+  grid-template-columns:minmax(0,1fr);
+  margin-bottom:12px;
+  padding:22px 17px;
+  border-radius:14px;
+ }
+ .gc-store-intro h1 {font-size:clamp(1.8rem,7vw,2.4rem);}
+ .gc-store-intro p {margin:9px 0 13px;font-size:.88rem;}
+ .gc-store-intro-art {display:none;}
+ .gc-store-intro-actions {gap:8px;}
+ .gc-store-intro-actions a {padding-inline:11px;}
+}
+@media(prefers-reduced-motion:reduce) {
+ html {scroll-behavior:auto;}
+}
+
+#gcReviewBreakdown dd {font-variant-numeric:tabular-nums;}
+.gc-checkout #gcCartItems .gc-item-side .qty button,
+.gc-checkout #gcCartItems .gc-remove-item {
+ width:40px;
+ min-width:40px;
+ height:44px;
+}
+.gc-checkout .gc-cart-back {min-height:44px;}
+.gc-checkout #gcCartNext {line-height:1.25;}
+
+@media(max-width:420px) {
+ .gc-checkout .gc-cart-fields {grid-template-columns:1fr;}
+}

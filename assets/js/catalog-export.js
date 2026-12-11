@@ -605,17 +605,16 @@ function quotePages(quote,paginated,logo,marks){
    ctx.fillStyle=line;ctx.fillRect(x,y,w,1);
   }
   ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
-  if(logo)picture(ctx,logo,margin,24,54,54);
-  write('GAMER COMAYAGUA',logo?margin+64:margin,58,{font:'bold 24px Arial'});
-  write('Cotización',right,34,{font:'bold 14px Arial',color:muted,align:'right'});
-  write(quote.reference,right,55,{font:'bold 17px Arial',align:'right'});
-  write(quote.date+' · Honduras',right,76,{font:'14px Arial',color:muted,align:'right'});
-  ctx.fillStyle='#b8273c';ctx.fillRect(margin,96,inner,4);
+  roundBox(ctx,margin,24,inner,78,12,'#14243c');
+  if(logo)picture(ctx,logo,margin+15,38,50,50);
+  write('GAMER COMAYAGUA',logo?margin+76:margin+16,69,{font:'bold 21px Arial',color:'#fff'});
+  write(quote.reference,right-16,58,{font:'bold 16px Arial',color:'#fff',align:'right'});
+  write(quote.date+' · Honduras',right-16,80,{font:'14px Arial',color:'#d7e2f0',align:'right'});
   markPhoto(ctx,marks,{x:margin,y:112,w:inner,h:Math.max(1,Math.min(height-220,(isLast?panelY+panelsHeight:contentTop+tableHeader+page.height)-112))});
-  write('Cotización',margin,143,{font:'bold 27px Arial'});
+  write('Cotización',margin,143,{font:'bold 28px Arial',color:accent});
   if(plan.length>1)write('Página '+(index+1)+' de '+plan.length,right,143,{font:'15px Arial',color:muted,align:'right'});
   if(page.rows.length){
-   ctx.fillStyle='#edf2f8';ctx.fillRect(margin,contentTop,inner,tableHeader);
+   roundBox(ctx,margin,contentTop,inner,tableHeader,7,'#edf2f8');
    const rightText={font:'bold 14px Arial',color:muted,align:'right'};
    write('PRODUCTO',margin+14,contentTop+25,{font:'bold 14px Arial',color:muted});
    write('CANT.',right-228,contentTop+25,rightText);
@@ -640,7 +639,7 @@ function quotePages(quote,paginated,logo,marks){
     write('ENTREGA',margin,panelY+24,{font:'bold 14px Arial',color:muted});
     write(contact.Entrega||'Por confirmar',right,panelY+24,{font:'bold 17px Arial',align:'right',max:inner-120});
    }else write(hasContact?'CLIENTE Y ENTREGA':'ENTREGA',margin+18,panelY+29,{font:'bold 14px Arial',color:muted});
-   write('RESUMEN DEL PEDIDO',summaryX+16,panelY+deliveryOffset+29,{font:'bold 14px Arial',color:muted});
+   write('RESUMEN DE LA COTIZACIÓN',summaryX+16,panelY+deliveryOffset+29,{font:'bold 14px Arial',color:muted});
    let y=panelY+58;
    if(!compactDelivery)detailRows.forEach(row=>{
     if(row.gap>=14)rule(margin+18,y-10,panelWidth-36);
@@ -668,10 +667,10 @@ function quotePages(quote,paginated,logo,marks){
     y+=(row.stacked?25:5)+row.value.length*22;
    });
    if(!quote.paymentOptions){
-   const totalY=panelY+panelsHeight-49;
-   roundBox(ctx,summaryX+9,totalY,summaryWidth-18,40,8,'#fae9ed');
-   write('TOTAL',summaryX+19,totalY+26,{font:'bold 16px Arial',color:accent});
-   write(quote.total,right-19,totalY+27,{font:'bold 23px Arial',color:accent,align:'right',max:summaryWidth-100});
+    const totalY=panelY+panelsHeight-49;
+    roundBox(ctx,summaryX+9,totalY,summaryWidth-18,40,8,'#14243c');
+    write('TOTAL',summaryX+19,totalY+26,{font:'bold 16px Arial',color:'#fff'});
+    write(quote.total,right-19,totalY+27,{font:'bold 23px Arial',color:'#fff',align:'right',max:summaryWidth-100});
    }
   }
   if(isLast){
