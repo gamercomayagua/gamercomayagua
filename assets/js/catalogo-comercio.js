@@ -9,6 +9,8 @@ var onlyNew=false,onlyCombos=false;
 var currentSupplierAdditions=[];
 var supplierStockSnapshot=null;
 var productCodes=Object.create(null);
+var supplierMarkup=Number(window.GC_SUPPLIER_MARKUP_FALLBACK)||0;
+var manualSupplierPrices=Object.create(null);
 var recentProductIds=new Set(), recentProductOrder=new Map();
 var incomingLink=new URLSearchParams(location.search);
 var catalogRevision=new URL(document.currentScript.src).search;
@@ -49,32 +51,36 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  }
  var stock=p.stock===null||p.stock===undefined||p.stock===''?null:Number(p.stock);
  stock=Number.isInteger(stock)&&stock>=0?stock:null;
- var soldOut=p.soldOut===true||p.status==='AGOTADO'||(stock!==null&&stock<(p.own?3:4));
+ var soldOut=p.soldOut===true||p.status==='AGOTADO'||(stock!==null&&stock<(p.own?1:4));
  var freeShipping=p.freeShipping===true||p.freeShipping==='SI';
  var price=integer(p.price),regularPrice=integer(p.regularPrice);
- var vendorPrice=confirmedVendorPrice(productCodes[p.id]);
- var useAdjustedPrice=vendorPrice>0;
- if(useAdjustedPrice){
-  regularPrice=vendorPrice*2.25;
-  price=vendorPrice*1.5;
+ var vendorPrice=!p.own&&!p.storePriceOverride?confirmedVendorPrice(productCodes[p.id]):0;
+ var manualPrice=!p.own&&!p.storePriceOverride?manualSupplierPrices[p.id]:null;
+ var useAdjustedPrice=vendorPrice>0&&!manualPrice;
+ if(manualPrice){
+  price=integer(manualPrice.price);
+  regularPrice=integer(manualPrice.regularPrice);
+ }else if(useAdjustedPrice){
+  price=integer(vendorPrice*(1+supplierMarkup/100));
+  regularPrice=null;
  }
- if(price!==null)price=Math.max(1,Math.round(price));
+ if(price!==null&&!useAdjustedPrice&&!manualPrice)price=Math.max(1,Math.round(price));
  var name=norm(p.name);
  var cable=/^cables?\b/.test(name)&&(
   norm(p.subcategory)==='cables'||/\b(?:usb\s*[abc]?|lightning|tipo c|type c|v8|iphone)\b/.test(name)
  );
- var applyCableMinimum=!useAdjustedPrice&&cable&&price!==null&&price<290;
+ var applyCableMinimum=!useAdjustedPrice&&!manualPrice&&cable&&price!==null&&price<290;
  if(applyCableMinimum)price=290;
- if(regularPrice!==null)regularPrice=Math.max(1,Math.round(regularPrice));
+ if(regularPrice!==null&&!manualPrice)regularPrice=Math.max(1,Math.round(regularPrice));
  if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
- var discount=useAdjustedPrice||applyCableMinimum?0:Number(p.discount)||0;
+ var discount=useAdjustedPrice||manualPrice||applyCableMinimum?0:Number(p.discount)||0;
  if(freeShipping&&!useAdjustedPrice){
   var shippingIncluded=110;
   if(price!==null)price=integer(price+shippingIncluded);
   if(regularPrice!==null)regularPrice=integer(regularPrice+shippingIncluded);
   if(regularPrice>price&&price!==null)discount=Math.round(100*(regularPrice-price)/regularPrice);
  }
- return {id:String(p.id),ref:String(p.ref||p.id),own:p.own===true,name:String(p.name),price:price,regularPrice:regularPrice,discount:discount,vendorOffer:useAdjustedPrice&&regularPrice!==null,promotion:p.promotion===true||regularPrice>price,cod:p.cod!==false,sku:String(p.sku||''),code:String(p.code||''),category:String(p.category||''),subcategory:String(p.subcategory||''),description:String(p.description||''),photo:cleanUrl(p.photo),photoFallback:cleanUrl(p.photoFallback),freeShipping:freeShipping,soldOut:soldOut,stock:stock,stockVerifiedAt:p.stockVerifiedAt?String(p.stockVerifiedAt):null};
+ return {id:String(p.id),ref:String(p.ref||p.id),own:p.own===true,name:String(p.name),price:price,regularPrice:regularPrice,discount:discount,vendorOffer:useAdjustedPrice&&regularPrice!==null,promotion:(!useAdjustedPrice&&!manualPrice&&p.promotion===true)||regularPrice>price,cod:p.cod!==false,sku:String(p.sku||''),code:String(p.code||''),category:String(p.category||''),subcategory:String(p.subcategory||''),description:String(p.description||''),photo:cleanUrl(p.photo),photoFallback:cleanUrl(p.photoFallback),freeShipping:freeShipping,soldOut:soldOut,stock:stock,stockVerifiedAt:p.stockVerifiedAt?String(p.stockVerifiedAt):null};
 });}
 function confirmedStock(p){return p.stock!==null&&(p.own||(Number.isFinite(Date.parse(p.stockVerifiedAt))&&Date.now()-Date.parse(p.stockVerifiedAt)<=86400000));}
 function stockText(p){
@@ -757,24 +763,34 @@ function whatsappQuoteText(quote){
 function whatsappCustomerUrl(phone,message){
  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
 }
-function showBankAccounts(root,customerPhone){
+var bankDirectoryRequest;
+async function showBankAccounts(root,customerPhone){
+ if(!bankDirectoryRequest)bankDirectoryRequest=fetch(ownEndpoint+'?action=publicCatalog',{cache:'no-store'})
+  .then(function(response){if(!response.ok)throw Error();return response.json();})
+  .then(function(data){if(!data.ok||!Array.isArray(data.banks))throw Error();return data.banks;})
+  .catch(function(){bankDirectoryRequest=null;return [];});
+ var data=await bankDirectoryRequest;
+ if(!root.isConnected||root.querySelector('.gc-bank-panel'))return;
  var groups=[
-  {title:'Cuentas bancarias',rows:[
-   ['Banco Banpaís','213450118392','Cuenta de ahorro en lempiras'],['BAC Honduras','755925871'],['Banco Atlántida','2020666940'],
-   ['Banco Ficohsa','200021495637'],['Banco de Occidente','217020233253'],
-   ['Banco Azteca','75080117613318'],['Banrural','500840002420']
-  ]},
-  {title:'Billeteras electrónicas',rows:[
-   ['Kash','gabrielguerrerohn'],['Tengo','9474-6828']
-  ]},
-  {title:'Tigo Money',rows:[
-   ['Número','9474-6828'],['DNI','0301-1993-03922']
-  ]}
+  {title:'Cuentas bancarias',rows:[]},
+  {title:'Billeteras electrónicas',rows:[]},
+  {title:'Tigo Money',rows:[]}
  ];
- var holder='Renee Gabriel Guerrero Coello';
+ for(const item of data){
+  if(item?.visible!==true||!item.account||!item.bank)continue;
+  var key=norm(item.bank);
+  var group=key==='tigo money'?2:key==='kash'||key==='tengo'?1:0;
+  var label=group===2?'Número':key==='kash'?'Kash':String(item.bank);
+  groups[group].rows.push([label,String(item.account),key==='banpais'?'Cuenta de ahorro en lempiras':'',String(item.owner||'')]);
+ }
  var banks=groups[0].rows;
+ var holder=banks[0]?.[3]||'';
+ if(!groups.some(function(group){return group.rows.length;})){
+  toast('Datos de pago no disponibles. Escribinos por WhatsApp.');
+  return;
+ }
  function accountDetails(bank){
-  return [bank[0],bank[2],'A nombre de: '+holder].filter(Boolean).join('\n');
+  return [bank[0],bank[2],bank[3]?'A nombre de: '+bank[3]:''].filter(Boolean).join('\n');
  }
  var panel=document.createElement('dialog');panel.className='gc-bank-panel';
  panel.setAttribute('aria-labelledby','gcBankHeading');
@@ -786,14 +802,14 @@ function showBankAccounts(root,customerPhone){
  }
  panel.innerHTML='<header><div><h2 id="gcBankHeading">Datos de pago</h2><p>Elegí tu forma de pago y copiá los datos.</p></div>'+
   '<form method="dialog"><button class="btn outline" aria-label="Cerrar datos de pago">×</button></form></header>'+
-  '<div class="gc-bank-content" id="gcBankDirectory"><div class="gc-bank-holder"><div><span>Titular de las cuentas</span><strong>'+holder+'</strong></div>'+copyButton('Copiar titular',holder,'Datos de pago','Copiar',true)+'</div>'+
-  groups.map(function(group){
+  '<div class="gc-bank-content" id="gcBankDirectory">'+(holder?'<div class="gc-bank-holder"><div><span>Titular de las cuentas</span><strong>'+esc(holder)+'</strong></div>'+copyButton('Copiar titular',holder,'Datos de pago','Copiar',true)+'</div>':'')+
+  groups.filter(function(group){return group.rows.length;}).map(function(group){
    return '<section class="gc-bank-group"><h3>'+group.title+'</h3><dl>'+
     group.rows.map(function(row){
      var tigo=group.title==='Tigo Money';
      var context=tigo?group.title+' · '+row[0]:row[0];
-     var valueLabel=row[0]==='DNI'?'Copiar DNI':row[0]==='Kash'?'Copiar usuario':'Copiar número';
-     return '<div><dt>'+row[0]+(row[2]?'<small>'+row[2]+'</small>':'')+'</dt><dd class="gc-bank-account-number">'+row[1]+'</dd><dd class="gc-bank-row-actions">'+
+     var valueLabel=row[0]==='Kash'?'Copiar usuario':'Copiar número';
+     return '<div><dt>'+esc(row[0])+(row[2]?'<small>'+esc(row[2])+'</small>':'')+'</dt><dd class="gc-bank-account-number">'+esc(row[1])+'</dd><dd class="gc-bank-row-actions">'+
       (group.title==='Cuentas bancarias'?copyButton('Copiar datos',accountDetails(row),context,'Copiar datos'):'')+
       copyButton(valueLabel,row[1],context,'Copiar '+valueLabel.slice(7).toLowerCase(),true)+'</dd></div>';
     }).join('')+
@@ -802,7 +818,7 @@ function showBankAccounts(root,customerPhone){
   '</div><div class="gc-bank-content gc-bank-sender" id="gcBankSender" hidden>'+
   '<button type="button" class="gc-bank-back">← Volver a las cuentas</button>'+
   '<div class="gc-bank-fields"><label>WhatsApp del cliente (opcional)<input id="gcBankPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ej. 9876-5432" maxlength="30" aria-describedby="gcBankPhoneHelp"></label>'+
-  '<label>Banco<select id="gcBankSelect">'+banks.map(function(bank,index){return '<option value="'+index+'">'+bank[0]+'</option>';}).join('')+'<option value="all">Todos los bancos ('+banks.length+')</option></select></label></div>'+
+  '<label>Banco<select id="gcBankSelect">'+banks.map(function(bank,index){return '<option value="'+index+'">'+esc(bank[0])+'</option>';}).join('')+'<option value="all">Todos los bancos ('+banks.length+')</option></select></label></div>'+
   '<p id="gcBankPhoneHelp" hidden>Ingresá 8 dígitos de Honduras o un número internacional con +.</p>'+
   '<div class="gc-bank-preview" aria-live="polite"><p id="gcBankProgress"></p><strong id="gcBankMessageTitle"></strong><p id="gcBankMessageBody"></p><button type="button" class="gc-bank-action gc-bank-copy-message" id="gcBankCopyMessage"></button><button type="button" class="gc-bank-action" id="gcBankManualNext" hidden>Siguiente mensaje</button></div>'+
   '<p class="gc-bank-instructions">Pegá cada mensaje por separado. Si ingresás el celular, podés abrir el chat del cliente directamente.</p></div>'+
@@ -816,6 +832,7 @@ function showBankAccounts(root,customerPhone){
  var start=panel.querySelector('#gcBankStart'),copyMessage=sender.querySelector('#gcBankCopyMessage');
  var status=panel.querySelector('.gc-bank-status'),manualNext=sender.querySelector('#gcBankManualNext');
  var step=0,messages=[];
+ start.hidden=!banks.length;
  function resetMessages(){
   var selected=bankSelect.value==='all'?banks:[banks[Number(bankSelect.value)]];
   messages=selected.flatMap(function(bank){
@@ -1390,10 +1407,18 @@ async function init(){
  var url=catalogUrl(window.GC_LIVE_ENDPOINT),first=url?jsonp(url,{offset:'0',limit:'400'}):null;
  if(first)first.then(function(data){if(data.ok)updateStore(data.store);},function(){});
  var supplierLive=first?fetchLive(url,first).then(function(rows){return rows;},function(){return null;}):Promise.resolve(null);
+ var policyEndpoint=catalogUrl(window.GC_OWN_LIVE_ENDPOINT);
+ var pricingPolicy=policyEndpoint?jsonp(policyEndpoint,{action:'pricing'}).then(function(data){
+  if(!data.ok||!Number.isFinite(data.effectiveMarkup)||data.effectiveMarkup<0||data.effectiveMarkup>200)return;
+  supplierMarkup=data.effectiveMarkup;
+  (Array.isArray(data.manualPrices)?data.manualPrices:[]).forEach(function(item){
+   if(item&&/^[\w-]{1,80}$/.test(item.id)&&integer(item.price))manualSupplierPrices[item.id]=item;
+  });
+ }).catch(function(){}):Promise.resolve();
  var codesSnapshot=fetch('data/codigos-productos.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Códigos no disponibles');
   return response.json();
- }).then(function(data){Object.assign(productCodes,data);comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
+ }).then(async function(data){Object.assign(productCodes,data);await pricingPolicy;comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
  var ownSnapshot=fetch('data/productos-propios.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Copia de productos propios no disponible');
   return response.json();
@@ -1445,7 +1470,7 @@ async function init(){
   if(!response.ok)throw Error('Inventario no disponible');
   return response.json();
  }).then(function(data){supplierStockSnapshot=data;}).catch(function(){});
- var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot]).then(function([rows]){
+ var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot,pricingPolicy]).then(function([rows]){
   supplier=prepare(rows);updateCatalog();
   $('syncStatus').textContent='Catálogo Gamer Comayagua · existencias según última verificación';
  }).catch(function(e){console.error(e);if(!all.length)$('resultCount').textContent='Catálogo no disponible';});

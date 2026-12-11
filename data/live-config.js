@@ -2,7 +2,8 @@
 window.GC_LIVE_ENDPOINT = 'https://script.google.com/macros/s/AKfycbya_W8gfLLwlupy-E6q3bqdV4g52vHqPmb-SifP3DDpMnqf9IpNMpDHwHDIw56Ji8z6cA/exec';
 
 // Aplicación pública de solo lectura de la pestaña Productos propios del administrador.
-window.GC_OWN_LIVE_ENDPOINT = '';
+window.GC_OWN_LIVE_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzeXGVsnAZPiuAEaW8SrDkFwdz_rBIzbFjijbeULpdUXPuqoMMBzewH3mj97drkU3-l/exec';
+window.GC_SUPPLIER_MARKUP_FALLBACK = 5;
 
 window.GC_BRAND_LOGO = 'assets/logo-gamer-comayagua.webp';
 // Muestra fechada para respaldos o versiones antiguas del conector. Caduca en 24 horas.
