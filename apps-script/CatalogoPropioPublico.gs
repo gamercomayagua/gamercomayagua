@@ -1,0 +1,62 @@
+/** Proyecto público independiente. Instalar también MarcaDeAgua.gs. */
+const GC_OWN_PUBLIC_SHEET = '1nz1_FtExSD9Z7wgZ9WKaz94_PCX1rX49bUGBuKIw8S8';
+const GC_OWN_PUBLIC_TAB = 'Productos propios';
+const GC_OWN_PUBLIC_HEADERS = [
+  'ID', 'Código', 'Nombre', 'Categoría', 'Descripción', 'Foto', 'Precio', 'Oferta',
+  'Existencias', 'Activo', 'Envío gratis', 'Pago al recibir'
+];
+
+function doGet(e) {
+  const callback = String(e?.parameter?.callback || '');
+  if (!/^gcPublic_[a-z0-9]{4,32}$/.test(callback)) {
+    return ContentService.createTextOutput(JSON.stringify({ok: false})).setMimeType(ContentService.MimeType.JSON);
+  }
+  let response;
+  try {
+    const ss = SpreadsheetApp.openById(GC_OWN_PUBLIC_SHEET);
+    response = gcReadPublishedOwnCatalog_(ss);
+    const watermark = gcPublicWatermark_(ss);
+    if (watermark) response.store = {watermark: watermark};
+  } catch (error) {
+    console.error(error);
+    response = {ok: false};
+  }
+  return ContentService.createTextOutput(callback + '(' + JSON.stringify(response) + ');')
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+function gcReadPublishedOwnCatalog_(spreadsheet) {
+  const response = {ok: true, products: [], inactiveIds: []};
+  const sheet = spreadsheet.getSheetByName(GC_OWN_PUBLIC_TAB);
+  if (!sheet || sheet.getLastRow() < 2) return response;
+  const rows = sheet.getRange(1, 1, sheet.getLastRow(), GC_OWN_PUBLIC_HEADERS.length).getValues();
+  const headers = rows.shift();
+  if (GC_OWN_PUBLIC_HEADERS.some((key, index) => headers[index] !== key)) {
+    throw new Error('Encabezados del catálogo propio no reconocidos.');
+  }
+  const seen = new Set();
+  for (const [rawId, code, name, category, description, image, price, promoPrice, stock, active, free, cod] of rows) {
+    const id = String(rawId);
+    if (!/^[\w-]{1,43}$/.test(id) || !name || seen.has(id)) continue;
+    seen.add(id);
+    if (active !== true) {
+      response.inactiveIds.push(id);
+      continue;
+    }
+    response.products.push({
+      id: id,
+      active: true,
+      code: String(code || '').slice(0, 120),
+      name: String(name).slice(0, 260),
+      category: String(category || '').slice(0, 120),
+      description: String(description || '').slice(0, 1000),
+      image: /^https:\/\/[^\s]+$/i.test(image) ? String(image).slice(0, 1200) : '',
+      price: Number.isFinite(price) && price > 0 ? price : null,
+      promoPrice: Number.isFinite(promoPrice) && promoPrice > 0 && promoPrice < price ? promoPrice : null,
+      stock: Number.isInteger(stock) && stock >= 0 ? stock : null,
+      freeShipping: free === true,
+      codAllowed: cod === true
+    });
+  }
+  return response;
+}
