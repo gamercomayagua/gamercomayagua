@@ -529,12 +529,14 @@ async function downloadProduct(product,options){
  }finally{canvas.width=canvas.height=1;}
 }
 function quotePages(quote,paginated,logo,marks,mobile){
- const width=mobile?540:816, pageHeight=mobile?960:1056, margin=mobile?24:44;
+ const width=mobile?540:816, maxPageHeight=mobile?960:1056, margin=mobile?24:44;
  const right=width-margin, inner=right-margin;
  const quantityX=right-(mobile?174:228), unitX=right-(mobile?91:119), amountX=right-12;
  const nameWidth=quantityX-margin-(mobile?53:65);
  const ink='#14243c', muted='#52647a', line='#dce5ef', accent='#a6203a';
- const contentTop=mobile?127:135, tableHeader=32, contentEnd=pageHeight-72;
+ const contentTop=mobile?127:135, tableHeader=32;
+ const footerGap=16, footerHeight=42;
+ const contentEnd=maxPageHeight-footerGap-footerHeight;
  const measure=document.createElement('canvas').getContext('2d');
  function wrapText(text,font,max){
   measure.font=font;
@@ -600,8 +602,11 @@ function quotePages(quote,paginated,logo,marks,mobile){
  }
  return plan.map((page,index)=>{
   const isLast=index===plan.length-1;
-  const panelY=contentTop+(page.rows.length?tableHeader+page.height+sectionGap:0);
-  const height=paginated?pageHeight:Math.max(width+16,panelY+panelsHeight+64);
+  const tableBottom=contentTop+(page.rows.length?tableHeader+page.height:0);
+  const panelY=tableBottom+(page.rows.length?sectionGap:0);
+  const contentBottom=isLast?panelY+panelsHeight:tableBottom;
+  const footerY=contentBottom+footerGap;
+  const height=footerY+footerHeight;
   const scale=Math.min(mobile?2:paginated?1.5:1.3,15360/height,Math.sqrt(12000000/(height*width)));
   const output=document.createElement('canvas');
   output.width=Math.round(width*scale);
@@ -623,7 +628,7 @@ function quotePages(quote,paginated,logo,marks,mobile){
   write(quote.reference,right,42,{font:'bold 14px Arial',align:'right',max:mobile?208:300});
   write(quote.date,right,62,{font:'14px Arial',color:muted,align:'right'});
   rule(margin,80,inner);
-  markPhoto(ctx,marks,{x:margin,y:86,w:inner,h:Math.max(1,(isLast?panelY+panelsHeight:contentTop+tableHeader+page.height)-86)});
+  markPhoto(ctx,marks,{x:margin,y:86,w:inner,h:Math.max(1,contentBottom-86)});
   write('Cotización',margin,109,{font:'bold 28px Arial'});
   if(plan.length>1)write(index+1+' / '+plan.length,right,108,{font:'15px Arial',color:muted,align:'right'});
   if(page.rows.length){
@@ -681,7 +686,6 @@ function quotePages(quote,paginated,logo,marks,mobile){
     write(quote.total,right-sectionInset,totalY+28,{font:'bold 23px Arial',color:'#fff',align:'right',max:inner-110});
    }
   }
-  const footerY=isLast?panelY+panelsHeight+16:height-54;
   rule(margin,footerY,inner);
   write('WhatsApp +504 3151-7755',margin,footerY+22,{font:'bold 14px Arial',color:muted});
   if(isLast)write('Precios y existencias sujetos a confirmación',right,footerY+22,{font:'14px Arial',color:muted,align:'right',max:inner-175});

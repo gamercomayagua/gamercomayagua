@@ -15,8 +15,8 @@
   label.textContent='Diseño del documento';
   const select=document.createElement('select');
   select.id='gcQuoteLayout';
-  select.add(new Option('Normal · Carta','normal'));
-  select.add(new Option('Móvil · 9:16','mobile'));
+  select.add(new Option('Normal · ancho Carta','normal'));
+  select.add(new Option('Móvil · ancho compacto','mobile'));
   select.value=layout;
   label.append(select);
   preview.before(label);
