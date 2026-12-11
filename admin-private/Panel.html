@@ -57,7 +57,7 @@
 var $=function(id){return document.getElementById(id)},MAX_PHOTOS=7,rawItems=[],page=0,activeFilter='all',selected=null,editPhotos=[],request=0,saveLocked=false,currentEffective=0,sampleImg=null,logoImg=null,logoUrl='';
 function sync(wait,text){$('syncDot').className='dot'+(wait?' wait':'');$('syncText').textContent=text}
 function msg(text,error){$('noticeText').textContent=text;$('notice').className='alert show '+(error?'err':'ok');window.scrollTo({top:0,behavior:'smooth'})}
-function run(name,args,ok){if(!(window.google&&google.script&&google.script.run)){sync(false,'Vista local');return}sync(true,'Sincronizando…');var b=google.script.run.withSuccessHandler(function(r){sync(false,'Listo');ok(r)}).withFailureHandler(function(e){sync(false,'Error');saveLocked=false;['saveMarkup','saveProduct','saveWatermark','applyWmToMainBtn','refreshSupplier','pickPhotoBtn','shipAllYes','shipAllNo'].forEach(function(id){if($(id))$(id).disabled=false});msg(e&&e.message||'Error de conexión. Reintentá.',true)});b[name].apply(b,args||[])}
+function run(name,args,ok){if(!(window.google&&google.script&&google.script.run)){sync(false,'Vista local');return}sync(true,'Sincronizando…');var b=google.script.run.withSuccessHandler(function(r){sync(false,'Listo');ok(r)}).withFailureHandler(function(e){sync(false,'Error');saveLocked=false;['saveMarkup','saveProduct','saveWatermark','applyWmToMainBtn','refreshSupplier','pickPhotoBtn','shipAllYes','shipAllNo'].forEach(function(id){if($(id))$(id).disabled=false});msg(e&&e.message||'Error de conexión. Reintentá.',true)});if(typeof b[name]!=='function'){sync(false,'Error');msg('Esta versión del panel no incluye '+name+'.',true);return}b[name].apply(b,args||[])}
 function money(n){return 'L '+(Number(n)||0).toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function manual(p){return p.manual!==''&&p.manual!==null&&p.manual!==undefined}function offer(p){return Number(p.promo)>0&&Number(p.promo)<Number(p.normalPrice||p.price)}
@@ -174,6 +174,6 @@ $('saveWatermark').onclick=function(){
   watermarkImageUrl:logo,watermarkLogoScale:s.logoScalePct
  }],function(){$('saveWatermark').disabled=false;msg('Marca de agua guardada. Recargá la tienda para ver el cambio.')});
 };
-renderWm();route('products');loadSettings();loadWm();load(true);
+renderWm();route('products');load(true);loadSettings();loadWm();
 })();
 </script></body></html>
