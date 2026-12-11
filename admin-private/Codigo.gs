@@ -247,3 +247,47 @@ function gcSetAllShipping(enabled) {
     lock.releaseLock();
   }
 }
+
+function gcGetWatermarkSettings() {
+  const ctx = gcSheet_();
+  const settings = gcReadWatermark_(ctx.ss) || gcNormalizeWatermark_({
+    watermarkImageUrl: 'https://gamercomayagua.github.io/gamercomayagua/assets/logo-gamer-comayagua.webp'
+  });
+  return { settings: settings };
+}
+
+function gcSaveWatermarkSettings(payload) {
+  const ctx = gcSheet_();
+  const settings = gcNormalizeWatermark_(payload || {});
+  if (payload?.watermarkImageUrl && !settings.watermarkImageUrl) {
+    throw new Error('Usá un enlace HTTPS directo o subí una imagen.');
+  }
+  if (settings.watermarkEnabled && !settings.watermarkImageUrl &&
+      !(settings.watermarkText && settings.watermarkFontSize > 0)) {
+    throw new Error('Escribí texto con tamaño mayor a cero o agregá una imagen.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const existing = ctx.ss.getSheetByName(GC_WATERMARK_TAB);
+    if (existing && existing.getLastRow() > 0 && !gcReadWatermark_(ctx.ss)) {
+      throw new Error('La pestaña Marca de agua web tiene una estructura distinta. Revisá sus encabezados.');
+    }
+    const sheet = existing || ctx.ss.insertSheet(GC_WATERMARK_TAB);
+    const text = settings.watermarkText;
+    const literal = /^[=']/.test(text) ? "'" + text : text;
+    const values = [
+      settings.watermarkEnabled, literal, settings.watermarkImageUrl, settings.watermarkFont,
+      settings.watermarkFontSize, settings.watermarkCount, settings.watermarkOpacity, settings.watermarkLogoScale
+    ];
+    sheet.getRange('A1:B9').setValues([
+      ['Ajuste', 'Valor'],
+      ...GC_WATERMARK_KEYS.map((key, index) => [key, values[index]])
+    ]);
+    SpreadsheetApp.flush();
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}

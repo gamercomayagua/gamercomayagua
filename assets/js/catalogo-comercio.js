@@ -301,7 +301,7 @@ async function shareStoreLink(type,key,title){
 function watermarkMarkup(surface){
  var wm=store.watermark;
  if(!wm||wm[surface]===false||!window.GC_MARKS)return '';
- return window.GC_MARKS.markup(surface==='photos'?{...wm,opacity:Math.min(wm.opacity??15,9)}:wm,logoUrl());
+ return window.GC_MARKS.markup(surface==='photos'?{...wm,opacity:wm.photoOpacity??Math.min(wm.opacity??15,9)}:wm,logoUrl());
 }
 function handlePhotoError(img,p){
  if(!img)return;

@@ -25,7 +25,7 @@ Ejemplo: proveedor L 150 → precio automático L 165. Si escribís 190 en T, la
 La web funciona con los 2,548 productos ya importados, pero la **sincronización en vivo aún necesita desplegar Apps Script**.
 
 1. En Google Drive, crea **un Apps Script nuevo**. No edites la aplicación web de tu tienda anterior ni las hojas del catálogo.
-2. Copiá el contenido completo del archivo [apps-script/CatalogoPublico.gs](apps-script/CatalogoPublico.gs) en el archivo Código.gs y guardá.
+2. Copiá [CatalogoPublico.gs](apps-script/CatalogoPublico.gs) en Código.gs. Agregá otra secuencia de comandos llamada `MarcaDeAgua` con el contenido de [MarcaDeAgua.gs](apps-script/MarcaDeAgua.gs) y guardá.
 3. Elegí **Implementar > Nueva implementación > Aplicación web**.
 4. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier persona**. Autorizá el acceso con la misma cuenta que tiene el Google Sheet privado.
 5. Copiá la URL publicada que termina exactamente en **/exec**.

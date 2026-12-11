@@ -56,6 +56,10 @@ function doGet(e){
       };
     });
     result={ok:true,total:total,offset:offset,products:records};
+    if(offset===0){
+      var watermark=gcPublicWatermark_(ss);
+      if(watermark)result.store={watermark:watermark};
+    }
   }catch(err){console.error(err);result={ok:false,error:'No fue posible consultar el catálogo público'};}
   return ContentService.createTextOutput(cb+'('+JSON.stringify(result)+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
 }

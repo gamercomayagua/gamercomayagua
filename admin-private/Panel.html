@@ -36,12 +36,12 @@
  <div class="cards" id="cards"></div><div class="pager"><span id="pageInfo"></span><button id="more" class="btn soft sm" hidden>Cargar más productos</button></div>
 </div></section>
 <section class="view" id="viewPrices" hidden><div class="card"><div class="head"><div><span class="eyebrow">💰 Precios globales</span><h1>Control de porcentajes</h1><p>Este módulo cambia únicamente el margen general. Los precios manuales se conservan.</p></div></div><div class="kpi"><div><span>Aumento efectivo</span><small id="catalogCountHint">Catálogo conectado</small></div><strong id="effective">—</strong></div><div class="two" style="margin-top:12px"><label class="field">Aumentar %<input class="input" id="markup" type="number" min="0" max="200" step="0.1"></label><label class="field">Restar puntos %<input class="input" id="discount" type="number" min="0" max="200" step="0.1"></label></div><button id="saveMarkup" class="btn primary block">Aplicar cambio de porcentajes</button><p class="note">Ejemplo: 10% de aumento − 3 puntos = 7% efectivo.</p></div></section>
-<section class="view" id="viewWatermark" hidden><div class="card"><div class="wm-top"><div><span class="eyebrow">💧 Fotografías</span><h1 style="font-size:23px;margin:0">Marca de agua</h1><p class="note">Configurá esta función sin mezclarla con los productos.</p></div><label class="check"><input id="wmEnabled" type="checkbox" checked> Activada</label></div><div class="wm" style="margin-top:14px">
+<section class="view" id="viewWatermark" hidden><div class="card"><div class="wm-top"><div><span class="eyebrow">💧 Fotografías</span><h1 style="font-size:23px;margin:0">Marca de agua</h1><p class="note">Dejá el texto o la imagen en blanco para usar solo la otra opción. Si usás una foto por enlace, debe abrirse directamente sin iniciar sesión.</p></div><label class="check"><input id="wmEnabled" type="checkbox" checked> Activada</label></div><div class="wm" style="margin-top:14px">
  <div class="two"><label class="field">Texto (opcional)<input class="input" id="wmText" value="GAMER COMAYAGUA" maxlength="60"></label><label class="field">Tipografía<select class="input" id="wmFont"><option value="arial">Arial</option><option value="verdana">Verdana</option><option value="georgia">Georgia</option><option value="times">Times New Roman</option><option value="courier">Courier</option><option value="trebuchet">Trebuchet MS</option><option value="impact">Impact</option></select></label></div>
- <div class="logo-row"><img id="wmLogoThumb" class="logo-thumb" alt="" hidden><label class="field">Imagen / logo (opcional)<input class="input" id="wmImageUrl" type="url" placeholder="Enlace https://… o subir archivo"></label><input id="wmLogoFile" type="file" accept="image/*" hidden><button id="wmPickLogoBtn" class="btn soft sm">📁 Subir logo</button><button id="wmClearLogoBtn" class="btn soft sm">Quitar</button></div>
- <div class="two"><label class="field">Tamaño del logo (%)<input class="input" id="wmLogoScale" type="number" min="5" max="80" value="22"></label><label class="field">Foto para vista previa<select class="input" id="wmSampleSelect"><option value="">Fondo claro/oscuro</option></select></label></div>
- <div class="three"><label class="field">Tamaño de letra<input class="input" id="wmFontSize" type="number" min="0" max="1200" value="24"></label><label class="field">Cantidad por foto<input class="input" id="wmCount" type="number" min="0" max="100" value="9"></label><label class="field">Transparencia · <span id="wmOpacityLabel">16%</span><input class="slider" id="wmOpacity" type="range" min="0" max="100" value="16"></label></div>
- <div class="preview"><div class="preview-head"><span>Vista previa en tiempo real</span><span>0% es invisible</span></div><div class="preview-grid"><div class="preview-box"><canvas id="wmCanvasLight" width="360" height="360"></canvas></div><div class="preview-box"><canvas id="wmCanvasDark" width="360" height="360"></canvas></div></div><div class="wm-summary" id="wmSummary"></div></div><button id="saveWatermark" class="btn blue block">Guardar marca de agua</button>
+ <div class="logo-row"><img id="wmLogoThumb" class="logo-thumb" alt="" hidden><label class="field">Imagen / logo (opcional)<input class="input" id="wmImageUrl" type="url" placeholder="Enlace directo HTTPS"></label><input id="wmLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="wmPickLogoBtn" class="btn soft sm">📁 Subir logo</button><button id="wmClearLogoBtn" class="btn soft sm">Quitar</button></div>
+ <div class="two"><label class="field">Tamaño del logo (%)<input class="input" id="wmLogoScale" type="number" min="5" max="80" value="31"></label><label class="field">Foto para vista previa<select class="input" id="wmSampleSelect"><option value="">Fondo claro/oscuro</option></select></label></div>
+ <div class="three"><label class="field">Tamaño de letra<input class="input" id="wmFontSize" type="number" min="0" max="1200" value="24"></label><label class="field">Cantidad por foto<input class="input" id="wmCount" type="number" min="0" max="9" value="9"></label><label class="field">Opacidad · <span id="wmOpacityLabel">4%</span><input class="slider" id="wmOpacity" type="range" min="0" max="100" value="4"></label></div>
+ <div class="preview"><div class="preview-head"><span>Vista previa en tiempo real</span><span>0% es invisible</span></div><div class="preview-grid"><div class="preview-box"><canvas id="wmCanvasLight" width="360" height="360"></canvas></div><div class="preview-box"><canvas id="wmCanvasDark" width="360" height="360"></canvas></div></div><div class="wm-summary" id="wmSummary"></div></div><button id="saveWatermark" class="btn blue block" disabled>Guardar marca de agua</button>
 </div></div></section>
 <footer>Gamer Comayagua · Panel privado conectado a Google Sheets</footer></main></div>
 <div class="backdrop" id="overlay" role="dialog" aria-modal="true"><div class="modal"><div class="modal-top"><h2>Editar producto</h2><button class="x" id="close">×</button></div><div class="selected"><label class="field">Nombre del producto<input class="input" id="productName" maxlength="180"></label><div class="selected-meta"><span id="editingBase">ID: —</span><span id="editingEstimated">Precio final: —</span></div></div><div class="modal-grid">
@@ -77,12 +77,65 @@ function gallery(){$('mediaCount').textContent=editPhotos.length+' / '+MAX_PHOTO
 function openEdit(p){selected=p;editPhotos=photos(p);$('productName').value=p.name||'';$('editingBase').textContent='ID: '+p.id+' · Base: '+money(p.base);$('normalPrice').value=manual(p)?p.manual:(Number(p.normalPrice)>0?p.normalPrice:(Number(p.price)>0?p.price:''));$('promoPrice').value=Number(p.promo)>0?p.promo:'';$('productStock').value=p.stock==null?'':p.stock;$('stockAge').textContent=p.stockUpdated?'Última verificación: '+p.stockUpdated:'Sin verificación reciente';$('productFree').checked=!!p.shipping;$('productSold').checked=!!p.soldOut;$('photoUrlInput').value='';gallery();estimate();$('overlay').classList.add('open')}
 function closeEdit(){$('overlay').classList.remove('open');selected=null;editPhotos=[]}
 function font(k){return({arial:'Arial, sans-serif',verdana:'Verdana, sans-serif',georgia:'Georgia, serif',times:'"Times New Roman", serif',courier:'"Courier New", monospace',trebuchet:'"Trebuchet MS", sans-serif',impact:'Impact, sans-serif'})[k]||'Arial, sans-serif'}
-function wm(){var p=Math.max(0,Math.min(100,Math.round(Number($('wmOpacity').value)||0)));return{enabled:$('wmEnabled').checked,text:String($('wmText').value||'').trim(),font:$('wmFont').value,fontSize:Math.max(0,Number($('wmFontSize').value)||0),count:Math.max(0,Math.min(100,Number($('wmCount').value)||0)),logoScalePct:Math.max(5,Math.min(80,Number($('wmLogoScale').value)||22)),opacityPct:p,opacity:p/100}}
+function wm(){var p=Math.max(0,Math.min(100,Math.round(Number($('wmOpacity').value)||0)));return{enabled:$('wmEnabled').checked,text:String($('wmText').value||'').trim(),font:$('wmFont').value,fontSize:Math.max(0,Number($('wmFontSize').value)||0),count:Math.max(0,Math.min(9,Math.round(Number($('wmCount').value)||0))),logoScalePct:Math.max(5,Math.min(80,Number($('wmLogoScale').value)||31)),opacityPct:p,opacity:p/100}}
 function marks(ctx,w,h,s,dark,factor){if(!s.enabled||!s.count||!s.opacity)return;var text=s.text&&s.fontSize>0,logo=logoImg&&logoImg.complete&&logoImg.naturalWidth;if(!text&&!logo)return;var cols=Math.max(1,Math.ceil(Math.sqrt(s.count))),rows=Math.max(1,Math.ceil(s.count/cols)),n=0,px=Math.max(10,s.fontSize*factor),box=Math.max(14,Math.min(w,h)*s.logoScalePct/100);for(var r=0;r<rows&&n<s.count;r++)for(var c=0;c<cols&&n<s.count;c++){ctx.save();ctx.translate((c+.5)/cols*w,(r+.5)/rows*h);ctx.rotate(-26*Math.PI/180);ctx.globalAlpha=s.opacity;if(logo){var ratio=Math.min(box/logoImg.naturalWidth,box/logoImg.naturalHeight),lw=logoImg.naturalWidth*ratio,lh=logoImg.naturalHeight*ratio;ctx.drawImage(logoImg,-lw/2,(text?-lh*.45:0)-lh/2,lw,lh)}if(text){ctx.font='800 '+px+'px '+font(s.font);ctx.fillStyle=dark?'#fff':'#0f172a';ctx.strokeStyle=dark?'#0f172aaa':'#ffffffcc';ctx.lineWidth=Math.max(1,px*.04);ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeText(s.text,0,logo?box*.45:0);ctx.fillText(s.text,0,logo?box*.45:0)}ctx.restore();n++}}
 function preview(canvas,dark){var ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.fillStyle=dark?'#0f172a':'#fff';ctx.fillRect(0,0,w,h);if(sampleImg&&sampleImg.complete){var z=Math.min(w*.76/sampleImg.naturalWidth,h*.76/sampleImg.naturalHeight),dw=sampleImg.naturalWidth*z,dh=sampleImg.naturalHeight*z;ctx.drawImage(sampleImg,(w-dw)/2,(h-dh)/2,dw,dh)}else{ctx.strokeStyle=dark?'#ffffff28':'#0f172a20';ctx.lineWidth=18;ctx.beginPath();ctx.arc(w/2,h/2,80,0,Math.PI*2);ctx.stroke()}var s=wm();$('wmOpacityLabel').textContent=s.opacityPct+'%';$('wmSummary').textContent=s.count+' marcas · '+s.fontSize+' px · '+s.opacityPct+'%'+(logoUrl?' · +Logo':'')+(s.enabled?'':' · Desactivada');marks(ctx,w,h,s,dark,.65)}
 function renderWm(){preview($('wmCanvasLight'),false);preview($('wmCanvasDark'),true)}
-function setLogo(src){src=String(src||'').trim();logoUrl=src;if(!src){logoImg=null;$('wmLogoThumb').hidden=true;renderWm();return}var i=new Image();i.crossOrigin='anonymous';i.onload=function(){logoImg=i;$('wmLogoThumb').src=src;$('wmLogoThumb').hidden=false;renderWm()};i.onerror=function(){logoImg=null;renderWm()};i.src=src}
-function loadWm(){run('gcGetWatermarkSettings',[],function(r){var s=r&&r.settings;if(!s)return;$('wmEnabled').checked=s.watermarkEnabled!==false;$('wmText').value=s.watermarkText!=null?s.watermarkText:'GAMER COMAYAGUA';$('wmFont').value=s.watermarkFont||'arial';$('wmFontSize').value=s.watermarkFontSize!=null?s.watermarkFontSize:24;$('wmCount').value=s.watermarkCount!=null?s.watermarkCount:9;$('wmOpacity').value=Math.round(Number(s.watermarkOpacity!=null?s.watermarkOpacity:.16)*100);$('wmLogoScale').value=s.watermarkLogoScale||22;if(s.watermarkImageUrl){$('wmImageUrl').value=s.watermarkImageUrl;setLogo(s.watermarkImageUrl)}renderWm()})}
+function setLogo(src){
+ src=String(src||'').trim();
+ logoUrl=src;
+ logoImg=null;
+ $('wmLogoThumb').hidden=true;
+ $('wmImageUrl').placeholder=src.startsWith('data:')?'Imagen cargada':'Enlace directo HTTPS';
+ renderWm();
+ if(!src)return;
+ var image=new Image();
+ image.crossOrigin='anonymous';
+ image.onload=function(){
+  if(logoUrl!==src)return;
+  logoImg=image;
+  $('wmLogoThumb').src=src;
+  $('wmLogoThumb').hidden=false;
+  renderWm();
+ };
+ image.onerror=function(){if(logoUrl===src)msg('La vista previa requiere una URL directa con acceso desde otros sitios. También podés subir el archivo.',true)};
+ image.src=src;
+}
+function loadWm(){
+ run('gcGetWatermarkSettings',[],function(r){
+  var s=r.settings;
+  $('wmEnabled').checked=s.watermarkEnabled;
+  $('wmText').value=s.watermarkText;
+  $('wmFont').value=s.watermarkFont;
+  $('wmFontSize').value=s.watermarkFontSize;
+  $('wmCount').value=s.watermarkCount;
+  $('wmOpacity').value=Math.round(s.watermarkOpacity*100);
+  $('wmLogoScale').value=s.watermarkLogoScale;
+  $('wmImageUrl').value=s.watermarkImageUrl.startsWith('data:')?'':s.watermarkImageUrl;
+  setLogo(s.watermarkImageUrl);
+  $('saveWatermark').disabled=false;
+ });
+}
+async function readWatermarkImage(file){
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Elegí una imagen PNG, JPG o WebP.');
+ if(file.size>10000000)throw Error('La imagen supera 10 MB.');
+ var url=URL.createObjectURL(file);
+ try{
+  var image=new Image();
+  image.src=url;
+  await image.decode();
+  var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  for(var width of [320,240,180,120,80,48]){
+   var scale=Math.min(1,width/Math.max(image.naturalWidth,image.naturalHeight));
+   canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   var data=canvas.toDataURL('image/webp',.82);
+   if(data.startsWith('data:image/')&&data.length<=24000)return data;
+  }
+  throw Error('No fue posible preparar la imagen. Probá con un logo más liviano.');
+ }finally{URL.revokeObjectURL(url)}
+}
 function sampleOptions(){var s=$('wmSampleSelect'),old=s.value;s.innerHTML='<option value="">Fondo claro/oscuro</option>';rawItems.slice(0,30).forEach(function(p){if(p.photo)s.add(new Option(String(p.name||'Producto').slice(0,40),p.photo))});if(old)s.value=old}
 function stamp(data,cb){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){var s=wm();if(!s.enabled||!s.count||!s.opacity){cb(data);return}var c=document.createElement('canvas'),z=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight));c.width=Math.round(i.naturalWidth*z);c.height=Math.round(i.naturalHeight*z);var x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);marks(x,c.width,c.height,s,false,z);cb(c.toDataURL('image/jpeg',.88))};i.onerror=function(){cb(data)};i.src=data}
 function upload(blob){if(!blob||editPhotos.length>=MAX_PHOTOS)return msg('Máximo '+MAX_PHOTOS+' fotos.',true);if(blob.size>2200000)return msg('La imagen supera 2 MB.',true);var r=new FileReader();r.onload=function(){stamp(String(r.result||''),function(data){var comma=data.indexOf(','),b64=data.slice(comma+1),mime=(/^data:(image\/[^;]+);base64,/i.exec(data)||[])[1]||blob.type||'image/jpeg';$('pickPhotoBtn').disabled=true;run('gcUploadPanelImage',[{mime:mime,base64:b64}],function(o){$('pickPhotoBtn').disabled=false;if(o&&o.url&&!editPhotos.includes(o.url)){editPhotos.push(o.url);gallery()}})})};r.readAsDataURL(blob)}
@@ -94,8 +147,33 @@ $('refreshSupplier').onclick=function(){if(!selected)return;this.disabled=true;$
 function allShip(on){if(!confirm(on?'¿Activar ENVÍO GRATIS en todos los productos?':'¿Quitar el envío gratis de TODOS?'))return;$('shipAllYes').disabled=$('shipAllNo').disabled=true;run('gcSetAllShipping',[on],function(d){$('shipAllYes').disabled=$('shipAllNo').disabled=false;msg((on?'Activado':'Desactivado')+' en '+d.count+' productos.');load(true)})}$('shipAllYes').onclick=function(){allShip(true)};$('shipAllNo').onclick=function(){allShip(false)};
 $('pickPhotoBtn').onclick=function(){$('photoFileInput').value='';$('photoFileInput').click()};$('photoFileInput').onchange=function(){Array.from(this.files||[]).slice(0,MAX_PHOTOS-editPhotos.length).forEach(upload)};$('pasteZone').addEventListener('paste',function(e){Array.from(e.clipboardData&&e.clipboardData.items||[]).some(function(i){if(i.kind==='file'&&/^image\//.test(i.type)){e.preventDefault();upload(i.getAsFile());return true}return false})});$('addPhotoUrlBtn').onclick=function(){var u=$('photoUrlInput').value.trim();if(!/^https?:\/\//i.test(u))return msg('Pegá un enlace válido.',true);if(!editPhotos.includes(u)&&editPhotos.length<MAX_PHOTOS)editPhotos.push(u);$('photoUrlInput').value='';gallery()};
 $('applyWmToMainBtn').onclick=function(){var u=editPhotos[0]||(selected&&selected.photo);if(!u)return msg('Este producto no tiene foto.',true);this.disabled=true;function save(data){stamp(data,function(out){var comma=out.indexOf(','),b64=out.slice(comma+1),mime=(/^data:(image\/[^;]+);base64,/i.exec(out)||[])[1]||'image/jpeg';run('gcUploadPanelImage',[{mime:mime,base64:b64}],function(r){$('applyWmToMainBtn').disabled=false;if(r&&r.url){editPhotos.unshift(r.url);editPhotos=editPhotos.slice(0,MAX_PHOTOS);gallery();msg('Foto con marca agregada. Guardá el producto.')}})})}if(/^data:image\//.test(u))save(u);else run('gcFetchImageBase64',[u],function(r){if(r&&r.base64)save('data:'+r.mime+';base64,'+r.base64);else{$('applyWmToMainBtn').disabled=false;msg('No fue posible leer la foto.',true)}})};
-['wmEnabled','wmText','wmFont','wmFontSize','wmCount','wmOpacity','wmLogoScale'].forEach(function(id){$(id).addEventListener('input',renderWm);$(id).addEventListener('change',renderWm)});$('wmImageUrl').onchange=function(){setLogo(this.value)};$('wmClearLogoBtn').onclick=function(){$('wmImageUrl').value='';setLogo('')};$('wmPickLogoBtn').onclick=function(){$('wmLogoFile').value='';$('wmLogoFile').click()};$('wmLogoFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var s=String(r.result||''),comma=s.indexOf(',');run('gcUploadPanelImage',[{mime:f.type||'image/png',base64:s.slice(comma+1)}],function(o){if(o&&o.url){$('wmImageUrl').value=o.url;setLogo(o.url)}})};r.readAsDataURL(f)};$('wmSampleSelect').onchange=function(){var u=this.value;if(!u){sampleImg=null;return renderWm()}var i=new Image();i.crossOrigin='anonymous';i.onload=function(){sampleImg=i;renderWm()};i.src=u};
-$('saveWatermark').onclick=function(){var s=wm(),logo=$('wmImageUrl').value.trim();if(!s.text&&!logo)return msg('Escribí texto o cargá un logo.',true);this.disabled=true;run('gcSaveWatermarkSettings',[{watermarkEnabled:s.enabled,watermarkText:s.text,watermarkFont:s.font,watermarkFontSize:s.fontSize,watermarkCount:s.count,watermarkOpacity:s.opacity,watermarkImageUrl:logo,watermarkLogoScale:s.logoScalePct}],function(){$('saveWatermark').disabled=false;msg('Marca de agua guardada.')})};
+['wmEnabled','wmText','wmFont','wmFontSize','wmCount','wmOpacity','wmLogoScale'].forEach(function(id){$(id).addEventListener('input',renderWm);$(id).addEventListener('change',renderWm)});
+$('wmImageUrl').onchange=function(){setLogo(this.value)};
+$('wmClearLogoBtn').onclick=function(){$('wmImageUrl').value='';setLogo('')};
+$('wmPickLogoBtn').onclick=function(){$('wmLogoFile').value='';$('wmLogoFile').click()};
+$('wmLogoFile').onchange=async function(){
+ var file=this.files&&this.files[0];
+ if(!file)return;
+ var save=$('saveWatermark'),picker=$('wmPickLogoBtn');
+ save.disabled=picker.disabled=true;
+ try{
+  var data=await readWatermarkImage(file);
+  $('wmImageUrl').value='';
+  setLogo(data);
+ }catch(error){msg(error.message||'No fue posible abrir la imagen.',true)}
+ finally{save.disabled=picker.disabled=false}
+};
+$('wmSampleSelect').onchange=function(){var u=this.value;if(!u){sampleImg=null;return renderWm()}var i=new Image();i.crossOrigin='anonymous';i.onload=function(){sampleImg=i;renderWm()};i.src=u};
+$('saveWatermark').onclick=function(){
+ var s=wm(),logo=$('wmImageUrl').value.trim()||(logoUrl.startsWith('data:')?logoUrl:'');
+ if(s.enabled&&!logo&&!(s.text&&s.fontSize>0))return msg('Escribí texto o agregá una imagen.',true);
+ this.disabled=true;
+ run('gcSaveWatermarkSettings',[{
+  watermarkEnabled:s.enabled,watermarkText:s.text,watermarkFont:s.font,
+  watermarkFontSize:s.fontSize,watermarkCount:s.count,watermarkOpacity:s.opacity,
+  watermarkImageUrl:logo,watermarkLogoScale:s.logoScalePct
+ }],function(){$('saveWatermark').disabled=false;msg('Marca de agua guardada. Recargá la tienda para ver el cambio.')});
+};
 renderWm();route('products');loadSettings();loadWm();load(true);
 })();
 </script></body></html>

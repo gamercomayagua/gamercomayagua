@@ -88,7 +88,7 @@ function markPhoto(ctx,marks,area){
   ctx.save();ctx.translate(x+parseFloat(style.left)*w/100,y+parseFloat(style.top)*h/100);
   ctx.rotate(parseFloat(style.getPropertyValue('--mark-turn'))*Math.PI/180);
   if(image)picture(ctx,image,-size/2,top,size,imageHeight);
-  if(text.length&&font){ctx.font='850 '+font+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(text.length&&font){ctx.font='850 '+font+'px '+(style.getPropertyValue('--mark-font')||'system-ui');ctx.textAlign='center';ctx.textBaseline='middle';
    text.forEach((line,i)=>ctx.fillText(line,0,top+imageHeight+gap+font*1.12*(i+.5),size));
   }
   ctx.restore();
