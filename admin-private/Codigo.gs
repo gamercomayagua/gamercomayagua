@@ -285,9 +285,51 @@ function gcSaveWatermarkSettings(payload) {
       ['Ajuste', 'Valor'],
       ...GC_WATERMARK_KEYS.map((key, index) => [key, values[index]])
     ]);
+    gcSyncStorefrontWatermark_(ctx.settings, settings);
     SpreadsheetApp.flush();
     return { ok: true };
   } finally {
     lock.releaseLock();
   }
+}
+
+function gcSyncStorefrontWatermark_(control, settings) {
+  if (!control) return;
+  const expected = [
+    'Marca de agua', 'Tamaño de marca de agua (%)', 'Cantidad de marcas', 'Opacidad de marca de agua (%)'
+  ];
+  const labels = control.getRange('A9:A12').getValues();
+  const configLabel = control.getRange('A16').getValue();
+  if (configLabel !== 'Configuración de marca de agua' ||
+      expected.some((name, index) => labels[index][0] !== name)) return;
+
+  const configCell = control.getRange('B16');
+  const raw = configCell.getValue();
+  let config = {};
+  if (raw) {
+    try {
+      config = JSON.parse(String(raw));
+    } catch (error) {
+      throw new Error('La configuración de la tienda en Control Tienda!B16 no contiene JSON válido.');
+    }
+  }
+
+  const text = settings.watermarkFontSize > 0 ? settings.watermarkText : '';
+  const image = settings.watermarkImageUrl;
+  const visible = settings.watermarkEnabled && settings.watermarkCount > 0 &&
+    settings.watermarkOpacity > 0 && Boolean(text || image);
+  control.getRange('B9:B12').setValues([
+    [visible ? 'SI' : 'NO'],
+    [image ? settings.watermarkLogoScale : 31],
+    [settings.watermarkCount],
+    [Math.round(settings.watermarkOpacity * 100)]
+  ]);
+  configCell.setValue(JSON.stringify({
+    ...config,
+    mode: image ? (text ? 'both' : 'image') : 'text',
+    text: text,
+    image: image,
+    font: settings.watermarkFont,
+    fontSize: settings.watermarkFontSize
+  }));
 }
