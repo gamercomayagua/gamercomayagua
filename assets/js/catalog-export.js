@@ -528,10 +528,13 @@ async function downloadProduct(product,options){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  }finally{canvas.width=canvas.height=1;}
 }
-function quotePages(quote,paginated,logo,marks){
- const width=816, pageHeight=1056, margin=44, right=width-margin, inner=right-margin;
+function quotePages(quote,paginated,logo,marks,mobile){
+ const width=mobile?540:816, pageHeight=mobile?960:1056, margin=mobile?24:44;
+ const right=width-margin, inner=right-margin;
+ const quantityX=right-(mobile?174:228), unitX=right-(mobile?91:119), amountX=right-12;
+ const nameWidth=quantityX-margin-(mobile?53:65);
  const ink='#14243c', muted='#52647a', line='#dce5ef', accent='#a6203a';
- const contentTop=146, tableHeader=36, contentEnd=pageHeight-80;
+ const contentTop=mobile?127:135, tableHeader=32, contentEnd=pageHeight-72;
  const measure=document.createElement('canvas').getContext('2d');
  function wrapText(text,font,max){
   measure.font=font;
@@ -539,10 +542,10 @@ function quotePages(quote,paginated,logo,marks){
  }
  const rows=quote.items.map(([name,quantityAndPrice,amount])=>{
   const [quantity,unitPrice]=quantityAndPrice.split(' × ');
-  const nameLines=wrapText(name,'bold 18px Arial',365);
-  return {nameLines,quantity,unitPrice,amount,height:Math.max(44,nameLines.length*23+20)};
+  const nameLines=wrapText(name,'bold 18px Arial',nameWidth);
+  return {nameLines,quantity,unitPrice,amount,height:Math.max(39,nameLines.length*22+16)};
  });
- const sectionGap=18, sectionInset=18;
+ const sectionGap=12, sectionInset=14;
  const contact=Object.fromEntries(quote.details);
  const deliveryPlace=[...new Set([contact.Municipio,contact.Departamento].filter(Boolean))].join(', ');
  const phone=String(contact.Celular||'').replace(/^(\d{4})(\d{4})$/,'$1-$2');
@@ -571,8 +574,8 @@ function quotePages(quote,paginated,logo,marks){
  });
  const detailHeight=detailRows.reduce((sum,row)=>sum+row.gap+row.leading*row.text.length,0);
  const totalHeight=totals.reduce((sum,row)=>sum+(row.payment?(row.note?54:36):5+row.value.length*22),0);
- const deliveryHeight=48+detailHeight;
- const summaryHeight=52+totalHeight+(quote.paymentOptions?9:52);
+ const deliveryHeight=43+detailHeight;
+ const summaryHeight=43+totalHeight+(quote.paymentOptions?7:49);
  const panelsHeight=deliveryHeight+sectionGap+summaryHeight;
  const plan=[{rows:[],height:0}];
  for(const row of rows){
@@ -598,8 +601,8 @@ function quotePages(quote,paginated,logo,marks){
  return plan.map((page,index)=>{
   const isLast=index===plan.length-1;
   const panelY=contentTop+(page.rows.length?tableHeader+page.height+sectionGap:0);
-  const height=paginated?pageHeight:Math.max(Math.ceil(width*1.25),panelY+panelsHeight+96);
-  const scale=Math.min(paginated?1.5:1.3,15360/height,Math.sqrt(12000000/(height*width)));
+  const height=paginated?pageHeight:Math.max(width+16,panelY+panelsHeight+64);
+  const scale=Math.min(mobile?2:paginated?1.5:1.3,15360/height,Math.sqrt(12000000/(height*width)));
   const output=document.createElement('canvas');
   output.width=Math.round(width*scale);
   output.height=Math.round(height*scale);
@@ -614,28 +617,28 @@ function quotePages(quote,paginated,logo,marks){
    ctx.fillStyle=line;ctx.fillRect(x,y,w,1);
   }
   ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
-  ctx.fillStyle=accent;ctx.fillRect(margin,28,36,3);
-  if(logo)picture(ctx,logo,margin,41,42,42);
-  write('Gamer Comayagua',logo?margin+53:margin,68,{font:'bold 23px Arial'});
-  write(quote.reference,right,56,{font:'bold 15px Arial',align:'right'});
-  write(quote.date,right,78,{font:'14px Arial',color:muted,align:'right'});
-  rule(margin,92,inner);
-  markPhoto(ctx,marks,{x:margin,y:99,w:inner,h:Math.max(1,(isLast?panelY+panelsHeight:contentTop+tableHeader+page.height)-99)});
-  write('Cotización',margin,125,{font:'bold 28px Arial'});
-  if(plan.length>1)write('Página '+(index+1)+' de '+plan.length,right,124,{font:'15px Arial',color:muted,align:'right'});
+  ctx.fillStyle=accent;ctx.fillRect(0,0,width,5);
+  if(logo)picture(ctx,logo,margin,27,42,42);
+  write('Gamer Comayagua',logo?margin+50:margin,52,{font:'bold 22px Arial',max:mobile?204:350});
+  write(quote.reference,right,42,{font:'bold 14px Arial',align:'right',max:mobile?208:300});
+  write(quote.date,right,62,{font:'14px Arial',color:muted,align:'right'});
+  rule(margin,80,inner);
+  markPhoto(ctx,marks,{x:margin,y:86,w:inner,h:Math.max(1,(isLast?panelY+panelsHeight:contentTop+tableHeader+page.height)-86)});
+  write('Cotización',margin,109,{font:'bold 28px Arial'});
+  if(plan.length>1)write(index+1+' / '+plan.length,right,108,{font:'15px Arial',color:muted,align:'right'});
   if(page.rows.length){
    roundBox(ctx,margin,contentTop,inner,tableHeader,7,'#edf2f8');
    const rightText={font:'bold 14px Arial',color:muted,align:'right'};
-   write('PRODUCTO',margin+14,contentTop+25,{font:'bold 14px Arial',color:muted});
-   write('CANT.',right-228,contentTop+25,rightText);
-   write('UNITARIO',right-119,contentTop+25,rightText);
-   write('IMPORTE',right-14,contentTop+25,rightText);
+   write('PRODUCTO',margin+14,contentTop+21,{font:'bold 14px Arial',color:muted});
+   write('CANT.',quantityX,contentTop+21,rightText);
+   write('UNITARIO',unitX,contentTop+21,rightText);
+   write('IMPORTE',amountX,contentTop+21,rightText);
    let y=contentTop+tableHeader;
    page.rows.forEach(row=>{
-    row.nameLines.forEach((text,k)=>write(text,margin+14,y+27+k*23,{font:'bold 18px Arial',max:365}));
-    write(row.quantity,right-228,y+27,{align:'right',max:76});
-    write(row.unitPrice,right-119,y+27,{align:'right',max:98});
-    write(row.amount,right-14,y+27,{font:'bold 18px Arial',align:'right',max:95});
+    row.nameLines.forEach((text,k)=>write(text,margin+14,y+24+k*22,{font:'bold 18px Arial',max:nameWidth}));
+    write(row.quantity,quantityX,y+24,{align:'right',max:42});
+    write(row.unitPrice,unitX,y+24,{align:'right',max:mobile?75:98});
+    write(row.amount,amountX,y+24,{font:'bold 18px Arial',align:'right',max:mobile?73:95});
     y+=row.height;
     rule(margin,y,inner);
    });
@@ -644,8 +647,8 @@ function quotePages(quote,paginated,logo,marks){
    const textX=margin+sectionInset;
    const summaryY=panelY+deliveryHeight+sectionGap;
    roundBox(ctx,margin,panelY,inner,deliveryHeight,8,'#f6f8fb',line);
-   write(hasContact?'CLIENTE Y ENTREGA':'ENTREGA',textX,panelY+25,{font:'bold 14px Arial',color:muted});
-   let y=panelY+48;
+   write(hasContact?'CLIENTE Y ENTREGA':'ENTREGA',textX,panelY+22,{font:'bold 14px Arial',color:muted});
+   let y=panelY+41;
    detailRows.forEach(row=>{
     y+=row.gap;
     row.text.forEach(text=>{
@@ -654,8 +657,8 @@ function quotePages(quote,paginated,logo,marks){
     });
    });
    rule(margin,summaryY,inner);
-   write('RESUMEN DE LA COTIZACIÓN',textX,summaryY+25,{font:'bold 14px Arial',color:muted});
-   y=summaryY+52;
+   write('RESUMEN DE LA COTIZACIÓN',textX,summaryY+21,{font:'bold 14px Arial',color:muted});
+   y=summaryY+42;
    totals.forEach(row=>{
     if(row.payment){
      const [background,foreground]=row.payment;
@@ -673,19 +676,19 @@ function quotePages(quote,paginated,logo,marks){
    });
    if(!quote.paymentOptions){
     const totalY=summaryY+summaryHeight-46;
-    roundBox(ctx,margin,totalY,inner,42,7,'#edf2f8');
-    write('TOTAL',textX,totalY+27,{font:'bold 16px Arial'});
-    write(quote.total,right-sectionInset,totalY+28,{font:'bold 23px Arial',align:'right',max:inner-110});
+    roundBox(ctx,margin,totalY,inner,42,7,'#14243c');
+    write('TOTAL',textX,totalY+27,{font:'bold 16px Arial',color:'#fff'});
+    write(quote.total,right-sectionInset,totalY+28,{font:'bold 23px Arial',color:'#fff',align:'right',max:inner-110});
    }
   }
-  const footerY=isLast?panelY+panelsHeight+24:height-54;
+  const footerY=isLast?panelY+panelsHeight+16:height-54;
   rule(margin,footerY,inner);
   write('WhatsApp +504 3151-7755',margin,footerY+22,{font:'bold 14px Arial',color:muted});
-  if(isLast)write('Precios y existencias sujetos a confirmación',right,footerY+22,{font:'14px Arial',color:muted,align:'right'});
+  if(isLast)write('Precios y existencias sujetos a confirmación',right,footerY+22,{font:'14px Arial',color:muted,align:'right',max:inner-175});
   return output;
  });
 }
-async function quoteCanvases(quote,paginated){
+async function quoteCanvases(quote,paginated,layout){
  const logoPath=new URL('assets/logo-gamer-comayagua.webp',location.href).href;
  let settings=window.GC_BOOT_WATERMARK;
  try{settings=JSON.parse(localStorage.getItem('gc-mark-config')||'null')?.watermark||settings;}catch(error){}
@@ -693,19 +696,24 @@ async function quoteCanvases(quote,paginated){
   loadImage(logoPath),
   settings?.quotes!==false?markAssets(settings,logoPath):null
  ]);
- return quotePages(quote,paginated,logo,marks);
+ const mobile=layout==='mobile';
+ return quotePages(quote,paginated||mobile,logo,marks,mobile);
 }
-async function quotePreview(quote,format){return quoteCanvases(quote,format==='pdf');}
-async function quoteFile(quote,format){
+async function quotePreview(quote,format,layout){
+ const mobile=format.startsWith('mobile-');
+ return quoteCanvases(quote,format.endsWith('pdf'),mobile?'mobile':layout);
+}
+async function quoteFile(quote,format,layout=document.getElementById('gcQuoteLayout')?.value){
  const pdf=format==='pdf';
- const canvases=await quoteCanvases(quote,pdf);
+ const canvases=await quoteCanvases(quote,pdf,layout);
  try{
-  const data=pdf?makePdf(canvases.map(canvas=>{
+  const usePdf=pdf||canvases.length>1;
+  const data=usePdf?makePdf(canvases.map(canvas=>{
    const url=canvas.toDataURL('image/jpeg',.92);
    const jpeg=Uint8Array.from(atob(url.slice(url.indexOf(',')+1)),char=>char.charCodeAt(0));
    return {jpeg,width:canvas.width,height:canvas.height};
   })):await blob(canvases[0],'image/png');
-  return new File([data],'Gamer-Comayagua-'+quote.reference+'.'+format,{type:data.type});
+  return new File([data],'Gamer-Comayagua-'+quote.reference+(layout==='mobile'?'-movil':'')+'.'+(usePdf?'pdf':format),{type:data.type});
  }finally{canvases.forEach(canvas=>{canvas.width=canvas.height=1;});}
 }
 function saveFile(file){

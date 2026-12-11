@@ -82,7 +82,7 @@ def products():
             continue
         thumbnail = f"assets/vistas-previas/{product_id}.jpg"
         photo = image_url(product.get("image"))
-        if not product.get("publishedByStore") and (ROOT / thumbnail).is_file():
+        if not product.get("publishedByStore") and not photo.startswith(SITE + "assets/products/") and (ROOT / thumbnail).is_file():
             photo = urljoin(SITE, thumbnail)
         rows["propio-" + product_id] = (product["name"], product.get("category", ""), photo)
     return rows
