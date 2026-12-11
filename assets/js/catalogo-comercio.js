@@ -560,6 +560,7 @@ function open(node,kind){
  if(kind==='product')body.scrollTop=0;
  dialog.dataset.view=kind;
  if(kind==='combo')dialog.setAttribute('aria-labelledby','comboDetailTitle');
+ else if(kind==='cart')dialog.setAttribute('aria-labelledby','gcCartTitle');
  else dialog.removeAttribute('aria-labelledby');
  dialog.classList.add('open');document.body.style.overflow='hidden';currentDialog=kind;
  if(!alreadyOpen||!dialog.contains(document.activeElement)){
@@ -920,7 +921,11 @@ function cartView(refresh){
  var previousTab=previous&&$('gcItemsSection')?.hidden?'gcReviewSection':'gcItemsSection';
  var previousPanels=previous?['gcPaymentCompare','gcCustomerDetails','gcQuoteDiscount','gcPreviewDetails'].filter(function(id){return $(id)?.open;}):[];
  currentDialog='cart';
- var root=wrap(`<div class="gc-checkout"><header class="gc-cart-head"><img alt="" src="${esc(logoUrl())}"><div><h2>Mi cotización</h2><p id="gcCartCount"></p></div></header>
+ var root=wrap(`<div class="gc-checkout"><header class="gc-cart-head"><img alt="" src="${esc(logoUrl())}"><div><h2 id="gcCartTitle">Mi cotización</h2><p id="gcCartCount"></p></div></header>
+ <ol class="gc-quote-steps" aria-label="Pasos de la cotización">
+  <li aria-current="step"><span aria-hidden="true">1</span> Productos</li>
+  <li><span aria-hidden="true">2</span> Revisar y compartir</li>
+ </ol>
  <div class="gc-cart-scroll" id="gcCartScroll">
 <div class="gc-cart-layout"><div class="gc-cart-main">
 <section class="gc-section" id="gcItemsSection" data-cart-group="gcItemsSection"><h3>Productos</h3><div class="gc-cart-undo" id="gcCartUndo" hidden><span role="status">Producto quitado</span><button type="button" class="btn outline">Deshacer</button></div><div id="gcCartItems"></div><button id="gcClear" type="button" class="btn outline">Vaciar carrito</button></section>
@@ -951,6 +956,10 @@ function cartView(refresh){
  <label id="gcAddressField" class="gc-full"><span id="gcAddressLabel">Barrio, colonia o referencia</span><input id="customerAddress" maxlength="160" placeholder="Dirección para la entrega"></label>
 </div></details>
  <section class="gc-section" id="gcQuoteSummary" data-cart-group="gcReviewSection" hidden>
+  <header class="gc-quote-summary-head">
+   <h3>Resumen de la cotización</h3>
+   <p>Referencia <span>${esc(cartView.draft.reference)}</span></p>
+  </header>
   <details id="gcQuoteDiscount"><summary>Aplicar descuento</summary>
    <fieldset class="gc-pdf-discount" aria-label="Descuento de la cotización">
     <label>Aplicar por<select id="gcPdfDiscountMode"><option value="amount">Descuento en lempiras (L)</option><option value="percent">Porcentaje (%)</option></select></label>
@@ -959,7 +968,7 @@ function cartView(refresh){
   </details>
   <dl class="gc-price-breakdown" id="gcReviewBreakdown"></dl>
   <details id="gcPreviewDetails" class="gc-quote-preview" aria-labelledby="gcPreviewTitle"><summary id="gcPreviewTitle">Ver vista previa de la cotización</summary>
-   <div class="gc-preview-head"><label>Formato <select id="gcPreviewFormat"><option value="png">PNG</option><option value="pdf">PDF</option></select></label></div>
+   <div class="gc-preview-head"><label>Formato <select id="gcPreviewFormat"><option value="pdf">PDF</option><option value="png">PNG</option></select></label></div>
    <p id="gcPreviewStatus" role="status">Preparando vista previa…</p>
    <div id="gcPreviewPages" class="gc-preview-pages"></div>
   </details>
@@ -978,7 +987,7 @@ function cartView(refresh){
   <p id="gcQuoteStatus" class="hint" role="status"></p>
  </section>
 </aside></div></div>
-<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong></div><button type="button" id="gcCartNext" class="btn red">Preparar cotización</button></footer>
+<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong></div><button type="button" id="gcCartNext" class="btn red">Continuar a entrega y pago</button></footer>
 </div>`);
 var itemsBox=root.querySelector('#gcCartItems'),compare=root.querySelector('#gcCompare'),
  shippingSelect=root.querySelector('#gcCartShipping'),paymentSelect=root.querySelector('#gcCartPayment'),paymentNote=root.querySelector('#gcSelectedTotal'),
@@ -1037,9 +1046,8 @@ function itemRender(){
  itemsBox.replaceChildren();
  var items=cartItems(),count=items.reduce(function(sum,i){return sum+i.qty;},0);
  root.querySelector('#gcClear').hidden=!items.length;
- var units=count===1?'1 unidad':count+' unidades';
  var lineCount=items.length===1?'1 producto':items.length+' productos';
- root.querySelector('#gcCartCount').textContent=count?lineCount+' · '+units:'Sin productos';
+ root.querySelector('#gcCartCount').textContent=count?lineCount+(count===items.length?'':' · '+count+' unidades'):'Sin productos';
  root.querySelector('#gcCartScroll').classList.toggle('gc-cart-empty',!items.length);
  if(!items.length){
   root.querySelector('#gcItemsSection').hidden=false;
@@ -1103,7 +1111,7 @@ root.querySelector('#gcQuickLabel').textContent='Subtotal · sin envío';
 root.querySelector('#gcQuickTotal').textContent=money(q.grossSubtotal);
 nextButton.disabled=!items.length;
 quoteStatus.textContent=discount===null?'Ingresá un descuento válido que no supere el subtotal de productos.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
-var result={items:items,q:q,discount:discount};schedulePreview(result);return result;}
+var result={items:items,q:q,discount:discount};updateQuoteOutputs(result);return result;}
 shippingSelect.value=shippingMode;
 shippingSelect.onchange=function(){shippingMode=this.value;updateDeliveryFields();totalsRender();};
 paymentSelect.onchange=function(){payMode=this.value;totalsRender();};
@@ -1123,22 +1131,30 @@ function quoteDiscountCents(raw,mode,subtotal){
 discountInput.oninput=discountMode.onchange=totalsRender;
 function showCartTab(id,focus){
  root.querySelectorAll('[data-cart-group]').forEach(function(section){section.hidden=section.dataset.cartGroup!==id;});
- root.querySelector('.gc-cart-bottom').hidden=id==='gcReviewSection';
+ var reviewing=id==='gcReviewSection';
+ root.querySelector('.gc-cart-bottom').hidden=reviewing;
+ var steps=root.querySelectorAll('.gc-quote-steps li');
+ steps[reviewing?0:1].removeAttribute('aria-current');
+ steps[reviewing?1:0].setAttribute('aria-current','step');
  root.querySelector('#gcCartScroll').scrollTop=0;
  totalsRender();
- if(focus)(id==='gcReviewSection'?shippingSelect:nextButton).focus({preventScroll:true});
+ if(focus)(reviewing?shippingSelect:nextButton).focus({preventScroll:true});
 }
 nextButton.onclick=function(){showCartTab('gcReviewSection',true);};
 root.querySelector('#gcCartBack').onclick=function(){showCartTab('gcItemsSection',true);};
 var exportButtons=['gcSharePdf','gcDownloadPdf','gcDownloadPng'].map(function(id){return root.querySelector('#'+id);});
-var previewFormat=root.querySelector('#gcPreviewFormat'),previewPages=root.querySelector('#gcPreviewPages'),previewStatus=root.querySelector('#gcPreviewStatus');
-var previewTimer,previewVersion=0,previewKey='',previewReady=false,exportBusy=false;
+var previewDetails=root.querySelector('#gcPreviewDetails'),previewFormat=root.querySelector('#gcPreviewFormat'),
+ previewPages=root.querySelector('#gcPreviewPages'),previewStatus=root.querySelector('#gcPreviewStatus');
+var previewTimer,previewVersion=0,previewKey=null,exportBusy=false,availableQuote=null;
 var waBox=root.querySelector('#gcCustomerWhatsApp'),waHandoff=root.querySelector('#gcWaHandoff');
 var waButtons=[root.querySelector('#gcWaText'),root.querySelector('#gcWaImage')];
 var fileOptions=root.querySelector('#gcFileOptions');
-var waContext=null;
+var waContext=null,waKey=null;
 function setWhatsAppState(quote){
  var phoneInput=root.querySelector('#customerPhone');
+ var key=JSON.stringify([phoneInput.value,quote]);
+ if(key===waKey)return;
+ waKey=key;
  var phone=whatsappCustomerPhone(phoneInput.value);
  var invalid=!!phoneInput.value.trim()&&!phone;
  root.querySelector('#gcPhoneHelp').hidden=!invalid;
@@ -1153,10 +1169,8 @@ function setWhatsAppState(quote){
  root.querySelector('#gcWaRecipient').textContent=phone?'Cliente · +'+phone:'';
  waContext=phone&&quote?{phone:phone,quote:quote}:null;
  waButtons.forEach(function(button){button.disabled=!waContext;});
- if(!waContext){
-  waHandoff.hidden=true;
-  waHandoff.querySelector('a').removeAttribute('href');
- }
+ waHandoff.hidden=true;
+ waHandoff.querySelector('a').removeAttribute('href');
 }
 waButtons[0].onclick=function(){
  if(!waContext)return;
@@ -1182,45 +1196,47 @@ waButtons[1].onclick=async function(){
   if(waContext===context)quoteStatus.textContent='No se pudo preparar la imagen. Volvé a intentarlo.';
  }finally{if(waContext===context)this.disabled=false;}
 };
-function clearPreview(){
- setWhatsAppState(null);
- previewPages.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=1;});
- previewPages.replaceChildren();
-}
-function schedulePreview(result){
- if(!previewPages)return;
+function updateQuoteOutputs(result){
  var valid=catalogReady&&result.items.length&&result.q.shipping!==null&&result.discount!==null&&result.q.prices[payMode==='all'?'transfer':payMode]!==null;
  var reviewing=!root.querySelector('#gcQuoteSummary').hidden;
- if(!reviewing||!valid){
-  ++previewVersion;clearTimeout(previewTimer);previewKey='';previewReady=false;clearPreview();
-  exportButtons.forEach(function(button){button.disabled=true;});
-  if(reviewing)previewStatus.textContent='Completá los datos válidos para ver tu cotización.';
+ var quote=reviewing&&valid?quoteDocument(result.items,result.q,customerData(),cartView.draft):null;
+ availableQuote=quote;
+ setWhatsAppState(quote);
+ exportButtons.forEach(function(button){button.disabled=exportBusy||!quote;});
+
+ var key=quote&&previewDetails.open?JSON.stringify([quote,previewFormat.value]):null;
+ if(key===previewKey){
+  if(!quote)previewStatus.textContent='Completá los datos válidos para ver tu cotización.';
   return;
  }
- var quote=quoteDocument(result.items,result.q,customerData(),cartView.draft);
- var key=JSON.stringify([quote,previewFormat.value]);
- if(key===previewKey)return;
- previewKey=key;previewReady=false;
- var version=++previewVersion;clearTimeout(previewTimer);clearPreview();
- exportButtons.forEach(function(button){button.disabled=true;});
+ previewKey=key;
+ var version=++previewVersion;
+ clearTimeout(previewTimer);
+ previewPages.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=1;});
+ previewPages.replaceChildren();
+ if(!key){
+  previewStatus.textContent=quote?'':'Completá los datos válidos para ver tu cotización.';
+  return;
+ }
+ var format=previewFormat.value;
  previewStatus.textContent='Actualizando vista previa…';
  previewTimer=setTimeout(async function(){
   try{
-   var canvases=await window.GC_EXPORT.quotePreview(quote,previewFormat.value);
+   var canvases=await window.GC_EXPORT.quotePreview(quote,format);
    if(version!==previewVersion||!root.isConnected||currentDialog!=='cart'){
     canvases.forEach(function(canvas){canvas.width=canvas.height=1;});return;
    }
    canvases.forEach(function(canvas,index){canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Cotización, página '+(index+1));previewPages.appendChild(canvas);});
-   previewStatus.textContent='';previewReady=true;setWhatsAppState(quote);
-   if(!exportBusy)exportButtons.forEach(function(button){button.disabled=false;});
+   previewStatus.textContent='';
   }catch(error){
    if(version!==previewVersion)return;
-   previewKey='';previewStatus.textContent='No se pudo generar la vista previa. Cambiá el formato o verificá los datos.';
+   previewKey=null;
+   previewStatus.textContent='No se pudo generar la vista previa. Volvé a abrirla o cambiá el formato.';
   }
  },250);
 }
 if(previousPreviewFormat)previewFormat.value=previousPreviewFormat;
-previewFormat.onchange=totalsRender;
+previewDetails.ontoggle=previewFormat.onchange=totalsRender;
 root.querySelector('#gcCustomerDetails').addEventListener('input',totalsRender);
 root.querySelector('#gcCustomerDetails').addEventListener('change',totalsRender);
 async function exportQuote(format,share){
@@ -1229,8 +1245,8 @@ async function exportQuote(format,share){
  if(!result.items.length){quoteStatus.textContent='Agregá un producto para preparar la cotización.';return;}
  if(q.shipping===null){localSelect.focus();return;}
  if(result.discount===null){root.querySelector('#gcQuoteDiscount').open=true;discountInput.focus();return;}
- if(q.prices[payMode==='all'?'transfer':payMode]===null||!previewReady)return;
- var quote=quoteDocument(result.items,q,customerData(),cartView.draft);
+ if(!availableQuote||exportBusy)return;
+ var quote=availableQuote;
  exportBusy=true;exportButtons.forEach(function(button){button.disabled=true;});
  quoteStatus.textContent='Preparando cotización…';
  try{
@@ -1251,7 +1267,7 @@ async function exportQuote(format,share){
   window.GC_EXPORT.saveFile(file);
   quoteStatus.textContent=share?'PDF descargado. Adjuntalo en la app que prefieras.':'';
  }catch(error){quoteStatus.textContent='No se pudo generar el archivo. Probá de nuevo.';}
- finally{exportBusy=false;exportButtons.forEach(function(button){button.disabled=!previewReady;});}
+ finally{exportBusy=false;exportButtons.forEach(function(button){button.disabled=!availableQuote;});}
 }
 exportButtons[0].onclick=function(){exportQuote('pdf',true);};
 exportButtons[1].onclick=function(){exportQuote('pdf',false);};
@@ -1461,8 +1477,9 @@ $('gcShareCategory').onclick=function(){
 };
 $('ownOnly').onclick=function(){onlyOwn=!onlyOwn;this.setAttribute('aria-pressed',String(onlyOwn));filter();};
 function renderStoreView(){
- $('search').value=new URLSearchParams(location.search).get('q')||'';
- var view=new URLSearchParams(location.search).get('vista');
+ var params=new URLSearchParams(location.search);
+ $('search').value=params.get('q')||'';
+ var view=params.get('vista');
  if(!view && location.hash==='#combos')view='combos';
  if(view!=='combos'&&view!=='promociones'&&view!=='nuevo')view='todos';
  onlyPromos=view==='promociones';
@@ -1470,6 +1487,7 @@ function renderStoreView(){
  onlyCombos=view==='combos';
  $('productPage').hidden=!productPageMode;
  $('catalogo').hidden=productPageMode;
+ $('storeIntro').hidden=productPageMode||view!=='todos'||Boolean(params.get('categoria'))||params.get('propios')==='1';
  $('combos').hidden=true;
  document.querySelectorAll('[data-store-view]').forEach(function(link){
   if(link.dataset.storeView===view)link.setAttribute('aria-current','page');
