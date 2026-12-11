@@ -1302,8 +1302,8 @@ return chunks.flatMap(function(c){return c.products||[];});}
 function jsonp(url,params){return new Promise(function(resolve,reject){var callback='gcPublic_'+Math.random().toString(36).slice(2),tag=document.createElement('script'),timer=setTimeout(function(){finish(Error('Demasiado tiempo sin respuesta'));},18000);
 function finish(err,data){clearTimeout(timer);tag.remove();try{delete window[callback];}catch(e){}if(err)reject(err);else resolve(data);}
 window[callback]=function(data){finish(null,data);};tag.onerror=function(){finish(Error('No fue posible actualizar'));};tag.src=url+(url.includes('?')?'&':'?')+new URLSearchParams(Object.assign({},params,{callback:callback}));document.head.appendChild(tag);});}
-function catalogUrl(){
- var url=String(window.GC_LIVE_ENDPOINT||'').trim();
+function catalogUrl(endpoint){
+ var url=String(endpoint||'').trim();
  return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)?url:'';
 }
 function updateStore(next){
@@ -1352,7 +1352,7 @@ function catalogKey(p){return p.code?compact(p.code)+'|'+norm(p.name):'';}
 async function init(){
  try{var local=JSON.parse(localStorage.getItem('gc-mark-config')||'null');if(local)store=Object.assign({},store,local);}catch(error){}
  applyLogo();
- var supplier=[],own=[],mirrors={},publishedOwn=[];
+ var supplier=[],own=[],mirrors={},publishedOwn=[],pendingOwn=[];
  function updateCatalog(){
   var ownKeys=new Set(own.map(catalogKey).filter(Boolean));
   all=own.concat(supplier.filter(function(p){return !ownKeys.has(catalogKey(p));}));
@@ -1387,37 +1387,60 @@ async function init(){
   }
   if(currentDialog==='cart')cartView(true);
  }
- var url=catalogUrl(),first=url?jsonp(url,{offset:'0',limit:'400'}):null;
+ var url=catalogUrl(window.GC_LIVE_ENDPOINT),first=url?jsonp(url,{offset:'0',limit:'400'}):null;
  if(first)first.then(function(data){if(data.ok)updateStore(data.store);},function(){});
  var supplierLive=first?fetchLive(url,first).then(function(rows){return rows;},function(){return null;}):Promise.resolve(null);
  var codesSnapshot=fetch('data/codigos-productos.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Códigos no disponibles');
   return response.json();
  }).then(function(data){Object.assign(productCodes,data);comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
- var ownSnapshot=fetch('data/productos-propios.json'+catalogRevision).then(function(response){
+ var ownSnapshot=fetch('data/productos-propios.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Copia de productos propios no disponible');
   return response.json();
  }).then(async function(data){
   await codesSnapshot;
   mirrors=data.mirrors||{};
   publishedOwn=data.products.filter(function(p){return p.publishedByStore===true;});
+  pendingOwn=data.products.filter(function(p){return p.pendingAdminSync===true;});
   own=ownProducts(data.products,mirrors);updateCatalog();
  }).catch(console.error);
- var controller=new AbortController();
- var timeout=setTimeout(function(){controller.abort();},15000);
- var refreshOwn=fetch(ownEndpoint+'?action=publicCatalog',{signal:controller.signal}).then(function(response){
-  if(!response.ok)throw Error('Productos propios no disponibles');
-  return response.json();
- }).then(async function(data){
-  if(!data.ok||data.catalogSchemaVersion!==2||!Array.isArray(data.products))throw Error('Catálogo propio inválido');
+ async function fetchLegacyOwn(){
+  var controller=new AbortController();
+  var timeout=setTimeout(function(){controller.abort();},15000);
+  try{
+   var response=await fetch(ownEndpoint+'?action=publicCatalog',{signal:controller.signal,cache:'no-store'});
+   if(!response.ok)throw Error('Productos propios no disponibles');
+   var data=await response.json();
+   if(!data.ok||data.catalogSchemaVersion!==2||!Array.isArray(data.products))throw Error('Catálogo propio inválido');
+   return data;
+  }finally{clearTimeout(timeout);}
+ }
+ async function fetchAdminOwn(){
+  var endpoint=catalogUrl(window.GC_OWN_LIVE_ENDPOINT);
+  if(!endpoint)return null;
+  var data=await jsonp(endpoint,{action:'products'});
+  if(!data.ok||data.catalogSchemaVersion!==3||!Array.isArray(data.products)||!Array.isArray(data.inactiveIds))throw Error('Catálogo del administrador inválido');
+  return data;
+ }
+ var refreshOwn=(async function(){
+  var fromAdmin=await fetchAdminOwn().catch(function(){return null;});
+  var data=fromAdmin||await fetchLegacyOwn();
   await ownSnapshot;
   var current=new Map(data.products.map(function(p){return [p.id,p];}));
-  publishedOwn.forEach(function(p){
-   var live=current.get(p.id);
-   current.set(p.id,live?Object.assign({},p,{stock:live.stock,active:live.active,codAllowed:live.codAllowed}):p);
-  });
+  if(fromAdmin){
+   var inactive=new Set(data.inactiveIds);
+   publishedOwn.forEach(function(p){
+    if(!current.has(p.id)&&!inactive.has(p.id))current.set(p.id,p);
+   });
+  }else{
+   publishedOwn.forEach(function(p){
+    var live=current.get(p.id);
+    current.set(p.id,live?Object.assign({},p,{stock:live.stock,active:live.active,codAllowed:live.codAllowed}):p);
+   });
+   pendingOwn.forEach(function(p){current.set(p.id,p);});
+  }
   own=ownProducts(Array.from(current.values()),mirrors);updateCatalog();
- }).catch(function(){}).finally(function(){clearTimeout(timeout);});
+ })().catch(function(){});
  var inventorySnapshot=fetch('data/stock-proveedor.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Inventario no disponible');
   return response.json();

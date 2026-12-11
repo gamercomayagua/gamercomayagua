@@ -39,6 +39,17 @@ La web funciona con los 2,548 productos ya importados, pero la **sincronización
 
 Si Apps Script no está activado, los visitantes verán la copia pública de respaldo subida a GitHub. Esa copia no se actualiza al cambiar la hoja; es necesario activar el paso 3.
 
+### Sincronizar los productos propios del administrador
+
+El panel privado guarda estos artículos en **Productos propios**. Para publicar sus cambios automáticamente:
+
+1. En un proyecto de Apps Script separado del administrador, agregá [CatalogoPropioPublico.gs](apps-script/CatalogoPropioPublico.gs) y [MarcaDeAgua.gs](apps-script/MarcaDeAgua.gs). Usá [catalogo-propio.appsscript.json](apps-script/catalogo-propio.appsscript.json) como manifiesto para habilitar Google Sheets en modo de solo lectura.
+2. Implementá el proyecto como aplicación web con la cuenta que puede leer la hoja. Elegí **Ejecutar como: Yo** y **Acceso: Cualquier persona** para esta aplicación de lectura. Conservá el panel y la hoja con su acceso privado.
+3. En [data/live-config.js](data/live-config.js), asigná el nuevo enlace `/exec` a `GC_OWN_LIVE_ENDPOINT` y publicá el cambio en GitHub Pages.
+4. Guardá un cambio en un producto propio y recargá la tienda. La conexión actualiza el nombre, el precio, la oferta y las existencias. Los productos que el administrador desactiva salen del catálogo.
+
+La tienda conserva una copia de respaldo si falla la lectura. El conector anterior se usa como respaldo mientras se configura la lectura de la hoja del administrador.
+
 ## 4. Publicar GitHub Pages
 En https://github.com/gamercomayagua/gamercomayagua/settings/pages seleccioná: **Deploy from a branch** → **main** → **/(root)**.
 

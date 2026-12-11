@@ -29,7 +29,7 @@ function doGet(e) {
 }
 
 function gcReadPublishedOwnCatalog_(values) {
-  const response = {ok: true, products: [], inactiveIds: []};
+  const response = {ok: true, catalogSchemaVersion: 3, products: [], inactiveIds: []};
   if (!values.length) return response;
   const [headers, ...rows] = values;
   if (GC_OWN_PUBLIC_HEADERS.some((key, index) => headers[index] !== key)) {
