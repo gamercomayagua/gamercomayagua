@@ -13,9 +13,12 @@ function doGet(e) {
   }
   let response;
   try {
-    const ss = SpreadsheetApp.openById(GC_OWN_PUBLIC_SHEET);
-    response = gcReadPublishedOwnCatalog_(ss);
-    const watermark = gcPublicWatermark_(ss);
+    const {valueRanges} = Sheets.Spreadsheets.Values.batchGet(GC_OWN_PUBLIC_SHEET, {
+      ranges: ["'" + GC_OWN_PUBLIC_TAB + "'!A1:L", "'" + GC_WATERMARK_TAB + "'!A1:B9"],
+      valueRenderOption: 'UNFORMATTED_VALUE'
+    });
+    response = gcReadPublishedOwnCatalog_(valueRanges[0].values || []);
+    const watermark = gcPublicWatermarkSettings_(gcWatermarkSettingsFromRows_(valueRanges[1].values || []));
     if (watermark) response.store = {watermark: watermark};
   } catch (error) {
     console.error(error);
@@ -25,12 +28,10 @@ function doGet(e) {
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
-function gcReadPublishedOwnCatalog_(spreadsheet) {
+function gcReadPublishedOwnCatalog_(values) {
   const response = {ok: true, products: [], inactiveIds: []};
-  const sheet = spreadsheet.getSheetByName(GC_OWN_PUBLIC_TAB);
-  if (!sheet || sheet.getLastRow() < 2) return response;
-  const rows = sheet.getRange(1, 1, sheet.getLastRow(), GC_OWN_PUBLIC_HEADERS.length).getValues();
-  const headers = rows.shift();
+  if (!values.length) return response;
+  const [headers, ...rows] = values;
   if (GC_OWN_PUBLIC_HEADERS.some((key, index) => headers[index] !== key)) {
     throw new Error('Encabezados del catálogo propio no reconocidos.');
   }

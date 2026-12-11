@@ -37,9 +37,12 @@ function gcNormalizeWatermark_(settings) {
 function gcReadWatermark_(spreadsheet) {
   const sheet = spreadsheet.getSheetByName(GC_WATERMARK_TAB);
   if (!sheet || sheet.getLastRow() === 0) return null;
-  const rows = sheet.getRange('A1:B9').getValues();
-  if (rows[0][0] !== 'Ajuste' ||
-      GC_WATERMARK_KEYS.some((key, index) => rows[index + 1][0] !== key)) return null;
+  return gcWatermarkSettingsFromRows_(sheet.getRange('A1:B9').getValues());
+}
+
+function gcWatermarkSettingsFromRows_(rows) {
+  if (rows[0]?.[0] !== 'Ajuste' ||
+      GC_WATERMARK_KEYS.some((key, index) => rows[index + 1]?.[0] !== key)) return null;
   const [, enabled, text, image, font, size, count, opacity, scale] = rows.map(row => row[1]);
   return gcNormalizeWatermark_({
     watermarkEnabled: enabled, watermarkText: text, watermarkImageUrl: image, watermarkFont: font,
@@ -48,7 +51,10 @@ function gcReadWatermark_(spreadsheet) {
 }
 
 function gcPublicWatermark_(spreadsheet) {
-  const settings = gcReadWatermark_(spreadsheet);
+  return gcPublicWatermarkSettings_(gcReadWatermark_(spreadsheet));
+}
+
+function gcPublicWatermarkSettings_(settings) {
   if (!settings) return null;
   const text = settings.watermarkFontSize > 0 ? settings.watermarkText : '';
   const image = settings.watermarkImageUrl;
