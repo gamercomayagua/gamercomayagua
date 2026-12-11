@@ -366,8 +366,7 @@ body { background:var(--bg); }
 .gc-bank-panel #gcBankListActions {grid-template-columns:1fr;}
 .gc-bank-preview .gc-bank-copy-message {margin-top:5px;color:#14553b;background:transparent;min-height:44px;padding-inline:0;}
 
-.gc-store-intro {display:grid;}
-body:has(.gc-primary-nav [aria-current=page]:not([data-store-view=todos])) .gc-store-intro {display:none;}
+.gc-store-intro:not([hidden]) {display:grid;}
 .gc-store-intro {
  grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
  align-items:center;
@@ -450,6 +449,45 @@ body:has(.gc-primary-nav [aria-current=page]:not([data-store-view=todos])) .gc-s
  html {scroll-behavior:auto;}
 }
 
+.gc-quote-steps {
+ display:flex;
+ align-items:center;
+ flex:none;
+ gap:8px 18px;
+ margin:0;
+ padding:8px clamp(12px,3vw,24px);
+ border-bottom:1px solid #dde5ef;
+ background:#fff;
+ list-style:none;
+}
+.gc-quote-steps li {
+ display:flex;
+ align-items:center;
+ gap:6px;
+ color:#54647b;
+ font-size:.82rem;
+ font-weight:650;
+}
+.gc-quote-steps li span {
+ display:grid;
+ place-items:center;
+ min-width:23px;
+ height:23px;
+ border-radius:50%;
+ background:#eef2f7;
+}
+.gc-quote-steps [aria-current=step] {color:#8f2040;font-weight:800;}
+.gc-quote-steps [aria-current=step] span {background:#8f2040;color:#fff;}
+.gc-checkout .gc-quote-summary-head {margin-bottom:12px;}
+.gc-checkout .gc-quote-summary-head h3 {margin:0 0 4px;}
+.gc-quote-summary-head p {
+ margin:0;
+ color:#54647b;
+ font-size:.76rem;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums;
+}
 #gcReviewBreakdown dd {font-variant-numeric:tabular-nums;}
 .gc-checkout #gcCartItems .gc-item-side .qty button,
 .gc-checkout #gcCartItems .gc-remove-item {
