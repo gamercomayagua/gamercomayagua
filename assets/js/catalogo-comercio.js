@@ -926,6 +926,7 @@ function cartView(refresh){
 <section class="gc-section" id="gcItemsSection" data-cart-group="gcItemsSection"><h3>Productos</h3><div class="gc-cart-undo" id="gcCartUndo" hidden><span role="status">Producto quitado</span><button type="button" class="btn outline">Deshacer</button></div><div id="gcCartItems"></div><button id="gcClear" type="button" class="btn outline">Vaciar carrito</button></section>
 <section class="gc-section gc-cart-settings" id="gcReviewSection" data-cart-group="gcReviewSection" hidden>
  <button class="gc-cart-back" id="gcCartBack" type="button">← Volver a productos</button>
+ <h3>Entrega y pago</h3>
  <div class="gc-cart-fields">
   <label>Entrega<select id="gcCartShipping"><option value="national">Envío nacional</option><option value="local">Comayagua y alrededores</option><option value="pickup">Retiro en tienda</option></select></label>
   <label>Pago<select id="gcCartPayment"><option value="transfer">Transferencia</option><option value="tigo">Tigo Money</option><option value="cod">Pagar al recibir</option><option value="all">Todas las formas de pago</option></select></label>
@@ -1036,7 +1037,9 @@ function itemRender(){
  itemsBox.replaceChildren();
  var items=cartItems(),count=items.reduce(function(sum,i){return sum+i.qty;},0);
  root.querySelector('#gcClear').hidden=!items.length;
- root.querySelector('#gcCartCount').textContent=count===1?'1 artículo':count+' artículos';
+ var units=count===1?'1 unidad':count+' unidades';
+ var lineCount=items.length===1?'1 producto':items.length+' productos';
+ root.querySelector('#gcCartCount').textContent=count?lineCount+' · '+units:'Sin productos';
  root.querySelector('#gcCartScroll').classList.toggle('gc-cart-empty',!items.length);
  if(!items.length){
   root.querySelector('#gcItemsSection').hidden=false;
@@ -1044,10 +1047,12 @@ function itemRender(){
   itemsBox.querySelector('a').addEventListener('click',close);return;
  }
  items.forEach(function(i,index){
+  var limit=maxQty(i.p),atLimit=i.qty>=limit;
+  var availability=i.p.stock===null?'':(atLimit&&limit<i.p.stock?'Límite de '+limit+' por cotización':stockText(i.p));
   var row=wrap(`<div class="gc-item">
-   <div class="gc-quote-item">${i.p.photo?'<img src="'+esc(i.p.photo)+'" alt="" loading="lazy">':''}<div><strong>${esc(i.p.name)}</strong><small>${money(i.p.price)} por unidad</small></div></div>
+   <div class="gc-quote-item">${i.p.photo?'<img src="'+esc(i.p.photo)+'" alt="" loading="lazy">':''}<div><strong>${esc(i.p.name)}</strong><small>${money(i.p.price)} por unidad</small>${availability?'<small class="gc-item-stock'+(atLimit?' gc-item-stock-limit':'')+'">'+esc(availability)+'</small>':''}</div></div>
    <div class="gc-item-side">
-    <div class="qty" role="group" aria-label="Cantidad de ${esc(i.p.name)}"><button type="button" class="gc-dec" aria-label="Disminuir cantidad">−</button><span>${i.qty}</span><button type="button" class="gc-inc" aria-label="Aumentar cantidad">+</button></div>
+    <div class="qty" role="group" aria-label="Cantidad de ${esc(i.p.name)}"><button type="button" class="gc-dec" aria-label="Disminuir cantidad">−</button><span class="gc-item-quantity" aria-live="polite">${i.qty}</span><button type="button" class="gc-inc" aria-label="Aumentar cantidad">+</button></div>
     <div class="gc-line-total"><small>Importe</small><b>${money(i.p.price*i.qty)}</b></div>
     <button type="button" class="gc-remove-item" aria-label="Quitar ${esc(i.p.name)}" title="Quitar producto"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
    </div>
@@ -1065,7 +1070,8 @@ function itemRender(){
   }
   var minus=row.querySelector('.gc-dec'),plus=row.querySelector('.gc-inc');
   minus.onclick=function(){changeQty(i.qty-1,minus);};
-  plus.disabled=i.qty>=maxQty(i.p);
+  plus.disabled=atLimit;
+  if(atLimit)plus.title='Cantidad máxima alcanzada';
   plus.onclick=function(){changeQty(i.qty+1,plus);};
   var remove=row.querySelector('.gc-remove-item');
   remove.onclick=function(){changeQty(0,remove);};
@@ -1093,7 +1099,7 @@ review.innerHTML='<div><dt>Productos</dt><dd>'+money(q.grossSubtotal)+'</dd></di
 if(payMode==='cod'&&chosen!==null)review.insertAdjacentHTML('beforeend','<div><dt>Anticipo</dt><dd>'+money(q.shipping+fee)+'</dd></div><div><dt>Saldo al recibir</dt><dd>'+money(q.subtotal)+'</dd></div>');
 paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el total.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
 paymentNote.hidden=!paymentNote.textContent;
-root.querySelector('#gcQuickLabel').textContent='Subtotal de productos';
+root.querySelector('#gcQuickLabel').textContent='Subtotal · sin envío';
 root.querySelector('#gcQuickTotal').textContent=money(q.grossSubtotal);
 nextButton.disabled=!items.length;
 quoteStatus.textContent=discount===null?'Ingresá un descuento válido que no supere el subtotal de productos.':payMode==='cod'&&!q.codAllowed?q.codReason:'';

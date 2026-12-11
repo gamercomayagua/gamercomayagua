@@ -2076,3 +2076,16 @@ footer.gc-store-footer {
 .gc-checkout #gcCustomerDetails[open]{padding-bottom:14px}
 .gc-checkout #gcCustomerDetails summary{min-height:44px}
 .gc-checkout .gc-cart-summary .gc-cart-actions .btn.outline{background:#f7f9fc;border:1px solid var(--cart-line);color:var(--cart-ink)}
+
+.gc-checkout .gc-cart-head p{font-variant-numeric:tabular-nums}
+.gc-checkout .gc-item .qty button{width:44px;min-width:44px}
+.gc-checkout .gc-item .qty button:disabled{opacity:.38;cursor:not-allowed}
+.gc-checkout .gc-item-quantity{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.gc-checkout .gc-item .gc-item-stock{display:block;margin-top:3px;color:#35654d}
+.gc-checkout .gc-item .gc-item-stock-limit{color:#844327}
+.gc-checkout .gc-cart-bottom .btn{min-height:46px}
+.gc-checkout .gc-item button:focus-visible,.gc-checkout .gc-cart-bottom .btn:focus-visible{outline:2px solid #165788;outline-offset:2px}
+@media(max-width:650px){
+ .gc-checkout .gc-item-side{padding-top:4px;justify-content:space-between}
+ .gc-checkout .gc-line-total b{font-variant-numeric:tabular-nums}
+}

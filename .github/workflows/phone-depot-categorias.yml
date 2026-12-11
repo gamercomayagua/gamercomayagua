@@ -1,0 +1,43 @@
+name: Detectar novedades de Phone Depot
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/phone-depot-categorias.yml'
+      - 'scripts/discover-phone-depot.mjs'
+  schedule:
+    - cron: '17 07 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phone-depot-categorias
+  cancel-in-progress: false
+
+jobs:
+  descubrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar navegador
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Recorrer categorías públicas
+        run: node scripts/discover-phone-depot.mjs
+      - name: Guardar referencias para Google Sheets
+        run: |
+          git config user.name "Gamer Comayagua catalog sync"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/phone-depot-referencias.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualizar referencias de Phone Depot"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
