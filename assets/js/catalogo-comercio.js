@@ -704,6 +704,12 @@ function deliveryLabel(q){
  if(shippingMode==='local')return (q.zone?'Entrega local: '+q.zone.name:'Entrega local: destino pendiente')+(q.free&&q.shipping===0?' (envío gratis)':'');
  return q.free?'Envío nacional gratis':'Envío nacional';
 }
+function adminQuoteTransfer(reference,items,quote,payment){
+ return 'GC1:'+JSON.stringify({
+  id:reference,delivery:deliveryLabel(quote),shipping:quote.shipping,discount:quote.discount,payment:payment,
+  items:items.map(function(item){return {name:item.p.name,qty:item.qty,price:item.p.price};})
+ });
+}
 var paymentNames={transfer:'Transferencia / depósito',tigo:'Tigo Money',cod:'Pagar al recibir'};
 function customerData(draft){
  var fields={nombre:'customerName',telefono:'customerPhone',departamento:'customerDepartment',municipio:'customerMunicipality',direccion:'customerAddress'};
@@ -1002,6 +1008,13 @@ function cartView(refresh){
    <button type="button" id="gcDownloadPng" class="btn outline">Descargar PNG</button>
   </div>
   </details>
+  <details class="gc-section" id="gcAdminQuoteTools">
+   <summary>Guardar en el administrador</summary>
+   <p>Copiá el código y pegalo en Administrar tienda → Cotizaciones → Importar desde Mi cotización.</p>
+   <button type="button" id="gcCopyAdminQuote" class="btn outline" disabled>Copiar código</button>
+   <p id="gcAdminQuoteStatus" class="hint" role="status"></p>
+   <label id="gcAdminQuoteFallback" hidden>Código para copiar<textarea id="gcAdminQuoteCode" class="input" rows="3" readonly></textarea></label>
+  </details>
   <p id="gcQuoteStatus" class="hint" role="status"></p>
  </section>
 </aside></div></div>
@@ -1167,6 +1180,26 @@ var previewTimer,previewVersion=0,previewKey=null,exportBusy=false,availableQuot
 var waBox=root.querySelector('#gcCustomerWhatsApp'),waHandoff=root.querySelector('#gcWaHandoff');
 var waButtons=[root.querySelector('#gcWaText'),root.querySelector('#gcWaImage')];
 var fileOptions=root.querySelector('#gcFileOptions');
+var adminCopyButton=root.querySelector('#gcCopyAdminQuote');
+var adminCopyStatus=root.querySelector('#gcAdminQuoteStatus');
+var adminCopyFallback=root.querySelector('#gcAdminQuoteFallback');
+var adminCopyText=root.querySelector('#gcAdminQuoteCode');
+var adminQuoteCode='';
+adminCopyButton.onclick=async function(){
+ if(!adminQuoteCode)return;
+ try{
+  await navigator.clipboard.writeText(adminQuoteCode);
+  adminCopyFallback.hidden=true;
+  adminCopyStatus.textContent='Código copiado. Pegalo en Cotizaciones dentro del administrador.';
+ }catch(error){
+  adminCopyText.value=adminQuoteCode;
+  adminCopyFallback.hidden=false;
+  adminCopyText.focus();
+  adminCopyText.select();
+  adminCopyStatus.textContent='Copiá el código seleccionado.';
+ }
+};
+
 var waContext=null,waKey=null;
 function setWhatsAppState(quote){
  var phoneInput=root.querySelector('#customerPhone');
@@ -1219,6 +1252,13 @@ function updateQuoteOutputs(result){
  var reviewing=!root.querySelector('#gcQuoteSummary').hidden;
  var quote=reviewing&&valid?quoteDocument(result.items,result.q,customerData(),cartView.draft):null;
  availableQuote=quote;
+ var nextAdminCode=quote?adminQuoteTransfer(cartView.draft.reference,result.items,result.q,payMode):'';
+ if(adminQuoteCode!==nextAdminCode){
+  adminQuoteCode=nextAdminCode;
+  adminCopyFallback.hidden=true;
+  adminCopyStatus.textContent='';
+ }
+ adminCopyButton.disabled=!adminQuoteCode;
  setWhatsAppState(quote);
  exportButtons.forEach(function(button){button.disabled=exportBusy||!quote;});
 
