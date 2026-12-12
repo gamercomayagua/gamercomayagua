@@ -88,8 +88,9 @@ function markPhoto(ctx,marks,area){
   ctx.save();ctx.translate(x+parseFloat(style.left)*w/100,y+parseFloat(style.top)*h/100);
   ctx.rotate(parseFloat(style.getPropertyValue('--mark-turn'))*Math.PI/180);
   if(image)picture(ctx,image,-size/2,top,size,imageHeight);
-  if(text.length&&font){ctx.font='850 '+font+'px '+(style.getPropertyValue('--mark-font')||'system-ui');ctx.textAlign='center';ctx.textBaseline='middle';
-   text.forEach((line,i)=>ctx.fillText(line,0,top+imageHeight+gap+font*1.12*(i+.5),size));
+  if(text.length&&font){ctx.font='800 '+font+'px '+(style.getPropertyValue('--mark-font')||'system-ui');ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.09);ctx.strokeStyle='rgba(255,255,255,.78)';ctx.shadowColor='rgba(10,18,34,.32)';ctx.shadowBlur=font*.08;ctx.shadowOffsetY=font*.025;
+   text.forEach((line,i)=>{const y=top+imageHeight+gap+font*1.12*(i+.5);ctx.strokeText(line,0,y,size);ctx.fillStyle='#a52242';ctx.fillText(line,0,y,size);});
   }
   ctx.restore();
  }
