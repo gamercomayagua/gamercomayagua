@@ -51,7 +51,7 @@ function gcSincronizarPhoneDepotDiario_() {
       results.forEach((response, index) => {
         const id = ids[index];
         const old = data.products.get(id);
-        const record = gcPhoneDepotRecord_(response, id, old?.code);
+        const record = gcPhoneDepotRecord_(response, id, old?.code, old?.photo);
         if (!record) {
           progress.skipped++;
         } else if (old) {
@@ -92,7 +92,7 @@ function gcPhoneDepotCatalogRows_(sheet) {
     const id = link?.[1] || (/^\d{1,20}$/.test(sheetId) ? sheetId : '');
     if (sheetId) lastProductRow = index + 2;
     if (code) codes.add(code);
-    if (id && code && sheetId && !products.has(id)) products.set(id, {row: index + 2, code: code, sheetId: sheetId});
+    if (id && code && sheetId && !products.has(id)) products.set(id, {row: index + 2, code: code, photo: cells[10].trim(), sheetId: sheetId});
   });
   return {products: products, codes: codes, lastProductRow: lastProductRow};
 }
@@ -111,7 +111,36 @@ function gcPhoneDepotDiscovery_(clock) {
   }
 }
 
-function gcPhoneDepotRecord_(response, id, barcode) {
+function gcPhoneDepotStock_(product, barcode, photo) {
+  if (!barcode || !Array.isArray(product?.inventarios_ecommerce)) return null;
+  const groups = new Map();
+  const matches = new Set();
+  const pictures = new Set();
+  const seen = new Set();
+  for (const item of product.inventarios_ecommerce) {
+    if (item.id == null || !Array.isArray(item.precios) || !item.precios.length) return null;
+    const inventoryId = String(item.id);
+    if (seen.has(inventoryId)) continue;
+    seen.add(inventoryId);
+    const variation = item.color ? ['color', item.color] : item.peso ? ['peso', item.peso] : item.talla ? ['talla', item.talla] : [];
+    const size = item.talla ? ['talla', item.talla] : item.peso ? ['peso', item.peso] : [];
+    if (size.length) size.push(String(item.precios[0].precio_venta));
+    const key = JSON.stringify([variation, size]);
+    const units = Number(item.cantidad_disponible);
+    if (item.cantidad_disponible == null || item.cantidad_disponible === '' || !Number.isSafeInteger(units) || units < 0) return null;
+    groups.set(key, (groups.get(key) || 0) + units);
+    if (item.precios.some(price => String(price.codigo_barra || '').trim() === barcode)) matches.add(key);
+    const image = item.producto_color_codigo;
+    if (photo && image && (image.url_image === photo || image.url_image_original === photo)) pictures.add(key);
+  }
+  const candidates = matches.size ? [...matches] : String(product.codigo_barra || '').trim() === barcode ? [...groups.keys()] : [];
+  const selected = candidates.length > 1 ? candidates.filter(key => pictures.has(key)) : candidates;
+  if (selected.length !== 1) return null;
+  const units = groups.get(selected[0]);
+  return Number.isSafeInteger(units) && units <= 1000000 ? units : null;
+}
+
+function gcPhoneDepotRecord_(response, id, barcode, photo) {
   if (response.getResponseCode() !== 200) return null;
   let envelope;
   try { envelope = JSON.parse(response.getContentText()); }
@@ -121,6 +150,10 @@ function gcPhoneDepotRecord_(response, id, barcode) {
   if (String(product?.id) !== id || !Array.isArray(product.inventarios_ecommerce)) return null;
   const code = String(barcode || product.codigo_barra || '').trim();
   if (!code) return null;
+  if (barcode) {
+    const stock = gcPhoneDepotStock_(product, code, photo);
+    return stock == null ? null : {id: id, code: code, stock: stock};
+  }
   const exact = product.inventarios_ecommerce.flatMap(item => (Array.isArray(item.precios) ? item.precios : [])
     .filter(price => String(price.codigo_barra || '').trim() === code)
     .map(price => ({item: item, price: price})));

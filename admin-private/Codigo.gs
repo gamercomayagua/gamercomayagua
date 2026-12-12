@@ -102,6 +102,7 @@ function gcSearchProducts(term, page) {
     if (found >= pageNo * GC_PRIVATE_PAGE_SIZE && items.length < GC_PRIVATE_PAGE_SIZE) {
       items.push({
         id: id,
+        supplierId: gcPhoneDepotProductId_(id, row[9]),
         name: name,
         base: Number(row[2]) || 0,
         price: Number(cfg[1]) || 0,
@@ -182,45 +183,38 @@ function gcSaveMarkup(markup, reduction) {
   }
 }
 
+function gcPhoneDepotProductId_(sheetId, sourceUrl) {
+  const url = String(sourceUrl || '').trim();
+  const match = /^https:\/\/(?:www\.)?phonedepothn\.com\/shop\/product-details\/(\d{1,20})\/?(?:[?#][^\s]*)?$/i.exec(url);
+  if (match) return match[1];
+  return !url && /^\d{1,20}$/.test(sheetId) ? sheetId : '';
+}
+
 function gcRefreshSupplierStock(id) {
   gcRequireOwner_();
   const ctx = gcSheet_();
   const safe = gcClean_(id);
-  if (!/^\d{1,20}$/.test(safe)) throw new Error('ID inválido');
+  if (!/^[\w-]{1,65}$/.test(safe)) throw new Error('Referencia inválida.');
   const found = ctx.tab.getRange(2, 1, Math.max(1, ctx.tab.getLastRow() - 1), 1).createTextFinder(safe).matchEntireCell(true).findNext();
-  if (!found) throw new Error('Producto no encontrado');
+  if (!found) throw new Error('No se encontró el producto.');
   const row = found.getRow();
-  const url = 'https://www.phonedepothn.com/shop/product-details/' + encodeURIComponent(safe) + '?pd=' + encodeURIComponent(safe);
-  const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
-  if (resp.getResponseCode() !== 200) throw new Error('Proveedor respondió ' + resp.getResponseCode() + '. No cambié el stock.');
-  const body = resp.getContentText();
-  const text = body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;|&#160;/gi, ' ')
-    .replace(/\s+/g, ' ');
-  const visibleCounts = [...text.matchAll(/\bDisponible\s*:\s*(\d{1,7})\b/gi)];
-  if (visibleCounts.length > 1) {
-    throw new Error('Hay varias cantidades visibles: es necesario identificar la variación exacta antes de actualizar el stock.');
-  }
-  let match = visibleCounts.length === 1 ? visibleCounts[0] : null;
-  if (!match) match = body.match(/["'](?:available_quantity|stock_quantity|availableStock)["']\s*:\s*["']?(\d{1,7})["']?/i);
-  if (!match) throw new Error('No se detectó un contador legible. La web puede cargar stock con JavaScript. No modifiqué existencias.');
-  const count = Number(match[1]);
+  const fields = ctx.tab.getRange(row, 1, 1, 11).getDisplayValues()[0];
+  const providerId = gcPhoneDepotProductId_(safe, fields[9]);
+  const barcode = String(fields[5]).trim();
+  if (!providerId || !barcode) throw new Error('Falta el enlace de Phone Depot o el código de barras.');
+  const response = UrlFetchApp.fetch('https://www.phonedepothn.com/server/api/e-comerce/productos-inicio-producto/' + providerId, {muteHttpExceptions:true});
+  const record = gcPhoneDepotRecord_(response, providerId, barcode, fields[10]);
+  if (!record) throw new Error('No se pudo confirmar la cantidad de esta referencia. Abrí la ficha original para revisarla.');
+  const checked = new Date();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const next = gcSheet_();
-    if (next.tab.getRange(row, 1).getDisplayValue().trim() !== safe) {
-      throw new Error('La fila cambió, vuelve a buscar');
-    }
-    next.tab.getRange(row, 24, 1, 2).setValues([[count, new Date()]]);
-    // La columna W conserva el bloqueo MANUAL del dueño; el cliente usa también X<4.
+    const current = ctx.tab.getRange(row, 1, 1, 11).getDisplayValues()[0];
+    if (current[0].trim() !== safe || current[5].trim() !== barcode || current[10] !== fields[10] || gcPhoneDepotProductId_(safe, current[9]) !== providerId) throw new Error('El producto cambió. Volvé a buscarlo.');
+    ctx.tab.getRange(row, 24, 1, 2).setValues([[record.stock, checked]]);
     SpreadsheetApp.flush();
-  } finally {
-    lock.releaseLock();
-  }
-  return { ok: true, stock: count, available: count >= 4 };
+  } finally { lock.releaseLock(); }
+  return {ok:true, stock:record.stock, available:record.stock >= 4, checkedAt:Utilities.formatDate(checked, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm')};
 }
 
 function gcSetAllShipping(enabled) {

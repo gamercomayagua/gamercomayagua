@@ -45,8 +45,14 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var freshStock=supplierStockSnapshot?.units[p.id];
  var verifiedStockAt=Date.parse(p.stockVerifiedAt);
  var snapshotDate=supplierStockSnapshot?.verifiedAt?.[p.id]||supplierStockSnapshot?.checkedAt;
- if(Number.isInteger(freshStock)&&!p.own&&(!Number.isFinite(verifiedStockAt)||verifiedStockAt<Date.parse(snapshotDate))){
+ var verifiedBarcode=supplierStockSnapshot?.barcodes?.[p.id];
+ if(Number.isInteger(freshStock)&&!p.own&&(!verifiedBarcode||verifiedBarcode===String(p.code||'').trim())&&(!Number.isFinite(verifiedStockAt)||verifiedStockAt<Date.parse(snapshotDate))){
   p=Object.assign({},p,{stock:freshStock,stockVerifiedAt:snapshotDate});
+ }
+ var observation=!p.own&&supplierStockSnapshot?.observations?.[p.id];
+ if(observation){
+  var productChecked=Date.parse(p.stockVerifiedAt);
+  if(observation.barcode!==String(p.code||'').trim() || (Number.isFinite(productChecked)&&Date.parse(observation.at)<productChecked))observation=null;
  }
  var sample=(window.GC_STOCK_SNAPSHOT||{})[p.id];
  if(!Object.prototype.hasOwnProperty.call(p,'stock')&&sample&&Date.now()-Date.parse(sample.verifiedAt)<86400000){
@@ -81,16 +87,20 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
   if(regularPrice!==null)regularPrice+=shippingIncluded;
   if(regularPrice>price&&price!==null)discount=Math.round(100*(regularPrice-price)/regularPrice);
  }
- return {id:String(p.id),ref:String(p.ref||p.id),own:p.own===true,name:String(p.name),price:price,regularPrice:regularPrice,discount:discount,vendorOffer:useAdjustedPrice&&regularPrice!==null,promotion:(!useAdjustedPrice&&!manualPrice&&p.promotion===true)||regularPrice>price,cod:p.cod!==false,sku:String(p.sku||''),code:String(p.code||''),category:String(p.category||''),subcategory:String(p.subcategory||''),description:String(p.description||''),photo:cleanUrl(p.photo),photoFallback:cleanUrl(p.photoFallback),freeShipping:freeShipping,soldOut:soldOut,stock:stock,stockVerifiedAt:p.stockVerifiedAt?String(p.stockVerifiedAt):null};
+ return {id:String(p.id),ref:String(p.ref||p.id),own:p.own===true,name:String(p.name),price:price,regularPrice:regularPrice,discount:discount,vendorOffer:useAdjustedPrice&&regularPrice!==null,promotion:(!useAdjustedPrice&&!manualPrice&&p.promotion===true)||regularPrice>price,cod:p.cod!==false,sku:String(p.sku||''),code:String(p.code||''),category:String(p.category||''),subcategory:String(p.subcategory||''),description:String(p.description||''),photo:cleanUrl(p.photo),photoFallback:cleanUrl(p.photoFallback),freeShipping:freeShipping,soldOut:soldOut,stock:stock,stockObservation:observation||null,stockVerifiedAt:p.stockVerifiedAt?String(p.stockVerifiedAt):null};
 });}
-function confirmedStock(p){return p.stock!==null&&(p.own||(Number.isFinite(Date.parse(p.stockVerifiedAt))&&Date.now()-Date.parse(p.stockVerifiedAt)<=86400000));}
+function confirmedStock(p){return !p.stockObservation&&p.stock!==null&&(p.own||(Number.isFinite(Date.parse(p.stockVerifiedAt))&&Date.now()-Date.parse(p.stockVerifiedAt)<=86400000));}
 function stockText(p){
- if(p.soldOut)return p.stock!==null&&p.stock>0&&p.stock<4?'AGOTADO · Stock bajo':'AGOTADO';
- if(p.stock!==null){
-  if(!confirmedStock(p))return 'Última revisión: '+p.stock+' · por confirmar';
-  return 'Disponible: '+p.stock;
+ var observation=p.stockObservation;
+ if(observation){
+  var recent=Date.now()-Date.parse(observation.at)<=86400000;
+  if(!recent)return 'Existencias por confirmar';
+  if(observation.status==='unlisted')return 'Sin disponibilidad publicada';
+  if(observation.status==='variants')return 'Disponible por variante: '+Object.entries(observation.variants).map(function(entry){return entry[0]+' ('+entry[1]+')';}).join(' · ');
  }
- return 'Existencias por confirmar';
+ if(p.stock===null)return p.soldOut?'AGOTADO · Existencias por confirmar':'Existencias por confirmar';
+ if(!confirmedStock(p))return 'Última revisión: '+p.stock+' · por confirmar';
+ return 'Disponible: '+p.stock+(p.soldOut&&p.stock>0?' · Venta suspendida':'');
 }
 function maxQty(p){return Math.min(99,p.stock===null?99:p.stock);}
 function updateQuickAdd(button){
