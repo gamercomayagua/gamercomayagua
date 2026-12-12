@@ -1446,7 +1446,10 @@ async function init(){
   if(currentDialog==='cart')cartView(true);
  }
  var url=catalogUrl(window.GC_LIVE_ENDPOINT),first=url?jsonp(url,{offset:'0',limit:'400'}):null;
- if(first)first.then(function(data){if(data.ok)updateStore(data.store);},function(){});
+ var savedWatermark;
+ if(first)first.then(function(data){
+  if(data.ok&&data.store)updateStore(savedWatermark?{...data.store,watermark:savedWatermark}:data.store);
+ },function(){});
  var supplierLive=first?fetchLive(url,first).then(function(rows){return rows;},function(){return null;}):Promise.resolve(null);
  var policyEndpoint=catalogUrl(window.GC_OWN_LIVE_ENDPOINT);
  var pricingPolicy=policyEndpoint?jsonp(policyEndpoint,{action:'pricing'}).then(function(data){
@@ -1490,6 +1493,10 @@ async function init(){
  }
  var refreshOwn=(async function(){
   var fromAdmin=await fetchAdminOwn().catch(function(){return null;});
+  if(fromAdmin?.watermark&&typeof fromAdmin.watermark.enabled==='boolean'){
+   savedWatermark=fromAdmin.watermark;
+   updateStore({watermark:savedWatermark});
+  }
   var data=fromAdmin||await fetchLegacyOwn();
   await ownSnapshot;
   var current=new Map(data.products.map(function(p){return [p.id,p];}));
