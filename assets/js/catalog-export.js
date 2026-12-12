@@ -693,9 +693,12 @@ function quotePages(quote,paginated,logo,marks,mobile){
  });
 }
 async function quoteCanvases(quote,paginated,layout){
- const logoPath=new URL('assets/logo-gamer-comayagua.webp',location.href).href;
- let settings=window.GC_BOOT_WATERMARK;
- try{settings=JSON.parse(localStorage.getItem('gc-mark-config')||'null')?.watermark||settings;}catch(error){}
+ const logoPath=quote.branding?.logo||new URL('assets/logo-gamer-comayagua.webp',location.href).href;
+ let settings=quote.branding?.watermark;
+ if(!settings){
+  settings=window.GC_BOOT_WATERMARK;
+  try{settings=JSON.parse(localStorage.getItem('gc-mark-config')||'null')?.watermark||settings;}catch(error){}
+ }
  const [logo,marks]=await Promise.all([
   loadImage(logoPath),
   settings?.quotes!==false?markAssets(settings,logoPath):null
