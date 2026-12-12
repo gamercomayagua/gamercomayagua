@@ -337,27 +337,29 @@ var categoryIndex=new WeakMap(),storeCategoryKeys=new Set();
 function categoryName(p){
  if(categoryIndex.has(p))return categoryIndex.get(p);
  var category=norm(p.category),sub=norm(p.subcategory),name=norm(p.name);
+ var product=category+' '+sub+' '+name;
  var groups=[
-  ['Navideño', /navidad|naviden|nacimiento naviden/.test(sub+' '+name)||category==='producto de temporada'&&/arbol.*luces|lluvia estilo arbol/.test(name)],
-  ['Escolar', sub==='escolar'],
+  ['Navideño', /navidad|naviden|nacimiento naviden/.test(product)||category==='producto de temporada'&&/arbol.*luces|lluvia estilo arbol/.test(name)],
+  ['Escolar', sub==='escolar'||category==='producto de temporada'&&/utiles escolares|cuadernos|mochila escolar/.test(name)],
   ['Verano', sub==='verano'],
-  ['Cargadores', /cargador/.test(category+' '+sub)],
-  ['Cables y adaptadores', /(^| )(cables?|adaptador|otg)( |$)/.test(category+' '+sub)&&category!=='camaras y seguridad'],
+  ['Audífonos y audio', /audifon|auricular|headset|orejera|microfono/.test(product)||category==='audio'],
+  ['Computación', /(^| )(teclado|keyboard|mouse|mousepad|computadora|laptop|portatil|memorias microsd|memoria usb|coolers?)( |$)/.test(product)||/accesorios para computadora|memorias|calculadoras/.test(sub)],
+  ['Cargadores', /cargador/.test(product)],
+  ['Cables y adaptadores', /(^| )(cables?|adaptador|otg)( |$)/.test(category+' '+sub)||/\b(cable|adaptador|otg|hub usb)\b/.test(name)&&category!=='camaras y seguridad'],
   ['Cobertores', sub==='cobertores'],
-  ['Protectores de pantalla', /^(vidrios|hidrogel)$/.test(sub)],
-  ['Audífonos y audio', /audifonos|microfonos/.test(sub)||category==='audio'],
-  ['Parlantes y bocinas', category==='parlantes'],
-  ['Gaming', /gamer|gaming|dedales|kit personalizado/.test(category)||/^(controles|video juego)$/.test(sub)],
-  ['Computación', /^(teclado|mouse|mousepad|coolers|memorias microsd)$/.test(category)||/accesorios para computadora|memorias|calculadoras/.test(sub)],
+  ['Protectores de pantalla', /^(vidrios|hidrogel)$/.test(sub)||/vidrio templado|protector de pantalla|hidrogel/.test(name)],
+  ['Parlantes y bocinas', category==='parlantes'||/bocina|parlante|radio recargable/.test(name)],
+  ['Relojes', /^reloj(es)?$/.test(category)||/^(reloj|smart watch|smartwatch)\b/.test(name)],
+  ['Automotriz', sub==='accesorios para carro'||/\b(carro|auto|automovil|vehiculo|dash cam)\b/.test(product)],
+  ['Gaming', /gamer|gaming|dedales|kit personalizado/.test(category)||/^(controles|video juego)$/.test(sub)||/\b(control gamer|consola|videojuego|gatillos gamer)\b/.test(name)],
   ['Accesorios para celulares', /accesorios para celulares/.test(category)||/^(soporte|celular)$/.test(category)],
   ['Cámaras y seguridad', category==='camaras y seguridad'],
   ['Cuidado personal', /^(cuidado personal|belleza)$/.test(category)],
   ['Electrodomésticos', /^(electrodomesticos|lavadora)$/.test(category)],
   ['Iluminación', category==='iluminacion'],
-  ['Relojes', /^reloj(es)?$/.test(category)],
-  ['Automotriz', category==='automotriz'||sub==='accesorios para carro'],
+  ['Automotriz', category==='automotriz'],
   ['Cocina y comedor', /^(cocina|termos)$/.test(category)||category==='hogar'&&/cocina|ollas|sartenes|vajillas|plato|taza|vaso|bowl|termos|viandas|calderos/.test(sub)],
-  ['Mascotas', sub==='mascotas'],
+  ['Mascotas', sub==='mascotas'||/mascota|perro|gato/.test(name)],
   ['Hogar', category==='hogar'],
   ['Juguetes y entretenimiento', category==='entretenimiento'],
   ['Temporada', category==='producto de temporada']
@@ -385,12 +387,29 @@ function subcategoryName(p){
  }
  if(category==='Audífonos y audio'){
   if(/microfonos?/.test(sub)||/^microfono/.test(name))return 'Micrófonos';
+  if(/orejera|headset/.test(name+' '+sub))return 'Audífonos de diadema';
   if(/bluetooth|inalambric|\btws\b/.test(name+' '+sub))return 'Inalámbricos';
   if(/lightning|lighning/.test(name))return 'Lightning';
   if(/usb c|tipo c|type c/.test(name))return 'Tipo C';
   if(/audifon|auricular|headset|con cable/.test(name+' '+sub))return 'Con cable';
   return 'Otros de audio';
  }
+ if(category==='Computación'){
+  if(/teclado|keyboard/.test(name))return 'Teclados';
+  if(/mousepad/.test(name))return 'Mousepads';
+  if(/(^| )mouse( |$)/.test(name))return 'Mouse';
+  if(/microsd|memoria|usb/.test(name+' '+sub))return 'Memorias y almacenamiento';
+  if(/cooler|ventilador para laptop|base enfriadora/.test(name))return 'Enfriamiento';
+  if(/calculadora/.test(name+' '+sub))return 'Calculadoras';
+  return 'Accesorios de computación';
+ }
+ if(category==='Cargadores')return /carro|auto|fm/.test(name)?'Cargadores para carro':'Cargadores';
+ if(category==='Cables y adaptadores')return /otg/.test(name)?'Adaptadores OTG':/hub|puertos/.test(name)?'Hubs USB':/adaptador/.test(name+' '+sub)?'Adaptadores':'Cables';
+ if(category==='Protectores de pantalla')return /hidrogel/.test(name+' '+sub)?'Hidrogel':'Vidrios templados';
+ if(category==='Automotriz')return /camara|dash cam|monitor|pantalla/.test(name)?'Cámaras y pantallas para carro':/cargador|player|radio/.test(name)?'Audio y cargadores para carro':'Accesorios para carro';
+ if(category==='Gaming')return /dedales|guantes/.test(name)?'Dedales y guantes':/gatillos|control|controles/.test(name+' '+sub)?'Controles y gatillos':/kit/.test(name)?'Kits gamer':'Accesorios gamer';
+ if(category==='Parlantes y bocinas')return /microfono/.test(name+' '+sub)?'Con micrófono':/radio/.test(name+' '+sub)?'Radios':'Parlantes y bocinas';
+ if(category==='Mascotas')return /cama/.test(name)?'Camas para mascotas':/collar/.test(name)?'Collares para mascotas':'Accesorios para mascotas';
  return p.subcategory&&norm(p.subcategory)!==norm(category)?p.subcategory:p.category&&norm(p.category)!==norm(category)?p.category:'Otros';
 }
 function searchSubcategory(words){
@@ -412,20 +431,36 @@ var searchIndex=new WeakMap();
 function searchKey(value){return compact(value).replace(/(s[0-9]{2})ultra/g,'$1u');}
 function searchWords(value){
  return categoryKey(value).replace(/^categoria\s+/, '').replace(/\bs\s*(\d{2})\s*(?:ultra|u)\b/g,'s$1u')
-  .replace(/(\d)\s+(?=w\b|mah\b|gb\b)/g,'$1').split(' ').filter(Boolean);
+  .replace(/(\d)\s+(?=w\b|mah\b|gb\b)/g,'$1').replace(/\bkeyboards?\b/g,'teclado').replace(/\bheadphones?\b/g,'audifono').replace(/\bearphones?\b/g,'audifono').replace(/\bheadsets?\b/g,'audifono')
+  .replace(/\bteclados\b/g,'teclado').replace(/\bmousepads\b/g,'mousepad').replace(/\bcomputadoras\b/g,'computadora').replace(/\blaptops\b/g,'laptop').replace(/\bportatiles\b/g,'portatil').replace(/\bmemorias\b/g,'memoria').replace(/\bcargadores\b/g,'cargador').replace(/\bcables\b/g,'cable').replace(/\badaptadores\b/g,'adaptador').replace(/\baudifonos\b/g,'audifono').replace(/\bauriculares\b/g,'auricular').replace(/\bmicrofonos\b/g,'microfono').replace(/\bbocinas\b/g,'bocina').replace(/\bparlantes\b/g,'parlante').replace(/\brelojes\b/g,'reloj').replace(/\bmascotas\b/g,'mascota').split(' ').filter(Boolean);
+}
+function searchCategoryIntent(words){
+ var groups=new Set();
+ words.forEach(function(word){
+  if(/^(teclado|mouse|mousepad|computadora|laptop|portatil|memoria|microsd|cooler|calculadora)$/.test(word))groups.add('Computación');
+  else if(/^(audifono|auricular|headset|orejera|microfono)$/.test(word))groups.add('Audífonos y audio');
+  else if(/^cargador$/.test(word))groups.add('Cargadores');
+  else if(/^(cable|adaptador|otg|hub)$/.test(word))groups.add('Cables y adaptadores');
+  else if(/^(vidrio|hidrogel)$/.test(word))groups.add('Protectores de pantalla');
+  else if(/^(bocina|parlante|radio)$/.test(word))groups.add('Parlantes y bocinas');
+  else if(/^(reloj|smartwatch)$/.test(word))groups.add('Relojes');
+  else if(/^(perro|gato|mascota)$/.test(word))groups.add('Mascotas');
+ });
+ return groups.size===1?groups.values().next().value:'';
 }
 function searchScore(p,words,key){
  var entry=searchIndex.get(p);
  if(!entry){
-  var name=searchKey(p.name),codes=[p.sku,p.code,p.ref].map(searchKey);
-  var primary=searchKey([p.name,p.sku,p.code,p.ref].join(' '));
-  entry={name:name,codes:codes,primary:primary,full:primary+searchKey(categoryKey([categoryName(p),subcategoryName(p),p.category,p.subcategory,p.description].join(' ')))};
+  var name=norm(p.name),codes=[p.sku,p.code,p.ref].map(searchKey),taxonomy=norm([categoryName(p),subcategoryName(p),p.category,p.subcategory].join(' '));
+  var nameWords=name.split(' ');
+  entry={name:name,nameWords:nameWords,codes:codes,taxonomy:taxonomy};
   searchIndex.set(p,entry);
  }
- if(entry.name===key||entry.codes.includes(key))return 4;
- if(entry.name.includes(key))return 3;
- if(words.every(function(word){return entry.primary.includes(word);}))return 2;
- return words.every(function(word){return entry.full.includes(word);})?1:0;
+ if(entry.name===norm(key)||entry.codes.includes(searchKey(key)))return 5;
+ if(entry.name.startsWith(norm(key)+' '))return 4;
+ if(words.every(function(word){return entry.nameWords.includes(word);}))return 3;
+ if(words.every(function(word){return entry.taxonomy.split(' ').includes(word);}))return 1;
+ return 0;
 }
 var searchTimer,onlyAvailable=incomingLink.get('disponibles')==='1',showSoldOut=incomingLink.get('agotados')==='1';
 // Rotate the unfiltered storefront once per page load, not on each render.
@@ -465,10 +500,10 @@ function applySearch(){
 function selectCategory(){var select=$('category'),value=select.value,choices=[...new Set(all.map(categoryName).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'es');});storeCategoryKeys=new Set(choices.map(categoryKey));select.replaceChildren(new Option('Todas las categorías',''));choices.forEach(function(x){select.add(new Option(x,x));});if(value&&!choices.includes(value)&&all.some(function(p){return categoryMatches(p,value);}))select.add(new Option(value,value));select.value=Array.from(select.options).some(function(option){return option.value===value;})?value:'';}
 function filter(reset){
 var q=$('search').value.trim(),words=searchWords(q),key=words.join(''),cat=$('category').value,sort=$('sort').value,scores=new Map();
-var sub=syncSubcategories(cat),intent=searchSubcategory(words);
+var sub=syncSubcategories(cat),intent=searchSubcategory(words),categoryIntent=searchCategoryIntent(words);
 if(intent){words=words.filter(function(word){return !intent[2].test(word);});key=words.join('');}
 listed=all.filter(function(p){
- if((!showSoldOut&&p.soldOut)||(onlyNew&&!recentProductIds.has(p.id))||(onlyCombos&&(!p.own||norm(p.category)!=='combos'||p.soldOut))||(onlyOwn&&!p.own)||(onlyPromos&&(!p.promotion||p.soldOut))||(onlyAvailable&&(p.soldOut||!confirmedStock(p)))||(cat&&!categoryMatches(p,cat)))return false;
+ if((!showSoldOut&&p.soldOut)||(onlyNew&&!recentProductIds.has(p.id))||(onlyCombos&&(!p.own||norm(p.category)!=='combos'||p.soldOut))||(onlyOwn&&!p.own)||(onlyPromos&&(!p.promotion||p.soldOut))||(onlyAvailable&&(p.soldOut||!confirmedStock(p)))||(cat&&!categoryMatches(p,cat))||(categoryIntent&&categoryName(p)!==categoryIntent))return false;
  if((sub&&subcategoryName(p)!==sub)||(intent&&(categoryName(p)!==intent[0]||subcategoryName(p)!==intent[1])))return false;
  if(!key)return true;
  var score=searchScore(p,words,key);
