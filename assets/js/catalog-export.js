@@ -3,31 +3,42 @@
 'use strict';
 const clean=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'Productos';
 const imageCache=new Map();
-function loadImage(src){
+function loadImage(src,maxWait=7000){
  return new Promise(resolve=>{
   if(!src){resolve(null);return;}
   const img=new Image();
-  const timeout=setTimeout(()=>finish(null),7000);
+  const timeout=setTimeout(()=>finish(null),maxWait);
   function finish(value){clearTimeout(timeout);img.onload=img.onerror=null;resolve(value);}
-  if(/^https?:/i.test(src))img.crossOrigin='anonymous';
+  try{if(new URL(src,location.href).origin!==location.origin)img.crossOrigin='anonymous';}catch(error){}
   img.onload=()=>finish(img);img.onerror=()=>finish(null);img.src=src;
  });
 }
 function exportPhotoUrl(src){
  try{
   const url=new URL(src,location.href);
-  if(url.origin==='https://phone-depot-cdn.ingeniacode.com'&&url.pathname.startsWith('/images/')){
-   return 'https://wsrv.nl/?'+new URLSearchParams({url:url.href,w:'1200',h:'1200',fit:'inside',output:'webp'});
-  }
+  if(!/^https?:$/.test(url.protocol)||url.origin===location.origin||/^(?:wsrv\.nl|images\.weserv\.nl)$/i.test(url.hostname))return '';
+  return 'https://wsrv.nl/?'+new URLSearchParams({url:url.href,w:'1600',h:'1600',fit:'inside',output:'webp'});
  }catch(error){}
  return '';
+}
+function productImageProxies(src){
+ const primary=exportPhotoUrl(src);
+ if(!primary)return [];
+ const query=primary.slice(primary.indexOf('?')+1);
+ return [primary,'https://images.weserv.nl/?'+query];
 }
 async function productImage(src){
  if(!src)return null;
  if(!imageCache.has(src)){
   if(imageCache.size>=18)imageCache.delete(imageCache.keys().next().value);
-  const optimized=exportPhotoUrl(src);
-  const work=(async()=>await loadImage(optimized)||await loadImage(src))().catch(()=>null);
+  const candidates=productImageProxies(src).concat(src);
+  const work=(async()=>{
+   for(const candidate of candidates){
+    const photo=await loadImage(candidate,candidate===src?7000:5000);
+    if(photo)return photo;
+   }
+   return null;
+  })().catch(()=>null);
   imageCache.set(src,work);
  }
  const result=await imageCache.get(src);
@@ -170,23 +181,32 @@ async function drawMarketplaceProduct(options,product,photoOnly){
   markAssets({...options.watermark,enabled:true},options.logo),
   photoOnly?null:loadImage(options.logo)
  ]);
- if(!photo)throw Error('La foto original no está disponible para descargar.');
- if(!marks||(!marks.image&&!marks.root.querySelector('.gc-mark-line')))throw Error('No se pudo cargar la marca de agua.');
  const canvas=document.createElement('canvas');
  if(photoOnly){
-  const scale=Math.min(1,1600/Math.max(photo.naturalWidth,photo.naturalHeight));
-  canvas.width=Math.max(1,Math.round(photo.naturalWidth*scale));
-  canvas.height=Math.max(1,Math.round(photo.naturalHeight*scale));
+  if(photo){
+   const scale=Math.min(1,1600/Math.max(photo.naturalWidth,photo.naturalHeight));
+   canvas.width=Math.max(1,Math.round(photo.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(photo.naturalHeight*scale));
+  }else canvas.width=canvas.height=1080;
  }else{
   canvas.width=canvas.height=1080;
  }
  const ctx=canvas.getContext('2d');
- if(photoOnly){
+ if(photoOnly&&photo){
   markPhoto(ctx,marks,picture(ctx,photo,0,0,canvas.width,canvas.height));
   return {canvas,missing:0};
  }
+ if(photoOnly){
+  ctx.fillStyle='#f2f5f9';ctx.fillRect(0,0,canvas.width,canvas.height);
+  roundBox(ctx,48,48,canvas.width-96,canvas.height-96,28,'#fff','#dce5ef');
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#52647a';
+  ctx.font='800 44px system-ui';ctx.fillText('FOTO NO DISPONIBLE',canvas.width/2,canvas.height*.43,canvas.width-120);
+  ctx.font='700 38px system-ui';label(ctx,product.name,canvas.width/2,canvas.height*.51,canvas.width-150,3,48);
+  markPhoto(ctx,marks,{x:48,y:48,w:canvas.width-96,h:canvas.height-96});
+  return {canvas,missing:1};
+ }
  drawProductCard(ctx,canvas,{...options,prices:true},product,logo,photo,marks);
- return {canvas,missing:0};
+ return {canvas,missing:photo?0:1};
 }
 async function drawPage(options,items,index,total){
  const {title,prices,logo,watermark,phone,money,stockText}=options;
@@ -518,7 +538,7 @@ function open(options){
 async function downloadProduct(product,options){
  const {canvas,missing}=options.format?await drawMarketplaceProduct(options,product,options.format==='foto'):await drawVerticalProduct({...options,title:product.name,prices:true},product);
  try{
-  if(missing)throw Error('La foto no está disponible para descargar. Probá guardar la ficha como PDF.');
+  // La ficha se descarga aunque no exista foto; en ese caso incluye un marcador claro.
   const url=URL.createObjectURL(await blob(canvas,'image/png'));
   const link=document.createElement('a');
   link.href=url;
