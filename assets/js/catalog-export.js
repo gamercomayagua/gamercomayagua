@@ -91,7 +91,8 @@ function markPhoto(ctx,marks,area){
   const size=parseFloat(style.width)*minimum/100;
   const text=[...mark.querySelectorAll('.gc-mark-line')].map(l=>l.textContent);
   const fontMatch=style.fontSize.match(/([\d.]+)cqmin/);
-  const font=Math.min(80,(Number(fontMatch?.[1])||0)*minimum/100);
+  const fontCapMatch=style.fontSize.match(/,\s*([\d.]+)px\s*\)/);
+  const font=Math.min(80,(Number(fontMatch?.[1])||0)*minimum/100,fontCapMatch?Number(fontCapMatch[1]):80);
   const textHeight=font*1.12*text.length;
   const imageHeight=image?(text.length?size*.52:size):0;
   const gap=imageHeight&&textHeight?font*.15:0;
@@ -100,8 +101,9 @@ function markPhoto(ctx,marks,area){
   ctx.rotate(parseFloat(style.getPropertyValue('--mark-turn'))*Math.PI/180);
   if(image)picture(ctx,image,-size/2,top,size,imageHeight);
   if(text.length&&font){ctx.font='800 '+font+'px '+(style.getPropertyValue('--mark-font')||'system-ui');ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.09);ctx.strokeStyle='rgba(255,255,255,.78)';ctx.shadowColor='rgba(10,18,34,.32)';ctx.shadowBlur=font*.08;ctx.shadowOffsetY=font*.025;
-   text.forEach((line,i)=>{const y=top+imageHeight+gap+font*1.12*(i+.5);ctx.strokeText(line,0,y,size);ctx.fillStyle='#a52242';ctx.fillText(line,0,y,size);});
+   ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.11);ctx.strokeStyle=root.style.getPropertyValue('--mark-outline').trim()||'rgba(62,18,32,.92)';ctx.shadowColor='rgba(10,18,34,.34)';ctx.shadowBlur=font*.08;ctx.shadowOffsetY=font*.025;
+   const markColor=root.style.getPropertyValue('--mark-color').trim()||'#f0bdca';
+   text.forEach((line,i)=>{const y=top+imageHeight+gap+font*1.12*(i+.5);ctx.strokeText(line,0,y,size);ctx.fillStyle=markColor;ctx.fillText(line,0,y,size);});
   }
   ctx.restore();
  }
@@ -135,7 +137,7 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
  if(product.soldOut)ctx.filter='grayscale(100%)';
  const area=picture(ctx,photo,margin,photoY,photoW,photoH);
  ctx.filter='none';
- if(area)markPhoto(ctx,marks,area);
+  if(area&&!product.watermarked)markPhoto(ctx,marks,area);
  else{ctx.textAlign='center';ctx.fillStyle='#514944';ctx.font='600 36px system-ui';ctx.fillText('Foto por consultar',540,photoY+photoH/2,980);}
  ctx.restore();
  const y=photoY+photoH+16,showPrice=options.prices!==false&&!product.soldOut;
@@ -252,7 +254,7 @@ async function drawPage(options,items,index,total){
   if(product.soldOut)ctx.filter='grayscale(100%)';
   const area=picture(ctx,photos[i],px,py,photoW,photoH);
   ctx.filter='none';
-  if(area)markPhoto(ctx,marks,area);
+   if(area&&!product.watermarked)markPhoto(ctx,marks,area);
   else{
    ctx.fillStyle='#566981';ctx.font='600 22px system-ui';
    ctx.textAlign='center';ctx.fillText('Foto por consultar',px+photoW/2,py+photoH/2-12,photoW-32);
@@ -301,13 +303,14 @@ async function drawCover(options, products, pageRange){
  lines(ctx,options.title,1088,2).forEach((line,i)=>ctx.fillText(line,56,280+i*90,1088));
  ctx.fillStyle='#dce7f5';ctx.font='600 30px system-ui';
  ctx.fillText(products.length+' productos disponibles · Envíos a toda Honduras',56,488,1088);
- const visible=photos.filter(Boolean);
- const cardWidth=(1088-Math.max(0,visible.length-1)*18)/Math.max(1,visible.length);
- visible.forEach((photo,i)=>{
-  const x=56+i*(cardWidth+18);
-  roundBox(ctx,x,590,cardWidth,560,24,'#f4f7fc');
-  const area=picture(ctx,photo,x+14,604,cardWidth-28,532);
-  if(area)markPhoto(ctx,marks,area);
+  const visible=featured.map((product,index)=>({product,photo:photos[index]})).filter(item=>item.photo);
+  const cardWidth=(1088-Math.max(0,visible.length-1)*18)/Math.max(1,visible.length);
+  visible.forEach(({product,photo},i)=>{
+   const x=56+i*(cardWidth+18);
+   roundBox(ctx,x,590,cardWidth,560,24,'#f4f7fc');
+   const area=picture(ctx,photo,x+14,604,cardWidth-28,532);
+   if(area&&!product.watermarked)markPhoto(ctx,marks,area);
+  });
  });
  ctx.fillStyle='#fff';ctx.font='750 34px system-ui';
  ctx.fillText('WhatsApp  +'+options.phone.slice(0,3)+' '+options.phone.slice(3,7)+'-'+options.phone.slice(7),56,1242);
@@ -348,7 +351,7 @@ function printOriginal(options,pages,start,end){
   const columns=items.length===1?1:items.length===3||items.length>6?3:2;
   return '<article><header>'+(logo?'<img src="'+escape(logo)+'" alt="">':'')+'<div><strong>GAMER COMAYAGUA</strong><small>WhatsApp +'+escape(options.phone)+'</small></div></header>'+
    '<h1>'+escape(options.title)+'</h1><div class="grid" style="--columns:'+columns+'">'+items.map(product=>
-    '<section><div class="photo">'+(product.photo?'<img class="product-photo'+(product.soldOut?' sold':'')+'" src="'+escape(product.photo)+'" alt="">'+marks:'<span>Foto por consultar</span>')+
+    '<section><div class="photo">'+(product.photo?'<img class="product-photo'+(product.soldOut?' sold':'')+'" src="'+escape(product.photo)+'" alt="">'+(product.watermarked?'':marks):'<span>Foto por consultar</span>')+
     '</div><div class="copy"><strong>'+escape(product.name)+'</strong><div class="product-meta">'+
     ((options.prices&&!product.soldOut)?'<b>'+escape(options.money(product.price))+'</b>':'')+
     '<span class="stock'+(product.soldOut?' out':product.stock!==null?' in':'')+'">'+escape(stockLabel(product,options.stockText))+'</span>'+
