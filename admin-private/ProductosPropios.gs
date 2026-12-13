@@ -136,3 +136,78 @@ function gcGuardarProductoPropio(payload) {
     lock.releaseLock();
   }
 }
+
+/**
+ * Aplica una acción a varios productos propios seleccionados en el panel privado.
+ * Las llamadas siguen protegidas por gcSheet_(), que valida la identidad propietaria.
+ */
+function gcActualizarProductosPropiosMasivo(ids, action, value) {
+  const ctx = gcSheet_();
+  if (!Array.isArray(ids) || !ids.length || ids.length > 200) {
+    throw new Error('Seleccioná entre 1 y 200 productos propios.');
+  }
+  const selected = [...new Set(ids.map(id => String(id || '').trim()).filter(Boolean))];
+  if (selected.length !== ids.length || selected.some(id => id.length > 100)) {
+    throw new Error('La selección de productos no es válida.');
+  }
+  const allowedActions = ['price', 'percent', 'stock', 'soldOut', 'available', 'delete'];
+  if (!allowedActions.includes(action)) throw new Error('La acción solicitada no es válida.');
+
+  let amount = null;
+  if (action === 'price') {
+    amount = Number(value);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+      throw new Error('El precio debe ser mayor que cero y no superar L 1,000,000.');
+    }
+    amount = Math.ceil(amount);
+  } else if (action === 'percent') {
+    amount = Number(value);
+    if (!Number.isFinite(amount) || amount < -99 || amount > 200) {
+      throw new Error('El ajuste debe estar entre -99% y 200%.');
+    }
+  } else if (action === 'stock') {
+    amount = Number(value);
+    if (!Number.isInteger(amount) || amount < 0 || amount > 1000000) {
+      throw new Error('Las existencias deben ser un entero entre 0 y 1,000,000.');
+    }
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = gcOwnSheet_(ctx.ss, false);
+    if (!sheet) throw new Error('No se encontró la hoja de productos propios.');
+    const rows = gcOwnRows_(sheet);
+    const rowById = new Map(rows.map((row, index) => [String(row[0]), index]));
+    const missing = selected.filter(id => !rowById.has(id));
+    if (missing.length) throw new Error('Uno o más productos ya no existen. Actualizá el catálogo e intentá de nuevo.');
+
+    if (action === 'delete') {
+      selected.map(id => rowById.get(id) + 2).sort((a, b) => b - a).forEach(rowNumber => sheet.deleteRow(rowNumber));
+      SpreadsheetApp.flush();
+      return {ok: true, deleted: selected.length};
+    }
+
+    selected.forEach(id => {
+      const rowIndex = rowById.get(id);
+      const rowNumber = rowIndex + 2;
+      if (action === 'price' || action === 'percent') {
+        const current = Number(row[6]);
+        const base = action === 'price' ? amount : Math.ceil(current * (1 + amount / 100));
+        if (!Number.isFinite(current) || current <= 0 || !Number.isFinite(base) || base <= 0 || base > 1000000) {
+          throw new Error('No se pudo calcular un precio válido para «' + String(row[2] || id) + '».');
+        }
+        const promo = Number(row[7]);
+        sheet.getRange(rowNumber, 7, 1, 2).setValues([[base, promo > 0 && promo < base ? promo : '']]);
+      } else if (action === 'stock') {
+        sheet.getRange(rowNumber, 9).setValue(amount);
+      } else if (action === 'soldOut' || action === 'available') {
+        sheet.getRange(rowNumber, 10).setValue(action === 'available');
+      }
+    });
+    SpreadsheetApp.flush();
+    return {ok: true, updated: selected.length, action: action};
+  } finally {
+    lock.releaseLock();
+  }
+}
