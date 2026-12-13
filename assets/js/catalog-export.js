@@ -611,14 +611,14 @@ function mobileQuotePages(quote,logo,photos){
  const totalsHeight=30+totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+(quote.paymentOptions?0:42);
  const footerY=height-48,tableTop=133,tableHeader=28,rowsTop=tableTop+tableHeader;
  const availableRows=Math.max(36,footerY-18-(rowsTop+deliveryHeight+10+totalsHeight+12));
- const rowBudget=Math.min(94,availableRows/Math.max(1,itemCount));
+ const rowBudget=Math.min(132,availableRows/Math.max(1,itemCount));
  const fontSize=itemCount>13?9:itemCount>9?10:11;
  const maxLines=itemCount>10?1:2;
  const rows=quote.items.map((item,index)=>{
   const [name,quantityAndPrice,amount]=item;
   const [quantity,unitPrice]=String(quantityAndPrice||'').split(' × ');
   const nameLines=wrapped(name,'600 '+fontSize+'px system-ui,Arial,sans-serif',174,maxLines);
-  const height=Math.max(Math.min(itemCount>10?34:94,rowBudget),Math.min(rowBudget,nameLines.length*(fontSize+2)+24));
+  const height=Math.max(Math.min(itemCount>10?34:132,rowBudget),Math.min(rowBudget,nameLines.length*(fontSize+2)+24));
   return {nameLines,quantity,unitPrice,amount,photo:photos[index]||null,height};
  });
  const output=document.createElement('canvas');output.width=width*2;output.height=height*2;
