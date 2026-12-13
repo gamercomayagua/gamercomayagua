@@ -590,7 +590,7 @@ async function downloadProduct(product,options){
  }finally{canvas.width=canvas.height=1;}
 }
 function mobileQuotePages(quote,logo,photos){
- const width=540,maxHeight=960,margin=24,inner=492,right=516;
+ const width=540,maxHeight=960,margin=38,inner=width-margin*2,right=width-margin;
  const ink='#17243a',muted='#596a7f',line='#dce4ee',red='#a6203a';
  const measure=document.createElement('canvas').getContext('2d');
  function wrapped(value,font,max,limit){measure.font=font;return lines(measure,value,max,limit);}
@@ -610,7 +610,7 @@ function mobileQuotePages(quote,logo,photos){
  const totals=quote.totals.map(([name,value,note,status])=>({name,value,note,payment:quote.paymentOptions&&paymentColors[name],unavailable:value==='NO DISPONIBLE'||status==='NO DISPONIBLE'}));
  const paymentRows=totals.filter(row=>row.payment),regularTotals=totals.filter(row=>!row.payment);
  const totalsHeight=30+(quote.paymentOptions?regularTotals.length*22+(paymentRows.length?108:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+42);
- const tableTop=133,tableHeader=28,rowsTop=tableTop+tableHeader,footerLimit=maxHeight-48;
+ const tableTop=150,tableHeader=28,rowsTop=tableTop+tableHeader,footerLimit=maxHeight-66;
  const availableRows=Math.max(36,footerLimit-18-(rowsTop+deliveryHeight+10+totalsHeight+12));
  const rowBudget=Math.min(62,availableRows/Math.max(1,itemCount));
  const fontSize=itemCount>13?9:itemCount>9?10:11;
@@ -624,28 +624,28 @@ function mobileQuotePages(quote,logo,photos){
  });
  const rowsHeight=rows.reduce((sum,row)=>sum+row.height,0);
  const summaryBottom=rowsTop+rowsHeight+8+deliveryHeight+8+totalsHeight;
- const footerY=summaryBottom+16;
- const height=Math.min(maxHeight,Math.max(320,footerY+32));
+ const footerY=summaryBottom+24;
+ const height=Math.min(maxHeight,Math.max(340,footerY+42));
  const output=document.createElement('canvas');output.width=width*2;output.height=height*2;
  const ctx=output.getContext('2d');ctx.scale(2,2);
  function write(text,x,y,font,color=ink,align='left',max){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(String(text||''),x,y,max);}
  function rule(y){ctx.fillStyle=line;ctx.fillRect(margin,y,inner,1);}
  function pill(x,y,w,h,fill,r=7){roundBox(ctx,x,y,w,h,r,fill);}
  ctx.fillStyle='#f2f5f9';ctx.fillRect(0,0,width,height);
- roundBox(ctx,10,10,width-20,height-20,18,'#fff',line);
- ctx.fillStyle=red;ctx.fillRect(10,10,width-20,6);
- if(logo)picture(ctx,logo,margin,24,34,34);
- write('Gamer Comayagua',logo?66:margin,46,'700 16px system-ui,Arial,sans-serif');
- write(quote.reference,right,28,'700 10px system-ui,Arial,sans-serif',ink,'right',240);
- write(quote.date,right,45,'11px system-ui,Arial,sans-serif',muted,'right',240);
- rule(64);
+ roundBox(ctx,14,14,width-28,height-28,18,'#fff',line);
+ ctx.fillStyle=red;ctx.fillRect(14,14,width-28,6);
+ if(logo)picture(ctx,logo,margin,32,34,34);
+ write('Gamer Comayagua',logo?margin+42:margin,55,'700 16px system-ui,Arial,sans-serif');
+ write(quote.reference,right,36,'700 10px system-ui,Arial,sans-serif',ink,'right',240);
+ write(quote.date,right,53,'11px system-ui,Arial,sans-serif',muted,'right',240);
+ rule(76);
  if(logo){
   ctx.save();
   const markHeight=Math.min(210,Math.max(72,summaryBottom-tableTop-60));
   const markY=tableTop+42+Math.max(0,(summaryBottom-tableTop-60-markHeight)/2);
   ctx.globalAlpha=.025;ctx.filter='grayscale(1)';picture(ctx,logo,margin+(inner-250)/2,markY,250,markHeight);ctx.filter='none';ctx.restore();
  }
- write('Cotización',margin,96,'700 22px system-ui,Arial,sans-serif');
+ write('Cotización',margin,110,'700 22px system-ui,Arial,sans-serif');
  write(itemCount+' '+(itemCount===1?'artículo':'artículos'),right,95,'600 11px system-ui,Arial,sans-serif',muted,'right');
  roundBox(ctx,margin,tableTop,inner,tableHeader,6,'#edf2f8');
  write('PRODUCTO',margin+8,tableTop+18,'700 9px system-ui,Arial,sans-serif',muted,'left',190);
@@ -706,13 +706,13 @@ function mobileQuotePages(quote,logo,photos){
 }
 function quotePages(quote,paginated,logo,marks,mobile,photos){
  if(mobile)return mobileQuotePages(quote,logo,photos||[]);
- const width=mobile?540:816, maxPageHeight=mobile?960:1056, margin=mobile?24:44;
+ const width=mobile?540:816, maxPageHeight=mobile?960:1056, margin=mobile?38:58;
  const right=width-margin, inner=right-margin;
  const priceX=right-194,quantityX=right-107,amountX=right-10;
  const nameStart=margin+52,nameWidth=priceX-nameStart-20;
  const ink='#14243c', muted='#52647a', line='#dce5ef', accent='#a6203a';
- const contentTop=mobile?127:135, tableHeader=32;
- const footerGap=16, footerHeight=42;
+ const contentTop=mobile?141:154, tableHeader=32;
+ const footerGap=24, footerHeight=52;
  const contentEnd=maxPageHeight-footerGap-footerHeight;
  const measure=document.createElement('canvas').getContext('2d');
  function wrapText(text,font,max){
@@ -800,12 +800,12 @@ function quotePages(quote,paginated,logo,marks,mobile,photos){
    ctx.fillStyle=line;ctx.fillRect(x,y,w,1);
   }
   ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
-  ctx.fillStyle=accent;ctx.fillRect(0,0,width,5);
-  if(logo)picture(ctx,logo,margin,27,42,42);
-  write('Gamer Comayagua',logo?margin+50:margin,52,{font:'bold 22px Arial',max:mobile?204:350});
-  write(quote.reference,right,42,{font:'bold 14px Arial',align:'right',max:mobile?208:300});
-  write(quote.date,right,62,{font:'14px Arial',color:muted,align:'right'});
-  rule(margin,80,inner);
+  ctx.fillStyle=accent;ctx.fillRect(margin,14,inner,5);
+  if(logo)picture(ctx,logo,margin,36,42,42);
+  write('Gamer Comayagua',logo?margin+50:margin,62,{font:'bold 22px Arial',max:mobile?204:350});
+  write(quote.reference,right,50,{font:'bold 14px Arial',align:'right',max:mobile?208:300});
+  write(quote.date,right,72,{font:'14px Arial',color:muted,align:'right'});
+  rule(margin,94,inner);
   if(logo){
    ctx.save();
    ctx.globalAlpha=.024;
@@ -814,7 +814,7 @@ function quotePages(quote,paginated,logo,marks,mobile,photos){
    ctx.filter='none';
    ctx.restore();
   }
-  write('Cotización',margin,109,{font:'bold 28px Arial'});
+  write('Cotización',margin,128,{font:'bold 28px Arial'});
   if(plan.length>1)write(index+1+' / '+plan.length,right,108,{font:'15px Arial',color:muted,align:'right'});
   if(page.rows.length){
    roundBox(ctx,margin,contentTop,inner,tableHeader,7,'#edf2f8');
