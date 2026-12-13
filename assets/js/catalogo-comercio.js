@@ -718,7 +718,7 @@ function detail(p,asPage){
  whatsapp.href=whatsappUrl(direct.href);
  storeShareUrl('producto',p.id).then(function(link){whatsapp.href=whatsappUrl(link);}).catch(function(){});
 
- var downloadAll=wrap('<button type="button" class="gc-download-all" aria-label="Descargar todas las imágenes con marca de agua">Descargar todo <small>Todas las fotos · ZIP</small></button>').firstElementChild;
+ var downloadAll=wrap('<button type="button" class="gc-download-all" aria-label="Descargar todas las imágenes con marca de agua"><span>DESCARGAR TODAS LAS IMÁGENES</span><small>Todas las fotos · ZIP</small></button>').firstElementChild;
  downloadAll.onclick=async function(){
   downloadAll.disabled=true;downloadAll.querySelector('small').textContent='Preparando imágenes…';
   try{await window.GC_EXPORT.downloadProductImages(all.find(function(item){return item.id===p.id;})||p,{watermark:store.watermark,logo:logoUrl()});}
