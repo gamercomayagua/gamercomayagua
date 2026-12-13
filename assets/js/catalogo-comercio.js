@@ -629,7 +629,7 @@ function open(node,kind){
  if(kind==='combo')dialog.setAttribute('aria-labelledby','comboDetailTitle');
  else if(kind==='cart')dialog.setAttribute('aria-labelledby','gcCartTitle');
  else dialog.removeAttribute('aria-labelledby');
- dialog.classList.add('open');document.body.style.overflow='hidden';currentDialog=kind;
+ dialog.classList.add('open');document.body.classList.add('gc-dialog-open');document.body.style.overflow='hidden';currentDialog=kind;
  if(!alreadyOpen||!dialog.contains(document.activeElement)){
   var initialFocus=kind==='product'?body.querySelector('.gc-detail-compact'):$('closeDialog');
   initialFocus.focus({preventScroll:true});
@@ -637,7 +637,7 @@ function open(node,kind){
 }
 function close(){
  var restore=currentDialog==='combo'?$('comboGrid').querySelector('[data-combo-position="'+comboDetailTrigger+'"]'):null;
- $('dialog').classList.remove('open');document.body.style.overflow='';currentDialog='';comboDetail=null;comboDetailTrigger=null;
+ $('dialog').classList.remove('open');document.body.classList.remove('gc-dialog-open');document.body.style.overflow='';currentDialog='';comboDetail=null;comboDetailTrigger=null;
  (restore||dialogTrigger)?.focus({preventScroll:true});
  dialogTrigger=null;
 }
@@ -763,6 +763,20 @@ function detail(p,asPage){
   button.setAttribute('aria-label',action[1]+' · '+action[2]);
   if(i===4)button.classList.add('gc-publish-square');
  });
+ var detailMenu=box.querySelector('.gc-detail-menu');
+ var secondaryButtons=Array.from(detailMenu.querySelectorAll('button')).filter(function(button){return button!==downloadAll;});
+ var primaryActions=wrap('<div class="gc-detail-primary"></div>').firstElementChild;
+ var secondaryActions=wrap('<div class="gc-detail-secondary" id="gcDetailMoreActions" hidden></div>').firstElementChild;
+ var moreToggle=wrap('<button type="button" class="gc-detail-options-toggle" aria-expanded="false" aria-controls="gcDetailMoreActions"><span>Más opciones</span><small>Ficha, compartir y formatos</small></button>').firstElementChild;
+ detailMenu.replaceChildren(primaryActions,secondaryActions);
+ primaryActions.append(downloadAll,moreToggle);
+ secondaryButtons.forEach(function(button){secondaryActions.appendChild(button);});
+ moreToggle.onclick=function(){
+  var expanded=moreToggle.getAttribute('aria-expanded')==='true';
+  moreToggle.setAttribute('aria-expanded',String(!expanded));
+  secondaryActions.hidden=expanded;
+  box.classList.toggle('gc-actions-expanded',!expanded);
+ };
  box.classList.add('gc-fixed-product');
  if(asPage){
   box.classList.remove('gc-fixed-product');
