@@ -5,7 +5,7 @@
 .gc-watermark{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size;z-index:1}
 .gc-watermark .gc-mark{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15em;transform:translate(-50%,-50%) rotate(var(--mark-turn));text-align:center;line-height:1.1}
 .gc-watermark .gc-mark img{display:block;width:100%;height:auto;max-height:100%;margin:0;padding:0;object-fit:contain}
-.gc-watermark .gc-mark-text{color:var(--mark-color,#26384f);-webkit-text-stroke:.035em var(--mark-outline,rgba(255,255,255,.9));paint-order:stroke fill;text-shadow:0 1px 1px rgba(15,23,42,.18);font-size:inherit;max-width:100%;font-weight:700;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.005em;flex:none;line-height:var(--mark-leading,1.15)}
+.gc-watermark .gc-mark-text{display:block;text-align:center;color:var(--mark-color,#26384f);-webkit-text-stroke:.035em var(--mark-outline,rgba(255,255,255,.92));paint-order:stroke fill;text-shadow:0 1px 1px rgba(15,23,42,.16);font-size:inherit;max-width:100%;font-weight:700;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.005em;flex:none;line-height:var(--mark-leading,1.15)}
 .gc-watermark .gc-mark-line{display:block;white-space:nowrap}
 .gc-watermark .gc-mark-line.gc-mark-paragraph{margin-top:var(--mark-paragraph-gap,.4em)}
 .gc-watermark .gc-mark-combined img{max-height:52%;width:75%;flex-shrink:1}
@@ -36,9 +36,10 @@
     if (!measure) measure = document.createElement('canvas').getContext('2d');
     if (measure) measure.font = '750 100px ' + fontFamily;
     const width = value => measure ? measure.measureText(value).width / 100 : Array.from(value).length;
-    const brandLines = /^gamer\s+comayagua$/i.test(text.trim()) ? ['Gamer', 'Comayagua'] : null;
+    const brandMatch = text.trim().match(/^gamer(?:[\s._-]+comayagua)?(?:[\s._-]+(.+))?$/i);
+    const brandLines = brandMatch ? ['Gamer', 'Comayagua'].concat(brandMatch[1] ? [brandMatch[1].trim()] : []) : null;
     const paragraphs = brandLines ? [brandLines] : text.split(/\n\s*\n/).map(p => p.split(/\n/).map(line => line.trim()).filter(Boolean)).filter(p => p.length);
-    const maxHeight = combined ? .39 : .91, maxWidth = .86;
+    const maxHeight = combined ? .48 : .91, maxWidth = .86;
     function wrap(scale) {
       const result = [];
       paragraphs.forEach((paragraph, paragraphIndex) => {
