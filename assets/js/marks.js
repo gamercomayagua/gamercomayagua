@@ -97,7 +97,7 @@
     const text = /^gamer$/i.test(configuredText) ? 'Gamer Comayagua 3151-7755' : configuredText || 'Gamer Comayagua';
     const color = '#3f5268';
     const mode = settings.mode || 'image';
-    const image = mode === 'text' ? '' : (settings.image && imageUrl(settings.image)) || (fallbackImage && imageUrl(fallbackImage));
+    const image = mode === 'text' ? '' : (settings.image && imageUrl(settings.image));
     const fontFamily = Object.prototype.hasOwnProperty.call(fonts, settings.font) ? fonts[settings.font] : 'system-ui, sans-serif';
     const lineSpacing = number(settings.lineSpacing, .8, 2, 1.15);
     const paragraphSpacing = number(settings.paragraphSpacing, 0, 2, .4);
