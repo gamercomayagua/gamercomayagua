@@ -764,12 +764,12 @@ function detail(p,asPage){
   if(i===4)button.classList.add('gc-publish-square');
  });
  var detailMenu=box.querySelector('.gc-detail-menu');
- var secondaryButtons=Array.from(detailMenu.querySelectorAll('button')).filter(function(button){return button!==downloadAll;});
+ var secondaryButtons=[downloadAll].concat(Array.from(detailMenu.querySelectorAll('button')).filter(function(button){return button!==downloadAll;}));
  var primaryActions=wrap('<div class="gc-detail-primary"></div>').firstElementChild;
  var secondaryActions=wrap('<div class="gc-detail-secondary" id="gcDetailMoreActions" hidden></div>').firstElementChild;
- var moreToggle=wrap('<button type="button" class="gc-detail-options-toggle" aria-expanded="false" aria-controls="gcDetailMoreActions"><span>Más opciones</span><small>Ficha, compartir y formatos</small></button>').firstElementChild;
+ var moreToggle=wrap('<button type="button" class="gc-detail-options-toggle" aria-expanded="false" aria-controls="gcDetailMoreActions"><span>Más opciones</span><small>Descargas, ficha y formatos</small></button>').firstElementChild;
  detailMenu.replaceChildren(primaryActions,secondaryActions);
- primaryActions.append(downloadAll,moreToggle);
+ primaryActions.append(moreToggle);
  secondaryButtons.forEach(function(button){secondaryActions.appendChild(button);});
  moreToggle.onclick=function(){
   var expanded=moreToggle.getAttribute('aria-expanded')==='true';
