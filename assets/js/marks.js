@@ -83,7 +83,7 @@
     const placeX = number(settings.x, 0, 100, 50) / 100;
     const placeY = number(settings.y, 0, 100, 50) / 100;
     const text = String(settings.text || '').slice(0, 100).trim() || 'Gamer Comayagua';
-    const color = /^#[0-9a-f]{6}$/i.test(settings.color || '') ? settings.color : '#26384f';
+    const color = '#3f5268';
     const mode = settings.mode || 'image';
     const image = mode === 'text' ? '' : (settings.image && imageUrl(settings.image)) || (fallbackImage && imageUrl(fallbackImage));
     const fontFamily = Object.prototype.hasOwnProperty.call(fonts, settings.font) ? fonts[settings.font] : 'system-ui, sans-serif';
@@ -108,7 +108,7 @@
       const unit = Math.min(size, cellW * .89, cellH * .89) / rotationFit;
       const combined = image && label ? ' gc-mark-combined' : '';
       const font = label ? unit * label.scale : unit * .18;
-      const relativeFont = settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 100 / 360));
+      const relativeFont = settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
       return '<div class="gc-mark' + combined + '" style="left:' + x + '%;top:' + y +
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
