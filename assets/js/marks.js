@@ -101,7 +101,7 @@
     const fontFamily = Object.prototype.hasOwnProperty.call(fonts, settings.font) ? fonts[settings.font] : 'system-ui, sans-serif';
     const lineSpacing = number(settings.lineSpacing, .8, 2, 1.15);
     const paragraphSpacing = number(settings.paragraphSpacing, 0, 2, .4);
-    const label = mode !== 'image' || !image ? fitLabel(text, Boolean(image), fontFamily, lineSpacing, paragraphSpacing) : null;
+    const label = fitLabel(text, Boolean(image), fontFamily, lineSpacing, paragraphSpacing);
     if (!image && !label) return '';
     const content = (image ? '<img src="' + escape(image) + '" alt="">' : '') + (label ? label.html : '');
     const columns = settings.layout === 'row' ? count : settings.layout === 'column' ? 1 : Math.ceil(Math.sqrt(count));
