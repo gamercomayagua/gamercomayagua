@@ -589,7 +589,114 @@ async function downloadProduct(product,options){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  }finally{canvas.width=canvas.height=1;}
 }
-function quotePages(quote,paginated,logo,marks,mobile){
+function mobileQuotePages(quote,logo,photos){
+ const width=540,height=960,margin=24,inner=492,right=516;
+ const ink='#17243a',muted='#5b6b7f',line='#e1e7ef',red='#a6203a';
+ const measure=document.createElement('canvas').getContext('2d');
+ function wrapped(value,font,max,limit){measure.font=font;return lines(measure,value,max,limit);}
+ const products=quote.items.map((item,index)=>{
+  const [name,quantityAndPrice,amount]=item;
+  const [quantity,unitPrice]=String(quantityAndPrice||'').split(' × ');
+  const nameLines=wrapped(name,'700 14px system-ui,Arial,sans-serif',inner-86,2);
+  const cardHeight=Math.max(68,nameLines.length*17+43);
+  return {nameLines,quantity,unitPrice,amount,photo:photos[index]||null,cardHeight,height:cardHeight+8};
+ });
+ const contact=Object.fromEntries(quote.details);
+ const deliveryPlace=[...new Set([contact.Municipio,contact.Departamento].filter(Boolean))].join(', ');
+ const phone=String(contact.Celular||'').replace(/^(\d{4})(\d{4})$/,'$1-$2');
+ const info=[contact.Cliente,phone,contact.Entrega||'Por confirmar',deliveryPlace,contact.Dirección].filter(Boolean);
+ const infoLines=info.flatMap(value=>wrapped(value,'12px system-ui,Arial,sans-serif',inner-30,2));
+ const deliveryHeight=38+infoLines.length*16;
+ const paymentColors={'Transferencia':['#e5f4eb','#17623e'],'Tigo Money':['#fff0b6','#735300'],'Pagar al recibir':['#fff0f2','#9a2941']};
+ const totals=quote.totals.map(([name,value,note])=>({name,value,note,payment:quote.paymentOptions&&paymentColors[name],unavailable:value==='NO DISPONIBLE'}));
+ const totalsHeight=totals.reduce((sum,row)=>sum+(row.payment?(row.note?42:31):Math.max(24,18+String(row.value).length*0)),0)+(quote.paymentOptions?0:46);
+ function fitsLast(rows){return 152+rows.reduce((n,row)=>n+row.height,0)+10+deliveryHeight+10+35+totalsHeight+12<=height-74;}
+ function fitsProducts(rows){return 152+rows.reduce((n,row)=>n+row.height,0)<=height-74;}
+ const pages=[],remaining=products.slice();
+ while(remaining.length&&!fitsLast(remaining)){
+  const chunk=[];let used=152;
+  while(remaining.length&&chunk.length<9){
+   const next=remaining[0];
+   if(chunk.length&&used+next.height>height-74)break;
+   chunk.push(remaining.shift());used+=next.height;
+  }
+  if(!chunk.length)chunk.push(remaining.shift());
+  pages.push({rows:chunk,last:false});
+ }
+ pages.push({rows:remaining,last:true});
+ const count=Math.max(1,pages.length);
+ return pages.map((page,pageIndex)=>{
+  const output=document.createElement('canvas');output.width=width*2;output.height=height*2;
+  const ctx=output.getContext('2d');ctx.scale(2,2);
+  function write(text,x,y,font,color=ink,align='left',max){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(String(text||''),x,y,max);}
+  function rule(y){ctx.fillStyle=line;ctx.fillRect(margin,y,inner,1);}
+  ctx.fillStyle='#f3f6fa';ctx.fillRect(0,0,width,height);
+  roundBox(ctx,10,10,width-20,height-20,20,'#fff',line);
+  ctx.fillStyle=red;ctx.fillRect(10,10,width-20,6);
+  if(logo)picture(ctx,logo,margin,25,34,34);
+  write('Gamer Comayagua',logo?66:margin,47,'700 16px system-ui,Arial,sans-serif');
+  write(quote.reference,right,29,'700 10px system-ui,Arial,sans-serif',ink,'right',240);
+  write(quote.date,right,47,'11px system-ui,Arial,sans-serif',muted,'right',240);
+  rule(65);
+  if(logo){ctx.save();ctx.globalAlpha=.022;ctx.filter='grayscale(1)';picture(ctx,logo,100,250,340,340);ctx.filter='none';ctx.restore();}
+  write('Cotización',margin,100,'700 23px system-ui,Arial,sans-serif');
+  write(pageIndex+1+' / '+count,right,98,'600 11px system-ui,Arial,sans-serif',muted,'right');
+  const productLabel='PRODUCTOS';
+  write(productLabel,margin,125,'700 11px system-ui,Arial,sans-serif',muted);
+  write(quote.items.length+' '+(quote.items.length===1?'artículo':'artículos'),right,125,'600 11px system-ui,Arial,sans-serif',muted,'right');
+  let y=136;
+  page.rows.forEach(row=>{
+   const cardH=row.cardHeight;
+   roundBox(ctx,margin,y,inner,cardH,10,'#fff',line);
+   roundBox(ctx,margin+8,y+8,50,50,7,'#f1f4f8');
+   if(row.photo)picture(ctx,row.photo,margin+9,y+9,48,48);
+   else{write('GC',margin+33,y+39,'700 12px system-ui,Arial,sans-serif','#8290a2','center');}
+   const textX=margin+68,maxName=right-textX-8;
+   row.nameLines.forEach((lineText,i)=>write(lineText,textX,y+20+i*17,'700 13px system-ui,Arial,sans-serif',ink,'left',maxName));
+   const metaY=y+cardH-10;
+   write(row.quantity+' × '+(row.unitPrice||''),textX,metaY,'11px system-ui,Arial,sans-serif',muted,'left',maxName-105);
+   write(row.amount,right-12,metaY,'700 13px system-ui,Arial,sans-serif',red,'right',100);
+   y+=row.height;
+  });
+  if(page.last){
+   y+=2;roundBox(ctx,margin,y,inner,deliveryHeight,10,'#f6f8fb',line);
+   write('ENTREGA Y CONTACTO',margin+12,y+18,'700 10px system-ui,Arial,sans-serif',muted);
+   let iy=y+36;
+   infoLines.forEach(lineText=>{write(lineText,margin+12,iy,'12px system-ui,Arial,sans-serif',ink,'left',inner-24);iy+=16;});
+   y+=deliveryHeight+10;
+   roundBox(ctx,margin,y,inner,35+totalsHeight,10,'#fff',line);
+   write('RESUMEN',margin+12,y+17,'700 10px system-ui,Arial,sans-serif',muted);
+   let ty=y+36;
+   totals.forEach(row=>{
+    if(row.payment){
+     const colors=row.unavailable?['#fff0f2','#9a2941']:row.payment;
+     write(row.name,margin+12,ty,'600 12px system-ui,Arial,sans-serif',ink,'left',inner-172);
+     roundBox(ctx,right-145,ty-16,132,23,7,colors[0]);
+     write(row.unavailable?'No disponible':row.value,right-22,ty,'700 13px system-ui,Arial,sans-serif',colors[1],'right',112);
+     if(row.note)write(row.note,right-14,ty+12,'10px system-ui,Arial,sans-serif',muted,'right',inner-24);
+     ty+=row.note?42:31;return;
+    }
+    const vals=Array.isArray(row.value)?row.value:[String(row.value)];
+    write(row.name,margin+12,ty,'12px system-ui,Arial,sans-serif',muted,'left',inner/2);
+    vals.forEach((value,i)=>write(value,right-12,ty+i*15,'700 12px system-ui,Arial,sans-serif',ink,'right',inner/2-20));
+    ty+=Math.max(24,vals.length*15+7);
+   });
+   if(!quote.paymentOptions){
+    const totalY=y+35+totalsHeight-40;
+    roundBox(ctx,margin+10,totalY,inner-20,32,8,'#14243c');
+    write('TOTAL',margin+22,totalY+21,'700 12px system-ui,Arial,sans-serif','#fff');
+    write(quote.total,right-22,totalY+22,'700 16px system-ui,Arial,sans-serif','#fff','right',inner-110);
+   }
+   y+=35+totalsHeight;
+  }
+  const footerY=height-49;rule(footerY);
+  write('WhatsApp +504 3151-7755',margin,footerY+19,'700 10px system-ui,Arial,sans-serif',muted);
+  write('Precios sujetos a confirmación',right,footerY+19,'10px system-ui,Arial,sans-serif',muted,'right',240);
+  return output;
+ });
+}
+function quotePages(quote,paginated,logo,marks,mobile,photos){
+ if(mobile)return mobileQuotePages(quote,logo,photos||[]);
  const width=mobile?540:816, maxPageHeight=mobile?960:1056, margin=mobile?24:44;
  const right=width-margin, inner=right-margin;
  const quantityX=right-(mobile?174:228), unitX=right-(mobile?91:119), amountX=right-12;
@@ -764,7 +871,8 @@ async function quoteCanvases(quote,paginated,layout){
  const logoPath=quote.branding?.logo||new URL('assets/logo-gamer-comayagua.webp',location.href).href;
  const logo=await loadImage(logoPath);
  const mobile=layout==='mobile';
- return quotePages(quote,paginated||mobile,logo,null,mobile);
+ const photos=mobile?await Promise.all(quote.items.map(item=>productImage(item[3]))):[];
+ return quotePages(quote,paginated||mobile,logo,null,mobile,photos);
 }
 async function quotePreview(quote,format,layout){
  const mobile=format.startsWith('mobile-');
