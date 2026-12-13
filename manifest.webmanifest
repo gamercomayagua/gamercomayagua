@@ -1,0 +1,27 @@
+{
+  "id": "/gamercomayagua/",
+  "name": "Gamer Comayagua",
+  "short_name": "Gamer",
+  "description": "Catálogo y cotizaciones de Gamer Comayagua.",
+  "lang": "es-HN",
+  "start_url": "/gamercomayagua/",
+  "scope": "/gamercomayagua/",
+  "display": "standalone",
+  "background_color": "#f3f5fa",
+  "theme_color": "#101d3a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/logo-compartir.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo-gamer-comayagua.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
