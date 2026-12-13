@@ -332,7 +332,7 @@ function handlePhotoError(img,p){
   img.replaceWith(placeholder);
  };
 }
-function photoMarkup(p){return p.photo?'<img class="gc-product-image" loading="lazy" decoding="async" alt="'+esc(p.name)+'" src="'+esc(p.photo)+'"'+(p.watermarked?'':watermarkMarkup('photos')):'<span class="noimg">📦<br>Imagen no disponible</span>';}
+function photoMarkup(p){return p.photo?'<img class="gc-product-image" loading="lazy" decoding="async" alt="'+esc(p.name)+'" src="'+esc(p.photo)+'">'+(p.watermarked?'':watermarkMarkup('photos')):'<span class="noimg">📦<br>Imagen no disponible</span>';}
  function productPhotos(p){return Array.from(new Set([p&&p.photo].concat(Array.isArray(p&&p.images)?p.images:[]).map(cleanUrl).filter(Boolean))).slice(0,7)}
  function productGalleryMarkup(p,photos){
   var image=photoMarkup(Object.assign({},p,{photo:photos[0]||p.photo})).replace('loading="lazy"','loading="eager"');
