@@ -750,6 +750,7 @@ function detail(p,asPage){
  // Consistent line icons and descriptive labels for the fixed product action bar.
  var detailActions=[
   ['M6 3h8l4 4v14H6z M14 3v5h5 M9 13h6 M9 17h6','Ficha de producto','PNG o PDF'],
+  ['M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3','Descargar todas las imágenes','ZIP con marca de agua'],
   ['M8 12h8 M8 8l-4 4 4 4 M16 8l4 4-4 4','Compartir','Enlace'],
   ['M7 3h10v18H7z M10 8h4 M10 16h4','Imagen','Vertical'],
   ['M4 4h16v16H4z M8 16l3-4 2 2 3-4','Publicar','Cuadrada'],
@@ -757,9 +758,10 @@ function detail(p,asPage){
  ];
  box.querySelectorAll('.gc-detail-menu button').forEach(function(button,i){
   var action=detailActions[i];
-  button.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+action[0]+'"/></svg><span>'+(['Ficha','Compartir','Imagen','Publicar','Solo foto'][i])+'</span><small>'+action[2]+'</small>';
+  if(!action)return;
+  button.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+action[0]+'"/></svg><span>'+(['Ficha','DESCARGAR TODAS LAS IMÁGENES','Compartir','Imagen','Publicar','Solo foto'][i])+'</span><small>'+action[2]+'</small>';
   button.setAttribute('aria-label',action[1]+' · '+action[2]);
-  if(i===3)button.classList.add('gc-publish-square');
+  if(i===4)button.classList.add('gc-publish-square');
  });
  box.classList.add('gc-fixed-product');
  if(asPage){
