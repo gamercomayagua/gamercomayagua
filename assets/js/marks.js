@@ -4,7 +4,7 @@
 .gc-watermark{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size;z-index:1}
 .gc-watermark .gc-mark{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15em;transform:translate(-50%,-50%) rotate(var(--mark-turn));text-align:center;line-height:1.1}
 .gc-watermark .gc-mark img{display:block;width:100%;height:auto;max-height:100%;margin:0;padding:0;object-fit:contain}
-.gc-watermark .gc-mark-text{color:var(--mark-color,#f0bdca);-webkit-text-stroke:.11em var(--mark-outline,rgba(62,18,32,.92));paint-order:stroke fill;text-shadow:0 1px 2px rgba(10,18,34,.34);font-size:inherit;max-width:100%;font-weight:850;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.018em;flex:none;line-height:1.12}
+.gc-watermark .gc-mark-text{color:var(--mark-color,#b51f3a);-webkit-text-stroke:.085em var(--mark-outline,rgba(48,10,22,.94));paint-order:stroke fill;text-shadow:0 0 1px rgba(255,255,255,.72),0 1px 3px rgba(35,8,18,.45);font-size:inherit;max-width:100%;font-weight:900;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.025em;flex:none;line-height:1.08}
 .gc-watermark .gc-mark-line{display:block;white-space:nowrap}
 .gc-watermark .gc-mark-combined img{max-height:52%;width:75%;flex-shrink:1}
 `;
@@ -36,11 +36,13 @@
     }
     if (measure) measure.font = '850 100px ' + fontFamily;
     const width = value => measure ? measure.measureText(value).width / 100 : Array.from(value).length;
+    const brandLines = /^gamer\s+comayagua$/i.test(text.trim()) ? ['Gamer', 'Comayagua'] : null;
     const words = text.trim().split(/\s+/);
     const wordWidths = words.map(width), space = width(' ');
     const maxHeight = combined ? .39 : .91;
     const maxWidth = .86;
     function wrap(scale) {
+      if (brandLines) return brandLines.every(line => width(line) * scale <= maxWidth) && brandLines.length * 1.08 * scale <= maxHeight ? brandLines : null;
       const lines = [];
       let line = '', used = 0;
       for (let i = 0; i < words.length; i++) {
@@ -111,7 +113,7 @@
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
     }).join('');
-    return '<div class="gc-watermark" aria-hidden="true" style="opacity:' + opacity + ';color:#f0bdca;--mark-color:#f0bdca;--mark-outline:rgba(62,18,32,.92)">' + marks + '</div>';
+    return '<div class="gc-watermark" aria-hidden="true" style="opacity:' + opacity + ';color:#b51f3a;--mark-color:#b51f3a;--mark-outline:rgba(48,10,22,.94)">' + marks + '</div>';
   }
   function applyStyles() {
     if (document.getElementById('gc-mark-styles')) return;
