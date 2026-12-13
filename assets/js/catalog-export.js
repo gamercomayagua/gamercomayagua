@@ -606,7 +606,7 @@ function mobileQuotePages(quote,logo,photos){
   contact.Dirección
  ].filter(Boolean);
  const deliveryHeight=36+Math.min(4,info.length)*15;
- const paymentColors={'Transferencia':['#e5f4eb','#17623e'],'Tigo Money':['#fff0b6','#735300'],'Pagar al recibir':['#fff0f2','#9a2941']};
+ const paymentColors={'Transferencia':['#e5f4eb','#17623e'],'Tigo Money':['#fff0b6','#735300'],'Pagar al recibir':['#fff4dc','#80620b']};
  const totals=quote.totals.map(([name,value,note,status])=>({name,value,note,payment:quote.paymentOptions&&paymentColors[name],unavailable:value==='NO DISPONIBLE'||status==='NO DISPONIBLE'}));
  const paymentRows=totals.filter(row=>row.payment),regularTotals=totals.filter(row=>!row.payment);
  const totalsHeight=30+(quote.paymentOptions?regularTotals.length*22+(paymentRows.length?108:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+42);
@@ -684,11 +684,11 @@ function mobileQuotePages(quote,logo,photos){
   const colWidth=inner/paymentRows.length,gridY=ty+3,cardHeight=100;
   paymentRows.forEach((row,index)=>{
    const x=margin+index*colWidth,center=x+colWidth/2;
-   const colors=row.unavailable?['#fae9ed','#a6203a']:row.payment;
+   const colors=row.unavailable?['#f1f3f6','#758093']:row.payment;
    roundBox(ctx,x+3,gridY,colWidth-6,cardHeight,7,'#f8fafc',line);
    write(row.name.toUpperCase(),center,gridY+20,'700 10px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
    write(row.value,center,gridY+53,'750 17px system-ui,Arial,sans-serif',colors[1],'center',colWidth-14);
-   if(row.unavailable)write('NO DISPONIBLE',center,gridY+73,'800 11px system-ui,Arial,sans-serif',colors[1],'center',colWidth-12);
+   if(row.unavailable)write('NO DISPONIBLE',center,gridY+73,'650 10px system-ui,Arial,sans-serif',colors[1],'center',colWidth-12);
    if(row.note)write(row.note,center,gridY+(row.unavailable?91:77),row.unavailable?'9px system-ui,Arial,sans-serif':'13px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
   });
   ty=gridY+cardHeight;
@@ -743,13 +743,13 @@ function quotePages(quote,paginated,logo,marks,mobile,photos){
  const paymentColors={
   'Transferencia':['#e3f3e9','#14633e'],
   'Tigo Money':['#ffedac','#684700'],
-  'Pagar al recibir':['#fff1da','#845009']
+  'Pagar al recibir':['#fff4dc','#80620b']
  };
  const totals=quote.totals.map(([name,value,note,status])=>{
   const unavailable=value==='NO DISPONIBLE'||status==='NO DISPONIBLE';
   const payment=quote.paymentOptions&&paymentColors[name];
   return {name,value:payment?[value==='NO DISPONIBLE'?'No disponible':value]:wrapText(value,'bold 17px Arial',inner/2-sectionInset),
-   unavailable,note,payment:payment?(unavailable?['#fae9ed','#a6203a']:payment):null};
+   unavailable,note,payment:payment?(unavailable?['#f1f3f6','#758093']:payment):null};
  });
  const detailHeight=detailRows.reduce((sum,row)=>sum+row.gap+row.leading*row.text.length,0);
  const paymentRows=totals.filter(row=>row.payment),regularTotals=totals.filter(row=>!row.payment);
@@ -867,7 +867,7 @@ function quotePages(quote,paginated,logo,marks,mobile,photos){
      roundBox(ctx,x+4,gridY,colWidth-8,cardHeight,8,'#f8fafc',line);
      write(row.name.toUpperCase(),center,gridY+20,{font:'bold 12px system-ui,Arial,sans-serif',color:muted,align:'center',max:colWidth-16});
      write(row.value[0],center,gridY+47,{font:'bold 18px Arial',color:foreground,align:'center',max:colWidth-18});
-     if(row.unavailable)write('NO DISPONIBLE',center,gridY+69,{font:'bold 11px system-ui,Arial,sans-serif',color:foreground,align:'center',max:colWidth-14});
+     if(row.unavailable)write('NO DISPONIBLE',center,gridY+69,{font:'600 10px system-ui,Arial,sans-serif',color:foreground,align:'center',max:colWidth-14});
      if(row.note)write(row.note,center,gridY+(row.unavailable?88:57),{font:row.unavailable?'9px Arial':'12px Arial',color:muted,align:'center',max:colWidth-14});
     });
     y=gridY+cardHeight;
