@@ -92,7 +92,9 @@
     const rotationFit = Math.abs(Math.cos(radians)) + Math.abs(Math.sin(radians));
     const placeX = number(settings.x, 0, 100, 50) / 100;
     const placeY = number(settings.y, 0, 100, 50) / 100;
-    const text = String(settings.text || '').slice(0, 100).trim() || 'Gamer Comayagua';
+    const configuredText = String(settings.text || '').slice(0, 100).trim();
+    // Complete the shortened value returned by the older public connector.
+    const text = /^gamer$/i.test(configuredText) ? 'Gamer Comayagua 3151-7755' : configuredText || 'Gamer Comayagua';
     const color = '#3f5268';
     const mode = settings.mode || 'image';
     const image = mode === 'text' ? '' : (settings.image && imageUrl(settings.image)) || (fallbackImage && imageUrl(fallbackImage));
