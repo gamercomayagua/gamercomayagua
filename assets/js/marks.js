@@ -42,6 +42,7 @@
     const maxHeight = combined ? .48 : .91, maxWidth = .86;
     function wrap(scale) {
       const result = [];
+      let overflow = false;
       paragraphs.forEach((paragraph, paragraphIndex) => {
         let firstLineInParagraph = true;
         paragraph.forEach(rawLine => {
@@ -53,7 +54,7 @@
             line = '';
           };
           rawLine.split(/\s+/).forEach(word => {
-            if (width(word) * scale > maxWidth) return;
+            if (width(word) * scale > maxWidth) { overflow = true; return; }
             const candidate = line ? line + ' ' + word : word;
             if (line && width(candidate) * scale > maxWidth) pushLine();
             line = line ? line + ' ' + word : word;
@@ -62,7 +63,7 @@
         });
       });
       const maxLines = combined ? 3 : 6;
-      if (!result.length || result.length > maxLines || result.some(line => width(line.text) * scale > maxWidth)) return null;
+      if (overflow || !result.length || result.length > maxLines || result.some(line => width(line.text) * scale > maxWidth)) return null;
       const gaps = result.filter(line => line.paragraphStart).length;
       const height = result.length * lineSpacing * scale + gaps * paragraphSpacing * scale;
       return height <= maxHeight ? result : null;
@@ -94,7 +95,7 @@
     const placeY = number(settings.y, 0, 100, 50) / 100;
     const configuredText = String(settings.text || '').slice(0, 100).trim();
     // Complete the shortened value returned by the older public connector.
-    const text = /^gamer$/i.test(configuredText) ? 'Gamer Comayagua 3151-7755' : configuredText || 'Gamer Comayagua';
+    const text = /^gamer$/i.test(configuredText) ? 'Gamer Comayagua 3151-7755' : configuredText || 'Gamer Comayagua 3151-7755';
     const color = '#3f5268';
     const mode = settings.mode || 'image';
     const image = mode === 'text' ? '' : (settings.image && imageUrl(settings.image));
@@ -119,7 +120,8 @@
       const rowCount = Math.min(columns, count - row * columns);
       const x = left + (columns - rowCount) * cellW / 2 + (index % columns + .5) * cellW;
       const y = top + (row + .5) * cellH;
-      const unit = Math.min(size, cellW * .89, cellH * .89) / rotationFit;
+      const unit = image ? Math.min(size, cellW * .89, cellH * .89) / rotationFit
+        : Math.min(30, cellW * .96, cellH * .96) / rotationFit;
       const combined = image && label ? ' gc-mark-combined' : '';
       const font = label ? unit * label.scale : unit * .18;
       const relativeFont = settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
