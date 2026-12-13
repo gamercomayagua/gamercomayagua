@@ -74,7 +74,7 @@
   function markup(settings, fallbackImage) {
     if (!settings || !settings.enabled) return '';
     const size = number(settings.size, 5, 80, 28);
-    const count = Math.round(number(settings.quantity, 0, 5, 5));
+    const count = Math.round(number(settings.quantity, 0, 6, 6));
     const opacity = number(settings.opacity, 0, 100, 15) / 100;
     if (!count || !opacity) return '';
     const angle = number(settings.angle, -180, 180, 0);
