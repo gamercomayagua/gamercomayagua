@@ -192,6 +192,7 @@ function gcActualizarProductosPropiosMasivo(ids, action, value) {
       const rowIndex = rowById.get(id);
       const rowNumber = rowIndex + 2;
       if (action === 'price' || action === 'percent') {
+        const row = rows[rowIndex];
         const current = Number(row[6]);
         const base = action === 'price' ? amount : Math.ceil(current * (1 + amount / 100));
         if (!Number.isFinite(current) || current <= 0 || !Number.isFinite(base) || base <= 0 || base > 1000000) {
