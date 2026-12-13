@@ -62,7 +62,7 @@
         });
       });
       const maxLines = combined ? 3 : 6;
-      if (!result.length || result.length > maxLines) return null;
+      if (!result.length || result.length > maxLines || result.some(line => width(line.text) * scale > maxWidth)) return null;
       const gaps = result.filter(line => line.paragraphStart).length;
       const height = result.length * lineSpacing * scale + gaps * paragraphSpacing * scale;
       return height <= maxHeight ? result : null;
