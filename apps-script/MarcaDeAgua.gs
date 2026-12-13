@@ -2,9 +2,9 @@
 const GC_WATERMARK_TAB = 'Marca de agua web';
 const GC_WATERMARK_KEYS = [
   'Activada', 'Texto', 'Imagen', 'Tipografía', 'Tamaño de letra',
-  'Cantidad', 'Opacidad', 'Tamaño del logo (%)'
+  'Cantidad', 'Opacidad', 'Tamaño del logo (%)', 'Interlineado', 'Espaciado de párrafo'
 ];
-const GC_WATERMARK_FONTS = ['arial', 'verdana', 'georgia', 'times', 'courier', 'trebuchet', 'impact'];
+const GC_WATERMARK_FONTS = ['arial', 'verdana', 'georgia', 'times', 'courier', 'trebuchet', 'impact', 'poppins', 'inter', 'nunito', 'opensans', 'lato', 'montserrat'];
 const GC_WATERMARK_IMAGE_LIMIT = 24000;
 
 function gcWatermarkImage_(value) {
@@ -30,23 +30,29 @@ function gcNormalizeWatermark_(settings) {
     watermarkFontSize: gcWatermarkNumber_(settings.watermarkFontSize, 0, 1200, 24),
     watermarkCount: Math.round(gcWatermarkNumber_(settings.watermarkCount, 0, 9, 9)),
     watermarkOpacity: gcWatermarkNumber_(settings.watermarkOpacity, 0, 1, .04),
-    watermarkLogoScale: gcWatermarkNumber_(settings.watermarkLogoScale, 5, 80, 31)
+    watermarkLogoScale: gcWatermarkNumber_(settings.watermarkLogoScale, 5, 80, 31),
+    watermarkLineSpacing: gcWatermarkNumber_(settings.watermarkLineSpacing, .8, 2, 1.15),
+    watermarkParagraphSpacing: gcWatermarkNumber_(settings.watermarkParagraphSpacing, 0, 2, .4)
   };
 }
 
 function gcReadWatermark_(spreadsheet) {
   const sheet = spreadsheet.getSheetByName(GC_WATERMARK_TAB);
   if (!sheet || sheet.getLastRow() === 0) return null;
-  return gcWatermarkSettingsFromRows_(sheet.getRange('A1:B9').getValues());
+  return gcWatermarkSettingsFromRows_(sheet.getRange('A1:B11').getValues());
 }
 
 function gcWatermarkSettingsFromRows_(rows) {
   if (rows[0]?.[0] !== 'Ajuste' ||
-      GC_WATERMARK_KEYS.some((key, index) => rows[index + 1]?.[0] !== key)) return null;
+      GC_WATERMARK_KEYS.slice(0, 8).some((key, index) => rows[index + 1]?.[0] !== key)) return null;
   const [, enabled, text, image, font, size, count, opacity, scale] = rows.map(row => row[1]);
+  const hasSpacingRows = rows[9]?.[0] === 'Interlineado' && rows[10]?.[0] === 'Espaciado de párrafo';
+  const lineSpacing = hasSpacingRows ? rows[9][1] : 1.15;
+  const paragraphSpacing = hasSpacingRows ? rows[10][1] : .4;
   return gcNormalizeWatermark_({
     watermarkEnabled: enabled, watermarkText: text, watermarkImageUrl: image, watermarkFont: font,
-    watermarkFontSize: size, watermarkCount: count, watermarkOpacity: opacity, watermarkLogoScale: scale
+    watermarkFontSize: size, watermarkCount: count, watermarkOpacity: opacity, watermarkLogoScale: scale,
+    watermarkLineSpacing: lineSpacing, watermarkParagraphSpacing: paragraphSpacing
   });
 }
 
@@ -68,6 +74,8 @@ function gcPublicWatermarkSettings_(settings) {
     image: image,
     font: settings.watermarkFont,
     fontSize: settings.watermarkFontSize,
+    lineSpacing: settings.watermarkLineSpacing,
+    paragraphSpacing: settings.watermarkParagraphSpacing,
     size: image ? settings.watermarkLogoScale : 31,
     quantity: settings.watermarkCount,
     opacity: opacity,
