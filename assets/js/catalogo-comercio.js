@@ -3,7 +3,7 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var PHONE='50431517755';
-var CONFIG={shipping:110,tigo:0.20,cod:0.20,codMin:350};
+var CONFIG={shipping:110,tigo:0.18,cod:0.30,codMin:350};
 var catalogReady=false;
 var onlyNew=false,onlyCombos=false;
 var currentSupplierAdditions=[];
@@ -678,7 +678,7 @@ function paymentComparison(q){
  return [
   ['Transferencia',paymentAmount(q.prices.transfer,'transfer'),'','transfer'],
   ['Tigo Money',paymentAmount(q.prices.tigo,'tigo'),extra('tigo'),'tigo'],
-  ['Pagar al recibir',paymentAmount(q.prices.cod,'cod'),'Recargo por Pagar al Recibir','cod','NO DISPONIBLE']
+  ['Pagar al recibir',paymentAmount(q.prices.cod,'cod'),'Recargo por Pagar al Recibir','cod',q.codAllowed?'':'NO DISPONIBLE']
  ];
 }
 function paymentComparisonMarkup(q){
@@ -823,7 +823,7 @@ function quoteDocument(items,q,customer,draft){
   totals.push(...paymentComparison(q).map(function(row){return row.slice(0,3).concat(row[4]?[row[4]]:[]);}));
  }else totals.push(['Forma de pago',paymentNames[payMode]]);
  if(payMode==='tigo')totals.push([tigoFeeLabel,tigoFeeAmount(q)]);
- if(payMode==='cod')totals.push(['Comisión de pago',money(q.codFee)],['Anticipo',money(q.shipping+q.codFee)],['Saldo al recibir',money(q.subtotal)]);
+ if(payMode==='cod')totals.push(['Recargo por Pagar al Recibir',money(q.codFee)],['Anticipo',money(q.shipping+q.codFee)],['Saldo al recibir',money(q.subtotal)]);
  return {reference:draft.reference,
   date:new Intl.DateTimeFormat('es-HN',{timeZone:'America/Tegucigalpa',dateStyle:'medium',timeStyle:'short'}).format(now),
   items:items.map(function(item){return [item.p.name,item.qty+' × '+money(item.p.price),money(Math.round(item.p.price*100)*item.qty/100),item.p.photo||item.p.images?.[0]||''];}),
