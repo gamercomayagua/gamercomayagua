@@ -1112,7 +1112,7 @@ function cartView(refresh){
 </div></details>
  <section class="gc-section" id="gcQuoteSummary" data-cart-group="gcReviewSection" hidden>
   <header class="gc-quote-summary-head">
-   <h3>Resumen de la cotización</h3>
+   <h3>Resumen:</h3>
    <p>Referencia <span>${esc(cartView.draft.reference)}</span></p>
   </header>
   <details id="gcQuoteDiscount"><summary>Aplicar descuento</summary>
@@ -1260,9 +1260,9 @@ var chosen=q.prices[payMode==='all'?'transfer':payMode],fee=payMode==='cod'?q.co
 var needsZone=q.shipping===null;
 compare.innerHTML=paymentRows(q);
 var review=root.querySelector('#gcReviewBreakdown');
-review.innerHTML='<div><dt>Productos</dt><dd>'+money(q.grossSubtotal)+'</dd></div>'+
+review.innerHTML='<div class="gc-summary-half"><dt>Productos</dt><dd>'+money(q.grossSubtotal)+'</dd></div>'+
  (q.discount?'<div><dt>Descuento</dt><dd>− '+money(q.discount)+'</dd></div><div><dt>Subtotal con descuento</dt><dd>'+money(q.subtotal)+'</dd></div>':'')+
- '<div><dt>Envío</dt><dd>'+(needsZone?'Elegí una zona':q.shipping===0?'Sin costo':money(q.shipping))+'</dd></div>'+
+ '<div class="gc-summary-half"><dt>Valor del envío</dt><dd>'+(needsZone?'Elegí una zona':q.shipping===0?'Sin costo':money(q.shipping))+'</dd></div>'+
  (payMode==='tigo'?'<div><dt>'+tigoFeeLabel+'</dt><dd>'+tigoFeeAmount(q)+'</dd></div>':
   payMode==='cod'&&fee!==null?'<div><dt>Comisión</dt><dd>'+money(fee)+'</dd></div>':'')+
  (payMode==='all'?paymentComparisonMarkup(q):'<div class="gc-review-total"><dt>Total</dt><dd>'+paymentAmount(chosen,payMode)+'</dd></div>');
