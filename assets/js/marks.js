@@ -4,7 +4,7 @@
 .gc-watermark{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size;z-index:1}
 .gc-watermark .gc-mark{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15em;transform:translate(-50%,-50%) rotate(var(--mark-turn));text-align:center;line-height:1.1}
 .gc-watermark .gc-mark img{display:block;width:100%;height:auto;max-height:100%;margin:0;padding:0;object-fit:contain}
-.gc-watermark .gc-mark-text{color:var(--mark-color,#e4eaf2);-webkit-text-stroke:.07em rgba(24,39,61,.72);paint-order:stroke fill;text-shadow:0 1px 2px rgba(10,18,34,.22);font-size:inherit;max-width:100%;font-weight:800;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.018em;flex:none;line-height:1.12}
+.gc-watermark .gc-mark-text{color:var(--mark-color,#f0bdca);-webkit-text-stroke:.11em var(--mark-outline,rgba(62,18,32,.92));paint-order:stroke fill;text-shadow:0 1px 2px rgba(10,18,34,.34);font-size:inherit;max-width:100%;font-weight:850;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.018em;flex:none;line-height:1.12}
 .gc-watermark .gc-mark-line{display:block;white-space:nowrap}
 .gc-watermark .gc-mark-combined img{max-height:52%;width:75%;flex-shrink:1}
 `;
@@ -97,7 +97,7 @@
     const left = 3 + (94 - groupW) * placeX;
     const top = 3 + (94 - groupH) * placeY;
     const fontSize = number(settings.fontSize, 0, 1200, 24);
-    const maxFont = settings.fontSize == null ? 40 : Math.min(160, Math.max(14, fontSize));
+    const maxFont = settings.fontSize == null ? 40 : Math.min(160, Math.max(1, fontSize));
     const marks = Array.from({length: count}, (_, index) => {
       const row = Math.floor(index / columns);
       const rowCount = Math.min(columns, count - row * columns);
@@ -106,12 +106,12 @@
       const unit = Math.min(size, cellW * .89, cellH * .89) / rotationFit;
       const combined = image && label ? ' gc-mark-combined' : '';
       const font = label ? unit * label.scale : unit * .18;
-      const relativeFont = settings.fontSize == null ? font : Math.min(font, Math.max(14, fontSize) / 2.4);
+      const relativeFont = settings.fontSize == null ? font : Math.min(font, Math.max(1, fontSize));
       return '<div class="gc-mark' + combined + '" style="left:' + x + '%;top:' + y +
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
     }).join('');
-    return '<div class="gc-watermark" aria-hidden="true" style="opacity:' + opacity + ';color:#e4eaf2;--mark-color:#e4eaf2">' + marks + '</div>';
+    return '<div class="gc-watermark" aria-hidden="true" style="opacity:' + opacity + ';color:#f0bdca;--mark-color:#f0bdca;--mark-outline:rgba(62,18,32,.92)">' + marks + '</div>';
   }
   function applyStyles() {
     if (document.getElementById('gc-mark-styles')) return;
