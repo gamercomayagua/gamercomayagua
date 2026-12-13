@@ -46,7 +46,7 @@
  <div class="two"><label class="field">Texto (opcional)<input class="input" id="wmText" value="GAMER COMAYAGUA" maxlength="60"></label><label class="field">Tipografía<select class="input" id="wmFont"><option value="arial">Arial</option><option value="verdana">Verdana</option><option value="georgia">Georgia</option><option value="times">Times New Roman</option><option value="courier">Courier</option><option value="trebuchet">Trebuchet MS</option><option value="impact">Impact</option></select></label></div>
  <div class="logo-row"><img id="wmLogoThumb" class="logo-thumb" alt="" hidden><label class="field">Imagen / logo (opcional)<input class="input" id="wmImageUrl" type="url" placeholder="Enlace directo HTTPS"></label><input id="wmLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="wmPickLogoBtn" class="btn soft sm">📁 Subir logo</button><button id="wmClearLogoBtn" class="btn soft sm">Quitar</button></div>
  <div class="two"><label class="field">Tamaño del logo (%)<input class="input" id="wmLogoScale" type="number" min="5" max="80" value="31"></label><label class="field">Foto para vista previa<select class="input" id="wmSampleSelect"><option value="">Fondo claro/oscuro</option></select></label></div>
- <div class="three"><label class="field">Tamaño de letra<input class="input" id="wmFontSize" type="number" min="0" max="1200" value="24"></label><label class="field">Cantidad por foto<input class="input" id="wmCount" type="number" min="0" max="5" value="5"></label><label class="field">Opacidad · <span id="wmOpacityLabel">4%</span><input class="slider" id="wmOpacity" type="range" min="0" max="100" value="4"></label></div>
+ <div class="three"><label class="field">Tamaño de letra<input class="input" id="wmFontSize" type="number" min="0" max="1200" value="24"></label><label class="field">Cantidad por foto<input class="input" id="wmCount" type="number" min="0" max="6" value="6"></label><label class="field">Opacidad · <span id="wmOpacityLabel">4%</span><input class="slider" id="wmOpacity" type="range" min="0" max="100" value="4"></label></div>
  <div class="preview"><div class="preview-head"><span>Vista previa en tiempo real</span><span>0% es invisible</span></div><div class="preview-grid"><div class="preview-box"><canvas id="wmCanvasLight" width="360" height="360"></canvas></div><div class="preview-box"><canvas id="wmCanvasDark" width="360" height="360"></canvas></div></div><div class="wm-summary" id="wmSummary"></div></div><button id="saveWatermark" class="btn blue block" disabled>Guardar marca de agua</button>
 </div></div></section>
 <footer>Gamer Comayagua · Panel privado conectado a Google Sheets</footer></main></div>
@@ -138,7 +138,7 @@ function openEdit(p){selected=p;var providerId=String(p.supplierId||'');
 editPhotos=photos(p);$('productName').value=p.name||'';$('editingBase').textContent='ID: '+p.id+' · Base: '+money(p.base);$('normalPrice').value=manual(p)?p.manual:(Number(p.normalPrice)>0?p.normalPrice:(Number(p.price)>0?p.price:''));$('promoPrice').value=Number(p.promo)>0?p.promo:'';$('productStock').value=p.stock==null?'':p.stock;$('stockAge').textContent=p.stockUpdated?'Última verificación: '+p.stockUpdated:'Sin verificación reciente';$('productFree').checked=!!p.shipping;$('productSold').checked=!!p.soldOut;$('photoUrlInput').value='';gallery();estimate();$('overlay').classList.add('open')}
 function closeEdit(){$('overlay').classList.remove('open');selected=null;editPhotos=[]}
 function font(k){return({arial:'Arial, sans-serif',verdana:'Verdana, sans-serif',georgia:'Georgia, serif',times:'"Times New Roman", serif',courier:'"Courier New", monospace',trebuchet:'"Trebuchet MS", sans-serif',impact:'Impact, sans-serif'})[k]||'Arial, sans-serif'}
-function wm(){var p=Math.max(0,Math.min(100,Math.round(Number($('wmOpacity').value)||0)));return{enabled:$('wmEnabled').checked,text:String($('wmText').value||'').trim(),font:$('wmFont').value,fontSize:Math.max(0,Number($('wmFontSize').value)||0),count:Math.max(0,Math.min(5,Math.round(Number($('wmCount').value)||0))),logoScalePct:Math.max(5,Math.min(80,Number($('wmLogoScale').value)||31)),opacityPct:p,opacity:p/100}}
+function wm(){var p=Math.max(0,Math.min(100,Math.round(Number($('wmOpacity').value)||0)));return{enabled:$('wmEnabled').checked,text:String($('wmText').value||'').trim(),font:$('wmFont').value,fontSize:Math.max(0,Number($('wmFontSize').value)||0),count:Math.max(0,Math.min(6,Math.round(Number($('wmCount').value)||0))),logoScalePct:Math.max(5,Math.min(80,Number($('wmLogoScale').value)||31)),opacityPct:p,opacity:p/100}}
  function marks(ctx,w,h,s,dark,factor){
   if(!s.enabled||!s.count||!s.opacity)return;
   var text=s.text&&s.fontSize>0,logo=logoImg&&logoImg.complete&&logoImg.naturalWidth;
@@ -191,7 +191,7 @@ function loadWm(){
   $('wmText').value=s.watermarkText;
   $('wmFont').value=s.watermarkFont;
   $('wmFontSize').value=s.watermarkFontSize;
-  $('wmCount').value=Math.min(5,Math.max(0,Number(s.watermarkCount)||0));
+  $('wmCount').value=Math.min(6,Math.max(0,Number(s.watermarkCount)||0));
   $('wmOpacity').value=Math.round(s.watermarkOpacity*100);
   $('wmLogoScale').value=s.watermarkLogoScale;
   $('wmImageUrl').value=s.watermarkImageUrl.startsWith('data:')?'':s.watermarkImageUrl;
