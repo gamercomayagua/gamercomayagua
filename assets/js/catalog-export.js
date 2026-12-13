@@ -689,7 +689,12 @@ function quotePages(quote,paginated,logo,marks,mobile){
   write(quote.reference,right,42,{font:'bold 14px Arial',align:'right',max:mobile?208:300});
   write(quote.date,right,62,{font:'14px Arial',color:muted,align:'right'});
   rule(margin,80,inner);
-  markPhoto(ctx,marks,{x:margin,y:86,w:inner,h:Math.max(1,contentBottom-86)});
+  if(logo){
+   ctx.save();
+   ctx.globalAlpha=.055;
+   picture(ctx,logo,margin+inner*.18,contentTop+12,inner*.64,Math.min(250,Math.max(72,contentBottom-contentTop-18)));
+   ctx.restore();
+  }
   write('Cotización',margin,109,{font:'bold 28px Arial'});
   if(plan.length>1)write(index+1+' / '+plan.length,right,108,{font:'15px Arial',color:muted,align:'right'});
   if(page.rows.length){
