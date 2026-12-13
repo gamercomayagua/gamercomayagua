@@ -1455,7 +1455,11 @@ function catalogUrl(endpoint){
 function updateStore(next){
  if(!next)return;
  var oldMark=JSON.stringify([store.watermark,store.logo]);
- store=Object.assign({},store,next);
+ var merged=Object.assign({},store,next),mark=merged.watermark;
+ if(mark&&/^gamer$/i.test(String(mark.text||'').trim())){
+  merged.watermark=Object.assign({},mark,{text:'Gamer Comayagua 3151-7755'});
+ }
+ store=merged;
  applyLogo();
  try{localStorage.setItem('gc-mark-config',JSON.stringify({watermark:store.watermark,logo:store.logo}));}catch(error){}
  if(oldMark===JSON.stringify([store.watermark,store.logo]))return;
