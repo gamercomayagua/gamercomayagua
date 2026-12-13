@@ -597,12 +597,13 @@ function zipStored(entries){
 async function downloadProductImages(product,options){
  const sources=Array.from(new Set([product.photo].concat(Array.isArray(product.images)?product.images:[]).filter(Boolean))).slice(0,7);
  if(!sources.length)throw Error('Este producto no tiene imágenes para descargar.');
- const marks=product.watermarked?null:await markAssets({...options.watermark,enabled:true},options.logo);
+ const stamped=new Set(product.stampedImages||(product.watermarked?[product.photo]:[]));
+ const marks=sources.some(url=>!stamped.has(url))?await markAssets(options.watermark,options.logo):null;
  const rows=await Promise.all(sources.map(async(source,index)=>{
   const photo=await productImage(source);if(!photo)return null;
   const scale=Math.min(1,1600/Math.max(photo.naturalWidth,photo.naturalHeight));
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(photo.naturalWidth*scale));canvas.height=Math.max(1,Math.round(photo.naturalHeight*scale));
-  const ctx=canvas.getContext('2d');picture(ctx,photo,0,0,canvas.width,canvas.height);if(marks)markPhoto(ctx,marks,{x:0,y:0,w:canvas.width,h:canvas.height});
+  const ctx=canvas.getContext('2d');picture(ctx,photo,0,0,canvas.width,canvas.height);if(marks&&!stamped.has(source))markPhoto(ctx,marks,{x:0,y:0,w:canvas.width,h:canvas.height});
   const image=await blob(canvas,'image/png'),data=new Uint8Array(await image.arrayBuffer());canvas.width=canvas.height=1;
   return {name:String(index+1).padStart(2,'0')+'-'+clean(product.name)+'-'+String(index+1).padStart(2,'0')+'.png',data:data};
  }));
