@@ -667,7 +667,7 @@ function quotePages(quote,paginated,logo,marks,mobile){
   const panelY=tableBottom+(page.rows.length?sectionGap:0);
   const contentBottom=isLast?panelY+panelsHeight:tableBottom;
   const footerY=contentBottom+footerGap;
-  const height=footerY+footerHeight;
+  const height=mobile?maxPageHeight:footerY+footerHeight;
   const scale=Math.min(mobile?2:paginated?1.5:1.3,15360/height,Math.sqrt(12000000/(height*width)));
   const output=document.createElement('canvas');
   output.width=Math.round(width*scale);
@@ -691,8 +691,10 @@ function quotePages(quote,paginated,logo,marks,mobile){
   rule(margin,80,inner);
   if(logo){
    ctx.save();
-   ctx.globalAlpha=.055;
+   ctx.globalAlpha=.024;
+   ctx.filter='grayscale(1)';
    picture(ctx,logo,margin+inner*.18,contentTop+12,inner*.64,Math.min(250,Math.max(72,contentBottom-contentTop-18)));
+   ctx.filter='none';
    ctx.restore();
   }
   write('Cotización',margin,109,{font:'bold 28px Arial'});
