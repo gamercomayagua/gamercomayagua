@@ -324,7 +324,7 @@ function watermarkMarkup(surface){
  if(shortBrand)settings.text='Gamer\nComayagua\n3151-7755';
  var markup=window.GC_MARKS.markup(settings,logoUrl());
  // Repair a legacy renderer that still emits only its first line.
- if(shortBrand)markup=markup.replace(/(<span class="gc-mark-text"[^>]*>)<span class="gc-mark-line">Gamer<\/span>(<\/span>)/g,'$1<span class="gc-mark-line">Gamer</span><span class="gc-mark-line">Comayagua</span><span class="gc-mark-line">3151-7755</span>$2');
+ if(markup)markup=markup.replace(/(<span class="gc-mark-text"[^>]*>)<span class="gc-mark-line">Gamer<\/span>(<\/span>)/g,'$1<span class="gc-mark-line">Gamer</span><span class="gc-mark-line">Comayagua</span><span class="gc-mark-line">3151-7755</span>$2');
  return markup;
 }
 function handlePhotoError(img,p){
