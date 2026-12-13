@@ -319,7 +319,10 @@ async function shareStoreLink(type,key,title){
 function watermarkMarkup(surface){
  var wm=store.watermark;
  if(!wm||wm[surface]===false||!window.GC_MARKS)return '';
- return window.GC_MARKS.markup(surface==='photos'?{...wm,opacity:wm.photoOpacity??wm.opacity}:wm,logoUrl());
+ var settings=surface==='photos'?{...wm,opacity:wm.photoOpacity??wm.opacity}:{...wm};
+ // Some saved admin configurations arrive with only the first word. Pass explicit lines so every renderer shows the full brand.
+ if(/^gamer$/i.test(String(settings.text||'').trim()))settings.text='Gamer\nComayagua\n3151-7755';
+ return window.GC_MARKS.markup(settings,logoUrl());
 }
 function handlePhotoError(img,p){
  if(!img)return;
