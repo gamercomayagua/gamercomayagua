@@ -24,3 +24,19 @@
  #dialog[data-view=product] .gc-detail-image{height:clamp(260px,53dvh,540px);min-height:0}
 }
 @media(max-width:345px){#catalogo #products .product .details{padding:6px}#products .product .details .gc-card-purchase{flex-wrap:wrap}}
+
+#dialog[data-view=product] .gc-fixed-product>.gc-detail-menu{padding:8px 12px max(8px,env(safe-area-inset-bottom))}
+#dialog[data-view=product] .gc-fixed-product .gc-detail-primary{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:720px;margin:auto}
+#dialog .gc-pinned-price{color:#a41a3b;font-size:clamp(17px,4.7vw,23px);font-weight:850;letter-spacing:-.03em;line-height:1.15;margin-right:auto;overflow-wrap:anywhere}
+#dialog[data-view=product] .gc-detail-primary .gc-add,#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle{width:auto;flex:none;min-height:44px;border-radius:13px;padding:8px 15px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle[aria-expanded=true]{background:#e5edf8!important;color:#162b49!important}
+#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle small{display:none}
+#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle:after{content:'⌃';font-size:16px;line-height:1;transform:translateY(3px)}
+#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle[aria-expanded=true]:after{transform:rotate(180deg) translateY(2px)}
+#dialog .gc-fixed-product .gc-product-toolbar:has(>.gc-whatsapp:only-child){display:flex}
+#dialog .gc-fixed-product .gc-product-toolbar .gc-whatsapp:only-child{flex:1}
+#dialog[data-view=product] .gc-detail-head .gc-detail-meta{flex-wrap:wrap;gap:8px;padding:12px;border-radius:15px;background:#f4f7fb}
+#dialog[data-view=product] .gc-detail-head .gc-detail-info{max-width:100%;min-width:0}
+#dialog[data-view=product] .gc-detail-info .gc-stock-line{white-space:normal;line-height:1.35}
+#dialog[data-view=product] #gcProductDetailTitle{font-size:clamp(1.05rem,4.6vw,1.38rem);line-height:1.26;letter-spacing:-.02em}
+@media(max-width:410px){#dialog[data-view=product] .gc-detail-primary .gc-add,#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle{padding:8px 10px;font-size:13px}#dialog[data-view=product] .gc-detail-primary{flex-wrap:wrap}}
