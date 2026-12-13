@@ -311,7 +311,6 @@ async function drawCover(options, products, pageRange){
    const area=picture(ctx,photo,x+14,604,cardWidth-28,532);
    if(area&&!product.watermarked)markPhoto(ctx,marks,area);
   });
- });
  ctx.fillStyle='#fff';ctx.font='750 34px system-ui';
  ctx.fillText('WhatsApp  +'+options.phone.slice(0,3)+' '+options.phone.slice(3,7)+'-'+options.phone.slice(7),56,1242);
  ctx.fillStyle='#dce7f5';ctx.font='24px system-ui';
