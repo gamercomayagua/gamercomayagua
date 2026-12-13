@@ -602,3 +602,15 @@ body { background:var(--bg); }
  #dialog .gc-detail-menu .gc-download-all span {font-size:.75rem}
  #dialog .gc-detail-menu .gc-detail-options-toggle small {display:none}
 }
+
+/* Unavailable COD is subdued; enabled COD keeps its normal price styling. */
+#gcReviewBreakdown .gc-payment-cod.gc-payment-unavailable{
+ background:#f2f4f6;color:#77818e;border-left-color:#c7cdd5;
+}
+#gcReviewBreakdown .gc-payment-cod.gc-payment-unavailable dd:not(.gc-payment-difference):not(.gc-payment-status){
+ background:#eceff2;color:#7b8795;font-size:.9rem;
+}
+#gcReviewBreakdown .gc-payment-cod.gc-payment-unavailable dd.gc-payment-status{
+ grid-column:1/-1;margin:0;padding:0;background:transparent;border-radius:0;
+ color:#818b98;font-size:.78rem;font-weight:600;opacity:.78;text-align:right;
+}
