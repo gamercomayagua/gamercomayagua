@@ -20,7 +20,7 @@ var requestedProduct=incomingLink.get('producto'),requestedCategory=incomingLink
 var sharePages;
 var pageProductId=requestedProduct;
 var productPageMode=Boolean(pageProductId);
-var store={cod:null,watermark:window.GC_BOOT_WATERMARK},selectedCatalog=new Set(),selectingCatalog=false,onlyPromos=false,onlyOwn=incomingLink.get('propios')==='1',all=[],listed=[],offset=24,cart=Object.create(null),shippingMode='national',localZone='',payMode='transfer',currentDialog='';
+var store={cod:null,watermark:window.GC_BOOT_WATERMARK},selectedCatalog=new Set(),selectingCatalog=false,onlyPromos=false,onlyOwn=incomingLink.get('propios')==='1',all=[],listed=[],offset=24,cart=Object.create(null),shippingMode='national',localZone='',payMode='all',currentDialog='';
 var money=function(n){return n===null||n===undefined?'Consultar precio':'L '+Number(n).toLocaleString('es-HN',{minimumFractionDigits:Number.isInteger(Number(n))?0:2,maximumFractionDigits:2});};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var norm=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();};
@@ -79,8 +79,12 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var cable=/^cables?\b/.test(name)&&(
   norm(p.subcategory)==='cables'||/\b(?:usb\s*[abc]?|lightning|tipo c|type c|v8|iphone)\b/.test(name)
  );
- var applyCableMinimum=!useAdjustedPrice&&!manualPrice&&cable&&price!==null&&price<290;
+ var applyCableMinimum=!p.own&&!p.storePriceOverride&&!useAdjustedPrice&&!manualPrice&&cable&&price!==null&&price<290;
  if(applyCableMinimum)price=290;
+ if(!useAdjustedPrice){
+  const adjust=value=>value===null?null:wholePrice(Math.round(value*100)*(10000+Math.round(supplierMarkup*100))/1000000);
+  price=adjust(price);regularPrice=adjust(regularPrice);
+ }
  if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
  var discount=useAdjustedPrice||manualPrice||applyCableMinimum?0:Number(p.discount)||0;
  if(freeShipping&&!useAdjustedPrice){
@@ -326,6 +330,16 @@ function watermarkMarkup(surface){
  if(/^gamer$/i.test(String(settings.text||'').trim()))settings.text='Gamer\nComayagua\n3151-7755';
  return window.GC_MARKS.markup(settings,logoUrl());
 }
+function alignMark(img){
+ const frame=img.parentElement,mark=frame?.querySelector('.gc-watermark');
+ if(!mark||!img.naturalWidth||!img.clientWidth||getComputedStyle(img).objectFit!=='contain')return;
+ const ratio=Math.min(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight);
+ const w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
+ Object.assign(mark.style,{inset:'auto',width:w+'px',height:h+'px',left:(img.offsetLeft+(img.clientWidth-w)/2)+'px',top:(img.offsetTop+(img.clientHeight-h)/2)+'px'});
+}
+document.addEventListener('load',function(e){if(e.target.classList?.contains('gc-product-image'))alignMark(e.target);},true);
+function alignVisibleMarks(){document.querySelectorAll('.gc-product-image').forEach(alignMark);}
+window.addEventListener('resize',alignVisibleMarks);
 function handlePhotoError(img,p){
  if(!img)return;
  var fallback=p.photoFallback||window.GC_EXPORT?.exportPhotoUrl(p.photo);
@@ -705,13 +719,13 @@ function paymentComparison(q){
 function paymentComparisonMarkup(q){
  return paymentComparison(q).map(function(row){
   var unavailable=row[1]==='NO DISPONIBLE'||row[4]==='NO DISPONIBLE';
-  return '<div class="gc-review-total gc-payment-'+row[3]+(unavailable?' gc-payment-unavailable':'')+'"><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd>'+(unavailable?'<dd class="gc-payment-status">NO DISPONIBLE</dd>':'')+(row[2]?'<dd class="gc-payment-difference">'+esc(row[2])+'</dd>':'')+'</div>';
+  return '<div class="gc-review-total gc-payment-'+row[3]+(unavailable?' gc-payment-unavailable':'')+'"><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd>'+(row[3]==='cod'?'<dd class="gc-payment-status">'+(unavailable?'NO DISPONIBLE':'DISPONIBLE')+'</dd>':'')+(row[2]?'<dd class="gc-payment-difference">'+esc(row[2])+'</dd>':'')+'</div>';
  }).join('');
 }
 function tigoFeeLine(q){
  return '<div class="gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>';
 }
-function paymentRows(q){var quoteAmount=function(amount){return amount===null?'Por confirmar':money(amount);};return '<div class="gc-paygrid"><div class="gc-payrow"><div><strong>Transferencia</strong><small>Sin comisión</small></div><b>'+quoteAmount(q.prices.transfer)+'</b></div><div class="gc-payrow gc-payrow-tigo"><strong>Tigo Money</strong><b>'+paymentAmount(q.prices.tigo,'tigo')+'</b>'+tigoFeeLine(q)+'</div><div class="gc-payrow '+(!q.codAllowed?'gc-pay-disabled':'')+'"><div><strong>Pagar al recibir</strong><small>'+(q.codAllowed?'Recargo: '+quoteAmount(q.codFee):esc(q.codReason))+'</small></div><b>'+(q.codAllowed?quoteAmount(q.prices.cod):'NO DISPONIBLE')+'</b></div></div>';}
+function paymentRows(q){var quoteAmount=function(amount){return amount===null?'Por confirmar':money(amount);};return '<div class="gc-paygrid"><div class="gc-payrow"><div><strong>Transferencia</strong><small>Sin comisión</small></div><b>'+quoteAmount(q.prices.transfer)+'</b></div><div class="gc-payrow gc-payrow-tigo"><strong>Tigo Money</strong><b>'+paymentAmount(q.prices.tigo,'tigo')+'</b>'+tigoFeeLine(q)+'</div><div class="gc-payrow '+(!q.codAllowed?'gc-pay-disabled':'')+'"><div><strong>Pagar al recibir</strong><small>'+(q.codAllowed?'Recargo: '+quoteAmount(q.codFee):esc(q.codReason))+'</small></div><b>'+(quoteAmount(q.prices.cod)+'<small class="gc-cod-state">'+(q.codAllowed?'DISPONIBLE':'NO DISPONIBLE')+'</small>')+'</b></div></div>';}
 function displayProductCode(product){
  return [productCodes[product.id],product.code,product.sku,product.ref,product.id].map(function(code){return String(code||'').trim();}).find(Boolean)?.toUpperCase()||'';
 }
@@ -1487,6 +1501,7 @@ function updateStore(next){
   if(!image||image.dataset.gcWatermarkTarget!=='true')return;
   frame.querySelector('.gc-watermark')?.remove();
   frame.insertAdjacentHTML('beforeend',watermarkMarkup('photos'));
+  alignMark(image);
  });
 }
 async function fetchLive(url,first){
@@ -1574,7 +1589,7 @@ async function init(){
   (Array.isArray(data.manualPrices)?data.manualPrices:[]).forEach(function(item){
    if(item&&/^[\w-]{1,80}$/.test(item.id)&&wholePrice(item.price))manualSupplierPrices[item.id]=item;
   });
-  if(supplier.length){supplier=prepare(supplier);updateCatalog();}
+  
  }).catch(function(){}):Promise.resolve();
  var codesSnapshot=fetch('data/codigos-productos.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Códigos no disponibles');
@@ -1600,7 +1615,7 @@ async function init(){
    savedWatermark=fromAdmin.watermark;
    updateStore({watermark:savedWatermark});
   }
-  await ownSnapshot;
+  await Promise.all([ownSnapshot,pricingPolicy]);
   if(!fromAdmin)return;
   if(Array.isArray(fromAdmin.retiredSupplierIds)){
    withdrawn=new Set(fromAdmin.retiredSupplierIds.map(String).concat(fromAdmin.inactiveIds.map(function(id){return 'propio-'+id;})));
@@ -1613,7 +1628,7 @@ async function init(){
   if(!response.ok)throw Error('Inventario no disponible');
   return response.json();
  }).then(function(data){supplierStockSnapshot=data;}).catch(function(){});
- var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot]).then(function([rows]){
+ var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot,pricingPolicy]).then(function([rows]){
   supplier=prepare(rows);updateCatalog();
   $('syncStatus').textContent='Catálogo Gamer Comayagua · existencias según última verificación';
  }).catch(function(e){console.error(e);if(!all.length)$('resultCount').textContent='Catálogo no disponible';});
@@ -1691,6 +1706,7 @@ document.querySelectorAll('[data-store-view]').forEach(function(link){
   if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   if(productPageMode)return;
   event.preventDefault();
+  var filters=link.closest('details');if(filters)filters.open=false;
   var url=new URL(link.href);
   if($('search').value.trim())url.searchParams.set('q',$('search').value.trim());
   if(location.href!==url.href)history.pushState(null,'',url);
