@@ -804,6 +804,16 @@ function detail(p,asPage){
  var secondaryActions=wrap('<div class="gc-detail-secondary" id="gcDetailMoreActions" hidden></div>').firstElementChild;
  var moreToggle=wrap('<button type="button" class="gc-detail-options-toggle" aria-expanded="false" aria-controls="gcDetailMoreActions"><span>Más opciones</span><small>Descargas, ficha y formatos</small></button>').firstElementChild;
  detailMenu.replaceChildren(primaryActions,secondaryActions);
+ if(!asPage){
+  const price=document.createElement('strong'),buy=box.querySelector('.gc-add');
+  price.className='gc-pinned-price';
+  price.textContent=p.price===null?'Consultar':money(p.price);
+  buy.textContent=p.soldOut?'Agotado':'＋ Añadir';
+  buy.setAttribute('aria-label',p.soldOut?'Agotado':'Añadir al carrito');
+  moreToggle.querySelector('span').textContent='Opciones';
+  moreToggle.setAttribute('aria-label','Descargas, ficha y formatos');
+  primaryActions.append(price,buy);
+ }
  primaryActions.append(moreToggle);
  secondaryButtons.forEach(function(button){secondaryActions.appendChild(button);});
  moreToggle.onclick=function(){
