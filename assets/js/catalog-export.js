@@ -541,11 +541,15 @@ function open(options){
  function socialCaption(product,facebook){
   const name=String(product.name||options.title||'Producto').replace(/\s+/g,' ').trim();
   const description=productDescription(product,name);
-  const stock=product.stock!=null&&!product.soldOut?'📦 Disponible: '+product.stock:'';
+  const stock=product.stock!=null&&!product.soldOut?'📦 Disponible: '+product.stock+' unidades':'';
   const digits=String(options.phone||'').replace(/\D/g,'');
-  const phone=digits?'📲 Pedidos: +'+(digits.length===11&&digits.startsWith('504')?digits.slice(0,3)+' '+digits.slice(3,7)+'-'+digits.slice(7):digits):'';
-  const parts=facebook?['🛍️ '+name,description,'Precio: '+captionPrice(product),stock,phone]:['🛒 *'+name+'*',description,'*Precio: '+captionPrice(product)+'*',stock,phone];
-  return parts.filter(Boolean).join('\n');
+  const local=digits.startsWith('504')?digits.slice(3):digits;
+  const formattedPhone=local.length===8?'+504 '+local.slice(0,4)+'-'+local.slice(4):digits?'+'+digits:'';
+  const contact=formattedPhone?(facebook?'📲 Pedidos por WhatsApp: '+formattedPhone:'📲 Pedidos: '+formattedPhone):'';
+  const parts=facebook
+   ?['🛍️ '+name,description,'💰 Precio: '+captionPrice(product),stock,contact]
+   :['🛍️ *'+name+'*',description,'💰 *Precio: '+captionPrice(product)+'*',stock,contact];
+  return parts.filter(Boolean).join('\n\n');
  }
  async function copyCaption(product,facebook){
   const text=socialCaption(product,facebook);
