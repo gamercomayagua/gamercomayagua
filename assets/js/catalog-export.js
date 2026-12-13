@@ -93,17 +93,17 @@ function markPhoto(ctx,marks,area){
   const fontMatch=style.fontSize.match(/([\d.]+)cqmin/);
   const fontCapMatch=style.fontSize.match(/,\s*([\d.]+)px\s*\)/);
   const font=Math.min(80,(Number(fontMatch?.[1])||0)*minimum/100,fontCapMatch?Number(fontCapMatch[1]):80);
-  const textHeight=font*1.12*text.length;
+  const textHeight=font*1.08*text.length;
   const imageHeight=image?(text.length?size*.52:size):0;
   const gap=imageHeight&&textHeight?font*.15:0;
   const top=-(imageHeight+gap+textHeight)/2;
   ctx.save();ctx.translate(x+parseFloat(style.left)*w/100,y+parseFloat(style.top)*h/100);
   ctx.rotate(parseFloat(style.getPropertyValue('--mark-turn'))*Math.PI/180);
   if(image)picture(ctx,image,-size/2,top,size,imageHeight);
-  if(text.length&&font){ctx.font='800 '+font+'px '+(style.getPropertyValue('--mark-font')||'system-ui');ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.11);ctx.strokeStyle=root.style.getPropertyValue('--mark-outline').trim()||'rgba(62,18,32,.92)';ctx.shadowColor='rgba(10,18,34,.34)';ctx.shadowBlur=font*.08;ctx.shadowOffsetY=font*.025;
+  if(text.length&&font){ctx.font='900 '+font+'px '+(style.getPropertyValue('--mark-font')||'system-ui');ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.085);ctx.strokeStyle=root.style.getPropertyValue('--mark-outline').trim()||'rgba(62,18,32,.92)';ctx.shadowColor='rgba(10,18,34,.34)';ctx.shadowBlur=font*.08;ctx.shadowOffsetY=font*.025;
    const markColor=root.style.getPropertyValue('--mark-color').trim()||'#f0bdca';
-   text.forEach((line,i)=>{const y=top+imageHeight+gap+font*1.12*(i+.5);ctx.strokeText(line,0,y,size);ctx.fillStyle=markColor;ctx.fillText(line,0,y,size);});
+   text.forEach((line,i)=>{const y=top+imageHeight+gap+font*1.08*(i+.5);ctx.strokeText(line,0,y,size);ctx.fillStyle=markColor;ctx.fillText(line,0,y,size);});
   }
   ctx.restore();
  }
