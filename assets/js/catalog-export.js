@@ -609,7 +609,7 @@ function mobileQuotePages(quote,logo,photos){
  const paymentColors={'Transferencia':['#e5f4eb','#17623e'],'Tigo Money':['#fff0b6','#735300'],'Pagar al recibir':['#fff0f2','#9a2941']};
  const totals=quote.totals.map(([name,value,note])=>({name,value,note,payment:quote.paymentOptions&&paymentColors[name],unavailable:value==='NO DISPONIBLE'}));
  const paymentRows=totals.filter(row=>row.payment),regularTotals=totals.filter(row=>!row.payment);
- const totalsHeight=30+(quote.paymentOptions?regularTotals.length*22+(paymentRows.length?68:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+42);
+ const totalsHeight=30+(quote.paymentOptions?regularTotals.length*22+(paymentRows.length?84:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+42);
  const tableTop=133,tableHeader=28,rowsTop=tableTop+tableHeader,footerLimit=maxHeight-48;
  const availableRows=Math.max(36,footerLimit-18-(rowsTop+deliveryHeight+10+totalsHeight+12));
  const rowBudget=Math.min(62,availableRows/Math.max(1,itemCount));
@@ -681,14 +681,14 @@ function mobileQuotePages(quote,logo,photos){
   ty+=22;
  });
  if(quote.paymentOptions&&paymentRows.length){
-  const colWidth=inner/paymentRows.length,gridY=ty+3,cardHeight=62;
+  const colWidth=inner/paymentRows.length,gridY=ty+3,cardHeight=78;
   paymentRows.forEach((row,index)=>{
    const x=margin+index*colWidth,center=x+colWidth/2;
    const colors=row.unavailable?['#fae9ed','#a6203a']:row.payment;
    roundBox(ctx,x+3,gridY,colWidth-6,cardHeight,7,'#f8fafc',line);
-   write(row.name.toUpperCase(),center,gridY+14,'700 8px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
-   write(row.unavailable?'No disponible':row.value,center,gridY+34,'700 10px system-ui,Arial,sans-serif',colors[1],'center',colWidth-14);
-   if(row.note)write(row.note,center,gridY+51,'9px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
+   write(row.name.toUpperCase(),center,gridY+18,'700 9px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
+   write(row.unavailable?'No disponible':row.value,center,gridY+47,'750 14px system-ui,Arial,sans-serif',colors[1],'center',colWidth-14);
+   if(row.note)write(row.note,center,gridY+67,'11px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
   });
   ty=gridY+cardHeight;
  }
