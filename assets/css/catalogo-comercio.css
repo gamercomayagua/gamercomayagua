@@ -2108,3 +2108,17 @@ footer.gc-store-footer {
 #dialog .gc-fixed-product > .gc-detail-menu{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;margin:0;border-block:0;border-top:1px solid #dce4ee;padding:10px 16px;background:#fff}
 #dialog .gc-fixed-product > .gc-detail-menu > .gc-detail-primary{display:flex;width:100%;justify-content:center;margin:0}
 #dialog .gc-fixed-product .gc-detail-options-toggle{display:flex;width:min(100%,520px);min-height:54px;margin:0 auto;align-items:center;justify-content:center;text-align:center}
+
+/* Payment comparison: unavailable COD remains visible but clearly disabled. */
+.gc-checkout .gc-review-total.gc-payment-unavailable{
+ display:flex;flex-wrap:wrap;align-items:center;
+ background:#f2f4f6;border:1px solid #e1e5e9;color:#697586;
+}
+.gc-checkout .gc-payment-unavailable>dd:first-of-type{color:#7b8795;opacity:.78}
+.gc-checkout .gc-payment-status{
+ flex:1 0 100%;margin:0;padding:5px 9px;border-radius:7px;
+ background:#eceff2;color:#77818e;font-size:.8rem;font-weight:650;text-align:right;
+}
+.gc-checkout .gc-payment-difference{
+ flex:1 0 100%;margin:0;color:#667386;font-size:.84rem;font-weight:600;text-align:right;
+}
