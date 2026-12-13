@@ -607,9 +607,9 @@ function mobileQuotePages(quote,logo,photos){
  ].filter(Boolean);
  const deliveryHeight=36+Math.min(4,info.length)*15;
  const paymentColors={'Transferencia':['#e5f4eb','#17623e'],'Tigo Money':['#fff0b6','#735300'],'Pagar al recibir':['#fff0f2','#9a2941']};
- const totals=quote.totals.map(([name,value,note])=>({name,value,note,payment:quote.paymentOptions&&paymentColors[name],unavailable:value==='NO DISPONIBLE'}));
+ const totals=quote.totals.map(([name,value,note,status])=>({name,value,note,payment:quote.paymentOptions&&paymentColors[name],unavailable:value==='NO DISPONIBLE'||status==='NO DISPONIBLE'}));
  const paymentRows=totals.filter(row=>row.payment),regularTotals=totals.filter(row=>!row.payment);
- const totalsHeight=30+(quote.paymentOptions?regularTotals.length*22+(paymentRows.length?96:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+42);
+ const totalsHeight=30+(quote.paymentOptions?regularTotals.length*22+(paymentRows.length?108:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+42);
  const tableTop=133,tableHeader=28,rowsTop=tableTop+tableHeader,footerLimit=maxHeight-48;
  const availableRows=Math.max(36,footerLimit-18-(rowsTop+deliveryHeight+10+totalsHeight+12));
  const rowBudget=Math.min(62,availableRows/Math.max(1,itemCount));
@@ -681,14 +681,15 @@ function mobileQuotePages(quote,logo,photos){
   ty+=22;
  });
  if(quote.paymentOptions&&paymentRows.length){
-  const colWidth=inner/paymentRows.length,gridY=ty+3,cardHeight=90;
+  const colWidth=inner/paymentRows.length,gridY=ty+3,cardHeight=100;
   paymentRows.forEach((row,index)=>{
    const x=margin+index*colWidth,center=x+colWidth/2;
    const colors=row.unavailable?['#fae9ed','#a6203a']:row.payment;
    roundBox(ctx,x+3,gridY,colWidth-6,cardHeight,7,'#f8fafc',line);
    write(row.name.toUpperCase(),center,gridY+20,'700 10px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
-   write(row.unavailable?'No disponible':row.value,center,gridY+53,'750 17px system-ui,Arial,sans-serif',colors[1],'center',colWidth-14);
-   if(row.note)write(row.note,center,gridY+77,'13px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
+   write(row.value,center,gridY+53,'750 17px system-ui,Arial,sans-serif',colors[1],'center',colWidth-14);
+   if(row.unavailable)write('NO DISPONIBLE',center,gridY+73,'800 11px system-ui,Arial,sans-serif',colors[1],'center',colWidth-12);
+   if(row.note)write(row.note,center,gridY+(row.unavailable?91:77),row.unavailable?'9px system-ui,Arial,sans-serif':'13px system-ui,Arial,sans-serif',muted,'center',colWidth-12);
   });
   ty=gridY+cardHeight;
  }
@@ -744,15 +745,15 @@ function quotePages(quote,paginated,logo,marks,mobile,photos){
   'Tigo Money':['#ffedac','#684700'],
   'Pagar al recibir':['#fff1da','#845009']
  };
- const totals=quote.totals.map(([name,value,note])=>{
-  const unavailable=value==='NO DISPONIBLE';
+ const totals=quote.totals.map(([name,value,note,status])=>{
+  const unavailable=value==='NO DISPONIBLE'||status==='NO DISPONIBLE';
   const payment=quote.paymentOptions&&paymentColors[name];
-  return {name,value:payment?[unavailable?'No disponible':value]:wrapText(value,'bold 17px Arial',inner/2-sectionInset),
+  return {name,value:payment?[value==='NO DISPONIBLE'?'No disponible':value]:wrapText(value,'bold 17px Arial',inner/2-sectionInset),
    unavailable,note,payment:payment?(unavailable?['#fae9ed','#a6203a']:payment):null};
  });
  const detailHeight=detailRows.reduce((sum,row)=>sum+row.gap+row.leading*row.text.length,0);
  const paymentRows=totals.filter(row=>row.payment),regularTotals=totals.filter(row=>!row.payment);
- const totalHeight=quote.paymentOptions?regularTotals.reduce((sum,row)=>sum+5+row.value.length*22,0)+(paymentRows.length?78:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?54:36):5+row.value.length*22),0);
+ const totalHeight=quote.paymentOptions?regularTotals.reduce((sum,row)=>sum+5+row.value.length*22,0)+(paymentRows.length?108:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?54:36):5+row.value.length*22),0);
  const deliveryHeight=43+detailHeight;
  const summaryHeight=43+totalHeight+(quote.paymentOptions?7:49);
  const panelsHeight=deliveryHeight+sectionGap+summaryHeight;
@@ -858,16 +859,16 @@ function quotePages(quote,paginated,logo,marks,mobile,photos){
     y+=5+row.value.length*22;
    });
    if(quote.paymentOptions&&paymentRows.length){
-    const colWidth=inner/paymentRows.length,gridY=y+5,cardHeight=66;
+    const colWidth=inner/paymentRows.length,gridY=y+5,cardHeight=100;
     rule(margin+sectionInset,gridY-7,inner-2*sectionInset);
     paymentRows.forEach((row,index)=>{
      const x=margin+index*colWidth,center=x+colWidth/2;
      const [background,foreground]=row.payment;
      roundBox(ctx,x+4,gridY,colWidth-8,cardHeight,8,'#f8fafc',line);
-     write(row.name.toUpperCase(),center,gridY+17,{font:'bold 12px system-ui,Arial,sans-serif',color:muted,align:'center',max:colWidth-16});
-     write(row.unavailable?'No disponible':row.value[0],center,gridY+40,
-      {font:row.unavailable?'bold 15px Arial':'bold 18px Arial',color:foreground,align:'center',max:colWidth-18});
-     if(row.note)write(row.note,center,gridY+57,{font:'12px Arial',color:muted,align:'center',max:colWidth-14});
+     write(row.name.toUpperCase(),center,gridY+20,{font:'bold 12px system-ui,Arial,sans-serif',color:muted,align:'center',max:colWidth-16});
+     write(row.value[0],center,gridY+47,{font:'bold 18px Arial',color:foreground,align:'center',max:colWidth-18});
+     if(row.unavailable)write('NO DISPONIBLE',center,gridY+69,{font:'bold 11px system-ui,Arial,sans-serif',color:foreground,align:'center',max:colWidth-14});
+     if(row.note)write(row.note,center,gridY+(row.unavailable?88:57),{font:row.unavailable?'9px Arial':'12px Arial',color:muted,align:'center',max:colWidth-14});
     });
     y=gridY+cardHeight;
    }
