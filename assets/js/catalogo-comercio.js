@@ -335,7 +335,7 @@ function handlePhotoError(img,p){
   img.replaceWith(placeholder);
  };
 }
-function photoMarkup(p){return p.photo?'<img class="gc-product-image" loading="lazy" decoding="async" alt="'+esc(p.name)+'" src="'+esc(p.photo)+'">'+(p.watermarked?'':watermarkMarkup('photos')):'<span class="noimg">📦<br>Imagen no disponible</span>';}
+function photoMarkup(p){return p.photo?'<img class="gc-product-image" data-gc-watermark-target="'+(p.watermarked?'false':'true')+'" loading="lazy" decoding="async" alt="'+esc(p.name)+'" src="'+esc(p.photo)+'">'+(p.watermarked?'':watermarkMarkup('photos')):'<span class="noimg">📦<br>Imagen no disponible</span>';}
  function productPhotos(p){return Array.from(new Set([p&&p.photo].concat(Array.isArray(p&&p.images)?p.images:[]).map(cleanUrl).filter(Boolean))).slice(0,7)}
  function productGalleryMarkup(p,photos){
   var image=photoMarkup(Object.assign({},p,{photo:photos[0]||p.photo})).replace('loading="lazy"','loading="eager"');
@@ -1467,8 +1467,10 @@ function updateStore(next){
  try{localStorage.setItem('gc-mark-config',JSON.stringify({watermark:store.watermark,logo:store.logo}));}catch(error){}
  if(oldMark===JSON.stringify([store.watermark,store.logo]))return;
  document.querySelectorAll('.photo,.gc-detail-image,.gc-combo-photo').forEach(function(frame){
+  var image=frame.querySelector('.gc-product-image');
+  if(!image||image.dataset.gcWatermarkTarget!=='true')return;
   frame.querySelector('.gc-watermark')?.remove();
-  if(frame.querySelector('.gc-product-image'))frame.insertAdjacentHTML('beforeend',watermarkMarkup('photos'));
+  frame.insertAdjacentHTML('beforeend',watermarkMarkup('photos'));
  });
 }
 async function fetchLive(url,first){
