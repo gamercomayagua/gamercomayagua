@@ -101,8 +101,8 @@ function markPhoto(ctx,marks,area){
   ctx.rotate(parseFloat(style.getPropertyValue('--mark-turn'))*Math.PI/180);
   if(image)picture(ctx,image,-size/2,top,size,imageHeight);
   if(text.length&&font){ctx.font='900 '+font+'px '+(style.getPropertyValue('--mark-font')||'system-ui');ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.085);ctx.strokeStyle=root.style.getPropertyValue('--mark-outline').trim()||'rgba(62,18,32,.92)';ctx.shadowColor='rgba(10,18,34,.34)';ctx.shadowBlur=font*.08;ctx.shadowOffsetY=font*.025;
-   const markColor=root.style.getPropertyValue('--mark-color').trim()||'#f0bdca';
+   ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.085);ctx.strokeStyle=root.style.getPropertyValue('--mark-outline').trim()||'rgba(255,255,255,.9)';ctx.shadowColor='rgba(10,18,34,.34)';ctx.shadowBlur=font*.08;ctx.shadowOffsetY=font*.025;
+   const markColor=root.style.getPropertyValue('--mark-color').trim()||'#26384f';
    text.forEach((line,i)=>{const y=top+imageHeight+gap+font*1.08*(i+.5);ctx.strokeText(line,0,y,size);ctx.fillStyle=markColor;ctx.fillText(line,0,y,size);});
   }
   ctx.restore();
