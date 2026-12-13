@@ -519,7 +519,7 @@ body { background:var(--bg); }
  text-align:left;
 }
 #dialog .gc-detail-menu .gc-download-all {
- background:#a52242;border-color:#a52242;color:#fff;
+ background:#a52242!important;border-color:#a52242!important;color:#fff!important;
  box-shadow:0 3px 10px #a5224222;
 }
 #dialog .gc-detail-menu .gc-download-all svg {flex:none;color:#fff}
