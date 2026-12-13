@@ -478,12 +478,14 @@ function searchScore(p,words,key){
  if(!entry){
   var name=norm(p.name),codes=[p.sku,p.code,p.ref].map(searchKey),taxonomy=norm([categoryName(p),subcategoryName(p),p.category,p.subcategory].join(' '));
   var nameWords=name.split(' ');
-  entry={name:name,nameWords:nameWords,codes:codes,taxonomy:taxonomy};
+  entry={name:name,nameCompact:compact(name),nameWords:nameWords,codes:codes,taxonomy:taxonomy};
   searchIndex.set(p,entry);
  }
  if(entry.name===norm(key)||entry.codes.includes(searchKey(key)))return 5;
+ var compactQuery=compact(key);
+ if(compactQuery&&entry.nameCompact.includes(compactQuery))return 5;
  if(entry.name.startsWith(norm(key)+' '))return 4;
- if(words.every(function(word){return entry.nameWords.includes(word);}))return 3;
+ if(words.every(function(word){return entry.nameWords.some(function(nameWord){return nameWord===word||(word.length>=2&&nameWord.startsWith(word));});}))return 3;
  if(words.every(function(word){return entry.taxonomy.split(' ').includes(word);}))return 1;
  return 0;
 }
@@ -525,7 +527,7 @@ function applySearch(){
 function selectCategory(){var select=$('category'),value=select.value,choices=[...new Set(all.map(categoryName).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'es');});storeCategoryKeys=new Set(choices.map(categoryKey));select.replaceChildren(new Option('Todas las categorías',''));choices.forEach(function(x){select.add(new Option(x,x));});if(value&&!choices.includes(value)&&all.some(function(p){return categoryMatches(p,value);}))select.add(new Option(value,value));select.value=Array.from(select.options).some(function(option){return option.value===value;})?value:'';}
 function filter(reset){
 var q=$('search').value.trim(),words=searchWords(q),key=words.join(''),cat=$('category').value,sort=$('sort').value,scores=new Map();
-var sub=syncSubcategories(cat),intent=searchSubcategory(words),categoryIntent=searchCategoryIntent(words);
+var sub=syncSubcategories(cat),intent=searchSubcategory(words);
 if(intent){words=words.filter(function(word){return !intent[2].test(word);});key=words.join('');}
 listed=all.filter(function(p){
  if((!showSoldOut&&p.soldOut)||(onlyNew&&!recentProductIds.has(p.id))||(onlyCombos&&(!p.own||norm(p.category)!=='combos'||p.soldOut))||(onlyOwn&&!p.own)||(onlyPromos&&(!p.promotion||p.soldOut))||(onlyAvailable&&(p.soldOut||!confirmedStock(p)))||(cat&&!categoryMatches(p,cat)))return false;
