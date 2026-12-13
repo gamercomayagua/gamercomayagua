@@ -1547,11 +1547,12 @@ async function init(){
   (Array.isArray(data.manualPrices)?data.manualPrices:[]).forEach(function(item){
    if(item&&/^[\w-]{1,80}$/.test(item.id)&&wholePrice(item.price))manualSupplierPrices[item.id]=item;
   });
+  if(supplier.length){supplier=prepare(supplier);updateCatalog();}
  }).catch(function(){}):Promise.resolve();
  var codesSnapshot=fetch('data/codigos-productos.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Códigos no disponibles');
   return response.json();
- }).then(async function(data){Object.assign(productCodes,data);await pricingPolicy;comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
+ }).then(function(data){Object.assign(productCodes,data);comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
  var ownSnapshot=fetch('data/productos-propios.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Copia de productos propios no disponible');
   return response.json();
@@ -1607,7 +1608,7 @@ async function init(){
   if(!response.ok)throw Error('Inventario no disponible');
   return response.json();
  }).then(function(data){supplierStockSnapshot=data;}).catch(function(){});
- var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot,pricingPolicy]).then(function([rows]){
+ var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot]).then(function([rows]){
   supplier=prepare(rows);updateCatalog();
   $('syncStatus').textContent='Catálogo Gamer Comayagua · existencias según última verificación';
  }).catch(function(e){console.error(e);if(!all.length)$('resultCount').textContent='Catálogo no disponible';});
