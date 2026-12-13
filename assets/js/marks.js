@@ -99,7 +99,7 @@
     const left = 3 + (94 - groupW) * placeX;
     const top = 3 + (94 - groupH) * placeY;
     const fontSize = number(settings.fontSize, 0, 1200, 24);
-    const maxFont = settings.fontSize == null ? 40 : Math.min(160, Math.max(1, fontSize));
+    const maxFont = 1200;
     const marks = Array.from({length: count}, (_, index) => {
       const row = Math.floor(index / columns);
       const rowCount = Math.min(columns, count - row * columns);
@@ -108,7 +108,7 @@
       const unit = Math.min(size, cellW * .89, cellH * .89) / rotationFit;
       const combined = image && label ? ' gc-mark-combined' : '';
       const font = label ? unit * label.scale : unit * .18;
-      const relativeFont = settings.fontSize == null ? font : Math.min(font, Math.max(1, fontSize));
+      const relativeFont = settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 100 / 360));
       return '<div class="gc-mark' + combined + '" style="left:' + x + '%;top:' + y +
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
