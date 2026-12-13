@@ -4,7 +4,7 @@
 .gc-watermark{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size;z-index:1}
 .gc-watermark .gc-mark{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15em;transform:translate(-50%,-50%) rotate(var(--mark-turn));text-align:center;line-height:1.1}
 .gc-watermark .gc-mark img{display:block;width:100%;height:auto;max-height:100%;margin:0;padding:0;object-fit:contain}
-.gc-watermark .gc-mark-text{color:#a52242;-webkit-text-stroke:.045em rgba(255,255,255,.78);paint-order:stroke fill;text-shadow:0 1px 2px rgba(10,18,34,.32);font-size:inherit;max-width:100%;font-weight:800;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.018em;flex:none;line-height:1.12}
+.gc-watermark .gc-mark-text{color:var(--mark-color,#e4eaf2);-webkit-text-stroke:.07em rgba(24,39,61,.72);paint-order:stroke fill;text-shadow:0 1px 2px rgba(10,18,34,.22);font-size:inherit;max-width:100%;font-weight:800;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.018em;flex:none;line-height:1.12}
 .gc-watermark .gc-mark-line{display:block;white-space:nowrap}
 .gc-watermark .gc-mark-combined img{max-height:52%;width:75%;flex-shrink:1}
 `;
@@ -111,7 +111,7 @@
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
     }).join('');
-    return '<div class="gc-watermark" aria-hidden="true" style="opacity:' + opacity + ';color:' + color + '">' + marks + '</div>';
+    return '<div class="gc-watermark" aria-hidden="true" style="opacity:' + opacity + ';color:#e4eaf2;--mark-color:#e4eaf2">' + marks + '</div>';
   }
   function applyStyles() {
     if (document.getElementById('gc-mark-styles')) return;
