@@ -535,6 +535,46 @@ function open(options){
  const parent=root.parentElement?.parentElement;
  if(parent)observer.observe(parent,{childList:true,subtree:true});
 }
+
+function zipCrc32(bytes){
+ let crc=0xffffffff;
+ for(let i=0;i<bytes.length;i++){crc^=bytes[i];for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+ return (crc^0xffffffff)>>>0;
+}
+function zipStored(entries){
+ const encoder=new TextEncoder(),local=[],central=[];let offset=0,centralSize=0;
+ for(const entry of entries){
+  const name=encoder.encode(entry.name),data=entry.data,crc=zipCrc32(data);
+  const file=new Uint8Array(30+name.length),f=new DataView(file.buffer);
+  f.setUint32(0,0x04034b50,true);f.setUint16(4,20,true);f.setUint16(6,0x0800,true);f.setUint16(8,0,true);f.setUint16(10,0,true);f.setUint16(12,0x0021,true);
+  f.setUint32(14,crc,true);f.setUint32(18,data.length,true);f.setUint32(22,data.length,true);f.setUint16(26,name.length,true);f.setUint16(28,0,true);file.set(name,30);
+  local.push(file,data);
+  const directory=new Uint8Array(46+name.length),d=new DataView(directory.buffer);
+  d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(10,0,true);d.setUint16(12,0,true);d.setUint16(14,0x0021,true);
+  d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint16(30,0,true);d.setUint16(32,0,true);d.setUint16(34,0,true);d.setUint16(36,0,true);d.setUint32(38,0,true);d.setUint32(42,offset,true);directory.set(name,46);
+  central.push(directory);centralSize+=directory.length;offset+=file.length+data.length;
+ }
+ const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(4,0,true);e.setUint16(6,0,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);e.setUint16(20,0,true);
+ return new Blob([...local,...central,end],{type:'application/zip'});
+}
+async function downloadProductImages(product,options){
+ const sources=Array.from(new Set([product.photo].concat(Array.isArray(product.images)?product.images:[]).filter(Boolean))).slice(0,7);
+ if(!sources.length)throw Error('Este producto no tiene imágenes para descargar.');
+ const marks=await markAssets({...options.watermark,enabled:true},options.logo);
+ const rows=await Promise.all(sources.map(async(source,index)=>{
+  const photo=await productImage(source);if(!photo)return null;
+  const scale=Math.min(1,1600/Math.max(photo.naturalWidth,photo.naturalHeight));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(photo.naturalWidth*scale));canvas.height=Math.max(1,Math.round(photo.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');picture(ctx,photo,0,0,canvas.width,canvas.height);markPhoto(ctx,marks,{x:0,y:0,w:canvas.width,h:canvas.height});
+  const image=await blob(canvas,'image/png'),data=new Uint8Array(await image.arrayBuffer());canvas.width=canvas.height=1;
+  return {name:String(index+1).padStart(2,'0')+'-'+clean(product.name)+'-'+String(index+1).padStart(2,'0')+'.png',data:data};
+ }));
+ const files=rows.filter(Boolean);
+ if(!files.length)throw Error('No se pudieron abrir las fotos para la descarga.');
+ saveFile(new File([zipStored(files)],clean(product.name)+'-todas-las-imagenes.zip',{type:'application/zip'}));
+ return {count:files.length,total:sources.length};
+}
+
 async function downloadProduct(product,options){
  const {canvas,missing}=options.format?await drawMarketplaceProduct(options,product,options.format==='foto'):await drawVerticalProduct({...options,title:product.name,prices:true},product);
  try{
@@ -753,5 +793,5 @@ function saveFile(file){
  link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-window.GC_EXPORT={open,downloadProduct,exportPhotoUrl,quoteFile,quotePreview,saveFile};
+window.GC_EXPORT={open,downloadProduct,downloadProductImages,exportPhotoUrl,quoteFile,quotePreview,saveFile};
 })();
