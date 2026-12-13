@@ -760,17 +760,9 @@ function quotePages(quote,paginated,logo,marks,mobile){
 }
 async function quoteCanvases(quote,paginated,layout){
  const logoPath=quote.branding?.logo||new URL('assets/logo-gamer-comayagua.webp',location.href).href;
- let settings=quote.branding?.watermark;
- if(!settings){
-  settings=window.GC_BOOT_WATERMARK;
-  try{settings=JSON.parse(localStorage.getItem('gc-mark-config')||'null')?.watermark||settings;}catch(error){}
- }
- const [logo,marks]=await Promise.all([
-  loadImage(logoPath),
-  settings?.quotes!==false?markAssets(settings,logoPath):null
- ]);
+ const logo=await loadImage(logoPath);
  const mobile=layout==='mobile';
- return quotePages(quote,paginated||mobile,logo,marks,mobile);
+ return quotePages(quote,paginated||mobile,logo,null,mobile);
 }
 async function quotePreview(quote,format,layout){
  const mobile=format.startsWith('mobile-');
