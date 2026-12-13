@@ -459,3 +459,44 @@ body { background:var(--bg); }
  background:#fff;
  color:var(--ink);
 }
+
+/* Navegación tipo app para teléfonos */
+.gc-mobile-app-nav{display:none}
+@media(max-width:650px){
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+ .top.gc-header .gc-header-layout{grid-template-columns:minmax(0,1fr);min-height:60px;padding:7px 14px}
+ .top.gc-header .brand{gap:9px}
+ .top.gc-header .logo,.top.gc-header .logo img{width:40px;height:40px;border-radius:12px}
+ .top.gc-header .gc-brand-copy strong{font-size:.95rem}
+ .top.gc-header .gc-brand-copy small{display:block;font-size:.63rem;color:#718096}
+ .top.gc-header .gc-primary-nav,.top.gc-header #cartTop{display:none!important}
+ .gc-mobile-app-nav{
+  position:fixed;z-index:50;inset-inline:0;bottom:0;display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  border-top:1px solid #e3e8ef;background:rgba(255,255,255,.96);
+  box-shadow:0 -8px 24px #14213a16;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+ }
+ .gc-app-tab{
+  position:relative;display:grid;grid-template-rows:28px 12px;align-content:center;justify-items:center;
+  min-width:0;min-height:53px;padding:3px 1px;border:1px solid transparent;border-radius:13px;
+  background:transparent;color:#6b778c;text-decoration:none;font:700 9px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent
+ }
+ .gc-app-icon{display:grid;place-items:center;width:29px;height:28px;border-radius:10px;color:inherit;transition:background .16s,color .16s}
+ .gc-app-icon svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .gc-app-label{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .gc-mobile-app-nav a[aria-current="page"]{background:#fff0f2;color:#a51e3c}
+ .gc-mobile-app-nav a[aria-current="page"] .gc-app-icon{background:#f8dfe5;color:#a51e3c}
+ #cartFloat.gc-app-quote{position:relative!important;inset:auto!important;display:grid!important;grid-template-rows:28px 12px!important;justify-items:center;align-content:center;gap:0;width:100%;min-height:53px;margin:0;padding:3px 1px!important;border:1px solid transparent!important;border-radius:13px!important;background:transparent!important;box-shadow:none!important;color:#6b778c!important;font:700 9px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif!important}
+ #cartFloat.gc-app-quote .gc-app-icon{background:#172743;color:#fff;width:31px}
+ #cartFloat.gc-app-quote .gc-app-count{position:absolute;top:1px;right:calc(50% - 22px);display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border:2px solid #fff;border-radius:999px;background:#c32140;color:#fff;font-size:8px;font-weight:800;line-height:1}
+ #buscar-productos{scroll-margin-top:72px}
+}
+@media(max-width:370px){
+ .gc-mobile-app-nav{gap:1px;padding-inline:3px}
+ .gc-app-tab,#cartFloat.gc-app-quote{font-size:8px!important}
+ .gc-app-icon{width:27px}
+}
+@media(prefers-reduced-motion:reduce){.gc-app-icon{transition:none}}
