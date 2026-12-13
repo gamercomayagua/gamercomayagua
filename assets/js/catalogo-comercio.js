@@ -826,7 +826,7 @@ function quoteDocument(items,q,customer,draft){
  if(payMode==='cod')totals.push(['Comisión de pago',money(q.codFee)],['Anticipo',money(q.shipping+q.codFee)],['Saldo al recibir',money(q.subtotal)]);
  return {reference:draft.reference,
   date:new Intl.DateTimeFormat('es-HN',{timeZone:'America/Tegucigalpa',dateStyle:'medium',timeStyle:'short'}).format(now),
-  items:items.map(function(item){return [item.p.name,item.qty+' × '+money(item.p.price),money(Math.round(item.p.price*100)*item.qty/100)];}),
+  items:items.map(function(item){return [item.p.name,item.qty+' × '+money(item.p.price),money(Math.round(item.p.price*100)*item.qty/100),item.p.photo||item.p.images?.[0]||''];}),
   details:details.filter(function(field){return field[1];}),totals:totals,paymentOptions:payMode==='all',total:payMode==='all'?'':paymentAmount(q.prices[payMode],payMode)};
 }
 function whatsappCustomerPhone(raw){
