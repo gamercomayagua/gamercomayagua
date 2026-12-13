@@ -5,7 +5,7 @@
 .gc-watermark{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size;z-index:1}
 .gc-watermark .gc-mark{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15em;transform:translate(-50%,-50%) rotate(var(--mark-turn));text-align:center;line-height:1.1}
 .gc-watermark .gc-mark img{display:block;width:100%;height:auto;max-height:100%;margin:0;padding:0;object-fit:contain}
-.gc-watermark .gc-mark-text{display:block;text-align:center;color:var(--mark-color,#26384f);-webkit-text-stroke:.035em var(--mark-outline,rgba(255,255,255,.92));paint-order:stroke fill;text-shadow:0 1px 1px rgba(15,23,42,.16);font-size:inherit;max-width:100%;font-weight:700;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.005em;flex:none;line-height:var(--mark-leading,1.15)}
+.gc-watermark .gc-mark-text{display:block;text-align:center;color:var(--mark-color,#26384f);-webkit-text-stroke:.04em var(--mark-outline,rgba(255,255,255,.92));paint-order:stroke fill;text-shadow:none;font-size:inherit;max-width:100%;font-weight:700;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.005em;flex:none;line-height:var(--mark-leading,1.15)}
 .gc-watermark .gc-mark-line{display:block;white-space:nowrap}
 .gc-watermark .gc-mark-line.gc-mark-paragraph{margin-top:var(--mark-paragraph-gap,.4em)}
 .gc-watermark .gc-mark-combined img{max-height:52%;width:75%;flex-shrink:1}
@@ -96,19 +96,19 @@
     const configuredText = String(settings.text || '').slice(0, 100).trim();
     // Complete the shortened value returned by the older public connector.
     const text = /^gamer$/i.test(configuredText) ? 'Gamer Comayagua 3151-7755' : configuredText || 'Gamer Comayagua 3151-7755';
-    const color = '#3f5268';
+    const color = '#243a52';
     const mode = settings.mode || 'image';
     const image = mode === 'text' ? '' : (settings.image && imageUrl(settings.image));
     const fontFamily = Object.prototype.hasOwnProperty.call(fonts, settings.font) ? fonts[settings.font] : 'system-ui, sans-serif';
     const lineSpacing = number(settings.lineSpacing, .8, 2, 1.15);
     const paragraphSpacing = number(settings.paragraphSpacing, 0, 2, .4);
-    const label = fitLabel(text, Boolean(image), fontFamily, lineSpacing, paragraphSpacing);
+    const label = mode==='image' && image && !configuredText ? null : fitLabel(text, Boolean(image), fontFamily, lineSpacing, paragraphSpacing);
     if (!image && !label) return '';
     const content = (image ? '<img src="' + escape(image) + '" alt="">' : '') + (label ? label.html : '');
     const columns = settings.layout === 'row' ? count : settings.layout === 'column' ? 1 : Math.ceil(Math.sqrt(count));
     const rows = Math.ceil(count / columns);
     const cellW = Math.min(size + 5, 94 / columns);
-    const cellH = Math.min(size + 5, 94 / rows);
+    const cellH = Math.min(size + (rows === 2 ? 13 : 5), 94 / rows);
     const groupW = cellW * columns;
     const groupH = cellH * rows;
     const left = 3 + (94 - groupW) * placeX;
