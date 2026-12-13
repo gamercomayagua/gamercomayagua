@@ -380,6 +380,8 @@ function open(options){
  <button id="gcExportFull" class="btn red" type="button" hidden disabled>Descargar catálogo completo</button>
  <button id="gcExportCancel" class="btn outline" type="button" hidden>Cancelar preparación</button>
  <button id="gcExportOriginal" class="btn outline" type="button" hidden>Imprimir con fotos originales</button>
+ <button id="gcExportWhatsapp" class="btn outline" type="button" hidden>Copiar texto para WhatsApp</button>
+ <button id="gcExportFacebook" class="btn outline" type="button" hidden>Copiar descripción de Facebook</button>
  <a id="gcExportPdfLink" class="btn red" hidden>Descargar PDF</a>
  <button id="gcExportShare" class="btn outline" type="button" hidden>Compartir archivo</button>
  <a id="gcExportView" class="btn outline" target="_blank" rel="noopener" hidden>Abrir PNG</a>
@@ -390,7 +392,7 @@ function open(options){
  const png=$('Png'),pdf=$('Pdf'),pdfLink=$('PdfLink'),share=$('Share'),view=$('View');
  const categoryMode=options.source==='category',single=options.source==='product';
  root.querySelector('h2').textContent=single?'Ficha para compartir':categoryMode?'Catálogo para compartir':'Catálogo de productos seleccionados';
- $('Group').hidden=!categoryMode;$('CoverField').hidden=single;$('Copy').hidden=!categoryMode;full.hidden=single;
+ $('Group').hidden=!categoryMode;$('CoverField').hidden=single;$('Copy').hidden=!categoryMode;full.hidden=single;$('Whatsapp').hidden=!single;$('Facebook').hidden=!single;
  if(categoryMode){
   source.add(new Option('Catálogo completo','all'));
   source.add(new Option(options.query?'Resultados de «'+options.query+'»':'Resultados actuales','result'));
@@ -526,6 +528,29 @@ function open(options){
  page.onchange=()=>refresh(false);
  ['Size','Prices','Cover','Mark'].forEach(id=>$(id).onchange=()=>refresh());
  title.oninput=()=>{clearTimeout(requestTimer);++version;clearLinks();requestTimer=setTimeout(()=>refresh(false),280);};
+  function captionPrice(product){return 'L '+new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(product.price)||0)}
+ function productDescription(product){
+  const raw=product.description||product.descripcion||product.shortDescription||product.details||product.detalle||'';
+  return String(raw).replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\\s+/g,' ').trim().slice(0,260);
+ }
+ function socialCaption(product,facebook){
+  const name=String(product.name||options.title||'Producto').trim();
+  const description=productDescription(product);
+  const stock=product.stock!=null&&!product.soldOut?'Disponible: '+product.stock:'';
+  const phone=options.phone?'WhatsApp: +'+String(options.phone).replace(/\\D/g,''):'';
+  if(facebook)return ['🛍️ '+name,description,'Precio: '+captionPrice(product),stock,phone].filter(Boolean).join('\\n');
+  return [name,description,'*Precio: '+captionPrice(product)+'*',stock,phone].filter(Boolean).join('\\n');
+ }
+ async function copyCaption(product,facebook){
+  const text=socialCaption(product,facebook);
+  try{
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
+   else throw Error('clipboard unavailable');
+   status.textContent=facebook?'Descripción lista; pégala en Facebook.':'Texto listo; pégalo en WhatsApp.';
+  }catch(error){window.prompt(facebook?'Copiá esta descripción para Facebook':'Copiá este texto para WhatsApp',text);}
+ }
+ $('Whatsapp').onclick=()=>{const product=plan[Number(page.value)||0]?.[0];if(product)copyCaption(product,false)};
+ $('Facebook').onclick=()=>{const product=plan[Number(page.value)||0]?.[0];if(product)copyCaption(product,true)};
  title.value=titleFor();options.show(root);refresh();
  const observer=new MutationObserver(()=>{
   if(!root.isConnected||!root.closest('.dialog')?.classList.contains('open')){
