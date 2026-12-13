@@ -545,7 +545,7 @@ function open(options){
   const digits=String(options.phone||'').replace(/\D/g,'');
   const phone=digits?'📲 Pedidos: +'+(digits.length===11&&digits.startsWith('504')?digits.slice(0,3)+' '+digits.slice(3,7)+'-'+digits.slice(7):digits):'';
   const parts=facebook?['🛍️ '+name,description,'Precio: '+captionPrice(product),stock,phone]:['🛒 *'+name+'*',description,'*Precio: '+captionPrice(product)+'*',stock,phone];
-  return parts.filter(Boolean).join('\n\n');
+  return parts.filter(Boolean).join('\n');
  }
  async function copyCaption(product,facebook){
   const text=socialCaption(product,facebook);
