@@ -590,7 +590,7 @@ async function downloadProduct(product,options){
  }finally{canvas.width=canvas.height=1;}
 }
 function mobileQuotePages(quote,logo,photos){
- const width=540,height=960,margin=24,inner=492,right=516;
+ const width=540,maxHeight=960,margin=24,inner=492,right=516;
  const ink='#17243a',muted='#596a7f',line='#dce4ee',red='#a6203a';
  const measure=document.createElement('canvas').getContext('2d');
  function wrapped(value,font,max,limit){measure.font=font;return lines(measure,value,max,limit);}
@@ -610,8 +610,8 @@ function mobileQuotePages(quote,logo,photos){
  const totals=quote.totals.map(([name,value,note])=>({name,value,note,payment:quote.paymentOptions&&paymentColors[name],unavailable:value==='NO DISPONIBLE'}));
  const paymentRows=totals.filter(row=>row.payment),regularTotals=totals.filter(row=>!row.payment);
  const totalsHeight=30+(quote.paymentOptions?regularTotals.length*22+(paymentRows.length?68:0):totals.reduce((sum,row)=>sum+(row.payment?(row.note?38:27):22),0)+42);
- const footerY=height-48,tableTop=133,tableHeader=28,rowsTop=tableTop+tableHeader;
- const availableRows=Math.max(36,footerY-18-(rowsTop+deliveryHeight+10+totalsHeight+12));
+ const tableTop=133,tableHeader=28,rowsTop=tableTop+tableHeader,footerLimit=maxHeight-48;
+ const availableRows=Math.max(36,footerLimit-18-(rowsTop+deliveryHeight+10+totalsHeight+12));
  const rowBudget=Math.min(62,availableRows/Math.max(1,itemCount));
  const fontSize=itemCount>13?9:itemCount>9?10:11;
  const maxLines=itemCount>10?1:2;
@@ -622,6 +622,10 @@ function mobileQuotePages(quote,logo,photos){
   const height=Math.max(Math.min(itemCount>10?34:62,rowBudget),Math.min(rowBudget,nameLines.length*(fontSize+2)+20));
   return {nameLines,quantity,unitPrice,amount,photo:photos[index]||null,height};
  });
+ const rowsHeight=rows.reduce((sum,row)=>sum+row.height,0);
+ const summaryBottom=rowsTop+rowsHeight+8+deliveryHeight+8+totalsHeight;
+ const footerY=summaryBottom+16;
+ const height=Math.min(maxHeight,Math.max(320,footerY+32));
  const output=document.createElement('canvas');output.width=width*2;output.height=height*2;
  const ctx=output.getContext('2d');ctx.scale(2,2);
  function write(text,x,y,font,color=ink,align='left',max){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(String(text||''),x,y,max);}
@@ -635,7 +639,12 @@ function mobileQuotePages(quote,logo,photos){
  write(quote.reference,right,28,'700 10px system-ui,Arial,sans-serif',ink,'right',240);
  write(quote.date,right,45,'11px system-ui,Arial,sans-serif',muted,'right',240);
  rule(64);
- if(logo){ctx.save();ctx.globalAlpha=.025;ctx.filter='grayscale(1)';picture(ctx,logo,106,265,328,328);ctx.filter='none';ctx.restore();}
+ if(logo){
+  ctx.save();
+  const markHeight=Math.min(210,Math.max(72,summaryBottom-tableTop-60));
+  const markY=tableTop+42+Math.max(0,(summaryBottom-tableTop-60-markHeight)/2);
+  ctx.globalAlpha=.025;ctx.filter='grayscale(1)';picture(ctx,logo,margin+(inner-250)/2,markY,250,markHeight);ctx.filter='none';ctx.restore();
+ }
  write('Cotización',margin,96,'700 22px system-ui,Arial,sans-serif');
  write(itemCount+' '+(itemCount===1?'artículo':'artículos'),right,95,'600 11px system-ui,Arial,sans-serif',muted,'right');
  roundBox(ctx,margin,tableTop,inner,tableHeader,6,'#edf2f8');
