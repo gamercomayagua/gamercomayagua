@@ -2103,3 +2103,8 @@ footer.gc-store-footer {
 .gc-download-all{background:#e9f3f6!important;border-color:#bfdde2!important;color:#0b6173!important;font-weight:850}
 .gc-download-all small{color:#527481}
 @media(max-width:650px){.gc-gallery-arrow{width:34px;height:34px}.gc-gallery-thumb{flex-basis:57px;width:57px;height:57px}}
+
+/* Keep the product tools centered in desktop and mobile product dialogs. */
+#dialog .gc-fixed-product > .gc-detail-menu{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;margin:0;border-block:0;border-top:1px solid #dce4ee;padding:10px 16px;background:#fff}
+#dialog .gc-fixed-product > .gc-detail-menu > .gc-detail-primary{display:flex;width:100%;justify-content:center;margin:0}
+#dialog .gc-fixed-product .gc-detail-options-toggle{display:flex;width:min(100%,520px);min-height:54px;margin:0 auto;align-items:center;justify-content:center;text-align:center}
