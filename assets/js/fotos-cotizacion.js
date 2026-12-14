@@ -10,32 +10,26 @@
   const format=summary.querySelector('#gcPreviewFormat');
   if(!preview||!format)return;
 
-  const label=document.createElement('label');
-  label.className='gc-quote-layout';
-  label.textContent='Diseño del documento';
-  const select=document.createElement('select');
+  const label=document.createElement('fieldset');
+  label.className='gc-design';
+  label.innerHTML='<legend>Diseño del documento</legend><button type="button" data-shape="normal"><i aria-hidden="true"></i><b>Carta</b><small>Tabla para imprimir</small></button><button type="button" data-shape="mobile"><i aria-hidden="true"></i><b>Móvil</b><small>Fotos y precios grandes</small></button>';
+  const select=document.createElement('input');
+  select.type='hidden';
   select.id='gcQuoteLayout';
-  select.add(new Option('Normal · ancho Carta','normal'));
-  select.add(new Option('Móvil · ancho compacto','mobile'));
-  select.value=layout;
   label.append(select);
   preview.before(label);
-
-  function configureFormat(){
-   for(const option of format.options){
-    const kind=option.text.toLowerCase();
-    option.value=(layout==='mobile'?'mobile-':'')+kind;
-   }
-   format.value=(layout==='mobile'?'mobile-':'')+previewKind;
+  function update(){
+   select.value=layout;
+   for(const button of label.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.shape===layout));
+   preview.dataset.shape=layout;
+   format.value=previewKind;
   }
-
-  configureFormat();
-  format.addEventListener('change',()=>{
-   previewKind=format.value.replace('mobile-','');
-  });
-  select.addEventListener('change',()=>{
-   layout=select.value;
-   configureFormat();
+  update();
+  format.addEventListener('change',()=>{previewKind=format.value;});
+  label.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+   layout=button.dataset.shape;
+   update();
+   preview.open=true;
    format.dispatchEvent(new Event('change'));
   });
  }

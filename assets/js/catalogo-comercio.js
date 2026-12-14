@@ -1488,7 +1488,8 @@ function updateQuoteOutputs(result){
  setWhatsAppState(quote);
  exportButtons.forEach(function(button){button.disabled=exportBusy||!quote;});
 
- var key=quote&&previewDetails.open?JSON.stringify([quote,previewFormat.value]):null;
+ var layout=root.querySelector('#gcQuoteLayout')?.value||'normal';
+ var key=quote&&previewDetails.open?JSON.stringify([quote,previewFormat.value,layout]):null;
  if(key===previewKey){
   if(!quote)previewStatus.textContent='Completá los datos válidos para ver tu cotización.';
   return;
@@ -1506,7 +1507,7 @@ function updateQuoteOutputs(result){
  previewStatus.textContent='Actualizando vista previa…';
  previewTimer=setTimeout(async function(){
   try{
-   var canvases=await window.GC_EXPORT.quotePreview(quote,format);
+   var canvases=await window.GC_EXPORT.quotePreview(quote,format,layout);
    if(version!==previewVersion||!root.isConnected||currentDialog!=='cart'){
     canvases.forEach(function(canvas){canvas.width=canvas.height=1;});return;
    }
