@@ -11,6 +11,7 @@ try{withdrawn=new Set(JSON.parse(localStorage.getItem('gc-withdrawn-v1')||'[]'))
 function stampedPhotos(p){return Array.isArray(p.stampedImages)?p.stampedImages:[];}
 var supplierStockSnapshot=null;
 var productCodes=Object.create(null);
+var fixedPrices=new Set();
 var supplierMarkup=Number(window.GC_SUPPLIER_MARKUP_FALLBACK)||0;
 var manualSupplierPrices=Object.create(null);
 var recentProductIds=new Set(), recentProductOrder=new Map();
@@ -65,6 +66,8 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var soldOut=p.soldOut===true||p.status==='AGOTADO'||(stock!==null&&stock<(p.own?1:4));
  var freeShipping=p.freeShipping===true||p.freeShipping==='SI';
  var price=wholePrice(p.price),regularPrice=wholePrice(p.regularPrice);
+ var key=p.own?'own:'+String(p.id).replace(/^propio-/,''):'supplier:'+p.id;
+ var productMarkup=fixedPrices.has(key)?0:supplierMarkup;
  var vendorPrice=!p.own&&!p.storePriceOverride?confirmedVendorPrice(productCodes[p.id]):0;
  var manualPrice=!p.own&&!p.storePriceOverride?manualSupplierPrices[p.id]:null;
  var useAdjustedPrice=vendorPrice>0&&!manualPrice;
@@ -72,7 +75,7 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
   price=wholePrice(manualPrice.price);
   regularPrice=wholePrice(manualPrice.regularPrice);
  }else if(useAdjustedPrice){
-  price=wholePrice(Math.round(vendorPrice*100)*(10000+Math.round(supplierMarkup*100))/1000000);
+  price=wholePrice(Math.round(vendorPrice*100)*(10000+Math.round(productMarkup*100))/1000000);
   regularPrice=null;
  }
  var name=norm(p.name);
@@ -82,7 +85,7 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
  var applyCableMinimum=!p.own&&!p.storePriceOverride&&!useAdjustedPrice&&!manualPrice&&cable&&price!==null&&price<290;
  if(applyCableMinimum)price=290;
  if(!useAdjustedPrice){
-  const adjust=value=>value===null?null:wholePrice(Math.round(value*100)*(10000+Math.round(supplierMarkup*100))/1000000);
+  const adjust=value=>value===null?null:wholePrice(Math.round(value*100)*(10000+Math.round(productMarkup*100))/1000000);
   price=adjust(price);regularPrice=adjust(regularPrice);
  }
  if(regularPrice!==null&&regularPrice<=price)regularPrice=null;
@@ -1657,11 +1660,12 @@ async function init(){
  applyLogo();
  var supplier=[],own=[],mirrors={},staticRows=[],pricingLoaded=false;
  // Solo datos públicos. Volver a calcular los precios a partir de las filas originales.
- var cacheKey='gc-preview-50';
+ var cacheKey='gc-preview-fixed-1';
  try{
   var cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
   if(cached&&Date.now()-cached.time<900000&&Array.isArray(cached.rows)){
    supplierMarkup=cached.markup;
+   fixedPrices=new Set(cached.excluded||[]);
    Object.assign(manualSupplierPrices,cached.manual);
    Object.assign(productCodes,cached.codes);
    supplier=prepare(cached.rows);
@@ -1677,7 +1681,7 @@ async function init(){
   var selected=rows.filter(p=>ids.has(String(p.id))).slice(0,148);
   var codes=Object.fromEntries(selected.map(p=>[p.id,productCodes[p.id]]));
   try{localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows:selected,own:ownRaw.slice(0,80),
-   codes:codes,manual:manualSupplierPrices,markup:supplierMarkup}));}catch(error){}
+   codes:codes,manual:manualSupplierPrices,excluded:Array.from(fixedPrices),markup:supplierMarkup}));}catch(error){}
  }
  function updateCatalog(){
   if(!supplier.length&&!own.length&&!catalogReady)return;
@@ -1736,6 +1740,7 @@ async function init(){
   pricingLoaded=true;
   manualSupplierPrices=Object.create(null);
   supplierMarkup=data.effectiveMarkup;
+  fixedPrices=new Set(Array.isArray(data.excluded)?data.excluded:[]);
   (Array.isArray(data.manualPrices)?data.manualPrices:[]).forEach(function(item){
    if(item&&/^[\w-]{1,80}$/.test(item.id)&&wholePrice(item.price))manualSupplierPrices[item.id]=item;
   });
