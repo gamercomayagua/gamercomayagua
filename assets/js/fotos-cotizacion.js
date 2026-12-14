@@ -1,7 +1,7 @@
 (function(){
  'use strict';
 
- let layout='normal';
+ let layout=window.matchMedia('(max-width: 680px)').matches?'mobile':'normal';
  let previewKind='pdf';
 
  function configureQuote(summary){

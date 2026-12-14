@@ -648,3 +648,55 @@ body { background:var(--bg); }
 #gcReviewBreakdown>.gc-summary-half dd{font-size:clamp(16px,4.8vw,22px);font-weight:800;color:#142941;margin:0;white-space:normal;text-align:center}
 .gc-checkout #gcCartItems .gc-quote-item img{width:clamp(60px,16vw,72px);height:clamp(60px,16vw,72px)}
 .gc-checkout #gcCartItems .gc-quote-item strong{font-size:1rem;line-height:1.3}
+
+/* Primera vista y cotización táctil */
+#products .gc-placeholder{background:white;border:1px solid #e0e6ef;border-radius:18px;padding:12px;display:grid;gap:10px}
+.gc-placeholder i,.gc-placeholder b{display:block;background:#edf1f6;border-radius:10px}
+.gc-placeholder i{aspect-ratio:1/1}
+.gc-placeholder b{height:16px;width:84%}
+.gc-placeholder b:last-child{width:48%;height:24px}
+@media(prefers-reduced-motion:no-preference){
+ .gc-placeholder i{animation:gcLoad 1.3s ease-in-out infinite alternate}
+ @keyframes gcLoad{to{background:#e0e7f1}}
+}
+#dialog .gc-item-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#dialog .gc-item-heading h3{margin:0;font-size:1.04rem}
+#gcKeepShopping{background:none;border:0;padding:8px 0;min-height:42px;color:#1e517f;font-size:.87rem;font-weight:750}
+.gc-find{margin:8px 0 12px}
+#gcCartFind,#gcCopyFallback{width:100%;min-width:0;font:inherit;font-size:16px;border:1px solid #ccd6e4;background:#f6f8fc;color:#14243c;border-radius:12px;padding:12px}
+#gcCartFind:focus{outline:2px solid #184f83;outline-offset:1px}
+#gcCartMatches:not([hidden]){border:1px solid #dce4ef;border-radius:12px;padding:5px;margin-top:6px;font-size:.88rem;max-height:34dvh;overflow:auto;overscroll-behavior:contain}
+#gcCartMatches button{display:grid;grid-template-columns:42px minmax(0,1fr) 40px;text-align:left;align-items:center;gap:10px;border:0;width:100%;padding:9px 6px;color:#14243c;background:white;font-weight:650;overflow-wrap:anywhere}
+#gcCartMatches button+button{border-top:1px solid #e5ecf3}
+#gcCartMatches button:is(:hover,:focus-visible){background:#f2f6fc}
+#gcCartMatches img{width:42px;height:42px;object-fit:contain}
+#gcCartMatches small{display:block;color:#465f7b;font-weight:500;margin-top:4px}
+#gcCartMatches b{display:grid;place-items:center;height:38px;background:#e8eff9;border-radius:50%;font-size:18px}
+#gcCartMatches button:disabled b{font-size:12px;color:#778295}
+.gc-checkout #gcCartItems .gc-item-side .qty button,.gc-checkout #gcCartItems .gc-remove-item{width:42px;min-width:42px;height:44px;touch-action:manipulation}
+.gc-checkout #gcCartItems .qty input.gc-item-quantity{min-width:0;width:38px;height:40px;background:white;border:0;border-radius:6px;text-align:center;padding:0;font-size:16px;font-weight:800;color:#112846}
+#dialog .gc-share-row{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin:14px 0 6px}
+.gc-share-row button{border:0;border-radius:12px;padding:12px 8px;min-height:48px;font-size:14px;font-weight:750;line-height:1.25}
+#gcStoreWa{background:#09724e;color:white}
+#gcCopyText{background:#e8eff8;color:#183452}
+.gc-share-row button:disabled{opacity:.5}
+#gcCopyFeedback{display:block;color:#096743;font-weight:600}
+#gcCopyFallback{min-height:125px}
+#gcItemsSection #gcClear{font-size:13px;margin-top:10px;color:#963047;border-color:#ead7dc}
+#dialog #gcCartNext{touch-action:manipulation}
+#dialog .gc-checkout [hidden]{display:none!important}
+@media(max-width:680px){
+ #dialog .gc-checkout .gc-cart-layout{padding:10px}
+ #dialog .gc-checkout .gc-cart-layout #gcItemsSection{padding:10px 12px}
+ #dialog .gc-checkout .gc-cart-head{padding-block:10px}
+ #dialog .gc-checkout .gc-quote-steps{padding-block:8px}
+ #dialog .gc-cart-fields select,#dialog .gc-customer-grid input,#dialog .gc-customer-grid select,#dialog .gc-pdf-discount input{font-size:16px;min-width:0}
+ #dialog #gcCartItems .gc-item-side{padding-left:0;gap:5px}
+ #dialog #gcCartItems .gc-line-total b{font-size:1rem}
+ #products .gc-quick-add{min-width:40px;min-height:40px;touch-action:manipulation}
+}
+@media(max-width:365px){
+ #dialog #gcCartItems .gc-item-side .qty button{width:36px;min-width:36px}
+ #dialog #gcCartItems .gc-item-side{flex-wrap:wrap}
+ #dialog .gc-cart-fields{grid-template-columns:1fr}
+}
