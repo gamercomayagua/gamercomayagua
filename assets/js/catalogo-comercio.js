@@ -927,11 +927,20 @@ function whatsappCustomerUrl(phone,message){
 }
 var bankDirectoryRequest;
 async function showBankAccounts(root,customerPhone){
+ if(root.querySelector('.gc-bank-panel'))return;
+ var pending=document.createElement('dialog');
+ pending.className='gc-bank-panel gc-bank-pending';
+ pending.innerHTML='<header><div><h2>Datos de pago</h2><p role="status">Consultando las cuentas…</p></div><form method="dialog"><button class="btn outline" aria-label="Cerrar">×</button></form></header>';
+ pending.onclose=function(){pending.remove();};
+ root.appendChild(pending);pending.showModal();
  if(!bankDirectoryRequest)bankDirectoryRequest=fetch(ownEndpoint+'?action=publicCatalog',{cache:'no-store'})
   .then(function(response){if(!response.ok)throw Error();return response.json();})
   .then(function(data){if(!data.ok||!Array.isArray(data.banks))throw Error();return data.banks;})
   .catch(function(){bankDirectoryRequest=null;return [];});
  var data=await bankDirectoryRequest;
+ bankDirectoryRequest=null;
+ if(!pending.open)return;
+ pending.close();pending.remove();
  if(!root.isConnected||root.querySelector('.gc-bank-panel'))return;
  var groups=[
   {title:'Cuentas bancarias',rows:[]},
@@ -946,7 +955,8 @@ async function showBankAccounts(root,customerPhone){
   groups[group].rows.push([label,String(item.account),key==='banpais'?'Cuenta de ahorro en lempiras':'',String(item.owner||'')]);
  }
  var banks=groups[0].rows;
- var holder=banks[0]?.[3]||'';
+ var visibleGroups=groups.filter(g=>g.rows.length);
+ var labels=['Bancos','Billeteras','Tigo Money'];
  if(!groups.some(function(group){return group.rows.length;})){
   toast('Datos de pago no disponibles. Escribinos por WhatsApp.');
   return;
@@ -962,17 +972,18 @@ async function showBankAccounts(root,customerPhone){
   var index=copyValues.push(value)-1;
   return '<button type="button" class="gc-bank-action'+(primary?' gc-bank-action-primary':'')+'" data-copy="'+index+'" aria-label="'+esc(label+' · '+context)+'">' +copyIcon+'<span>'+(short||label)+'</span></button>';
  }
- panel.innerHTML='<header><div><h2 id="gcBankHeading">Datos de pago</h2><p>Elegí tu forma de pago y copiá los datos.</p></div>'+
+ panel.innerHTML='<header><div><h2 id="gcBankHeading">Datos de pago</h2><p>Elegí un método y copiá los datos que necesitás.</p></div>'+
   '<form method="dialog"><button class="btn outline" aria-label="Cerrar datos de pago">×</button></form></header>'+
-  '<div class="gc-bank-content" id="gcBankDirectory">'+(holder?'<div class="gc-bank-holder"><div><span>Titular de las cuentas</span><strong>'+esc(holder)+'</strong></div>'+copyButton('Copiar titular',holder,'Datos de pago','Copiar',true)+'</div>':'')+
-  groups.filter(function(group){return group.rows.length;}).map(function(group){
-   return '<section class="gc-bank-group"><h3>'+group.title+'</h3><dl>'+
+  '<div class="gc-bank-content" id="gcBankDirectory">'+
+  (visibleGroups.length>1?'<div class="gc-pay-tabs" role="group" aria-label="Método de pago">'+visibleGroups.map((g,i)=>'<button type="button" data-method="'+i+'" aria-pressed="'+(i===0)+'">'+labels[groups.indexOf(g)]+'</button>').join('')+'</div>':'')+
+  visibleGroups.map(function(group,i){
+   return '<section class="gc-bank-group" data-kind="'+groups.indexOf(group)+'"'+(i?' hidden':'')+'><h3>'+group.title+'</h3><dl>'+
     group.rows.map(function(row){
      var tigo=group.title==='Tigo Money';
      var context=tigo?group.title+' · '+row[0]:row[0];
      var valueLabel=row[0]==='Kash'?'Copiar usuario':'Copiar número';
-     return '<div><dt>'+esc(row[0])+(row[2]?'<small>'+esc(row[2])+'</small>':'')+'</dt><dd class="gc-bank-account-number">'+esc(row[1])+'</dd><dd class="gc-bank-row-actions">'+
-      (group.title==='Cuentas bancarias'?copyButton('Copiar datos',accountDetails(row),context,'Copiar datos'):'')+
+     return '<div><dt>'+esc(tigo?'Tigo Money':row[0])+(row[2]?'<small>'+esc(row[2])+'</small>':'')+'</dt><dd class="gc-bank-account-number">'+esc(row[1])+'</dd>'+(row[3]?'<dd class="gc-pay-owner">'+copyButton('Copiar titular',row[3],context,esc(row[3]))+'</dd>':'')+'<dd class="gc-bank-row-actions">'+
+      (group.title==='Cuentas bancarias'?copyButton('Copiar cuenta completa',accountDetails(row)+'\n'+row[1],context,'Copiar todo'):'')+
       copyButton(valueLabel,row[1],context,'Copiar '+valueLabel.slice(7).toLowerCase(),true)+'</dd></div>';
     }).join('')+
     '</dl></section>';
@@ -1031,13 +1042,22 @@ async function showBankAccounts(root,customerPhone){
   panel.querySelector('#gcBankSendActions').hidden=!open;
   status.textContent='';
   panel.querySelector('#gcBankHeading').textContent=open?'Enviar cuentas por WhatsApp':'Datos de pago';
-  panel.querySelector('header p').textContent=open?'El número de cuenta va en un mensaje aparte.':'Elegí tu forma de pago y copiá los datos.';
+  panel.querySelector('header p').textContent=open?'El número de cuenta va en un mensaje aparte.':'Elegí un método y copiá los datos que necesitás.';
   if(open){
    resetMessages();
    phoneInput.focus();
   }else start.focus();
  }
  phoneInput.value=customerPhone||'';
+ directory.querySelectorAll('[data-method]').forEach(function(tab){
+  tab.onclick=function(){
+   directory.querySelectorAll('[data-method]').forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
+   directory.querySelectorAll('section').forEach((section,i)=>section.hidden=i!==Number(tab.dataset.method));
+   directory.scrollTop=0;
+   panel.querySelector('#gcBankListActions').hidden=directory.querySelector('section:not([hidden])').dataset.kind!=='0';
+   status.textContent='';
+  };
+ });
  start.onclick=function(){showSender(true);};
  sender.querySelector('.gc-bank-back').onclick=function(){showSender(false);};
  bankSelect.onchange=resetMessages;
@@ -1075,9 +1095,9 @@ async function showBankAccounts(root,customerPhone){
   if(!button)return;
   try{
    await navigator.clipboard.writeText(copyValues[Number(button.dataset.copy)]);
-   status.textContent='Copiado al portapapeles.';
+   status.textContent=button.getAttribute('aria-label').replace(/^Copiar /,'Copiado · ');
    var label=button.querySelector('span');
-   if(label){var original=label.textContent;label.textContent='¡Copiado!';button.disabled=true;setTimeout(function(){label.textContent=original;button.disabled=false;},1300);}
+   if(label&&!button.closest('.gc-pay-owner')){var original=label.textContent;label.textContent='¡Copiado!';button.disabled=true;setTimeout(function(){label.textContent=original;button.disabled=false;},1300);}
   }catch(error){status.textContent='Podés seleccionar los datos y copiarlos manualmente.';}
  });
  panel.addEventListener('close',function(){panel.remove();});
