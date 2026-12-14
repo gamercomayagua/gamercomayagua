@@ -1,4 +1,13 @@
-# Actualizar el administrador de Gamer Comayagua
+# Administrador de Gamer Comayagua
+
+**El administrador de producción se mantiene en Google Apps Script.** La versión 48 se publicó el 14 de diciembre de 2026. El proyecto privado contiene cotizaciones, gestión de retirados, ajustes de precios, lectura de etiquetas y control de acceso propios. No lo sobrescribas con esta carpeta. La carpeta sirve de referencia para una instalación independiente.
+
+- [Abrir el administrador](https://script.google.com/macros/s/AKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ/exec)
+- Para hacer cambios en producción, abrí el proyecto privado en [Apps Script](https://script.google.com/home) y probá la implementación de prueba. Conservá el hash del PIN y la lista privada de cuentas. El acceso requiere cuenta de Google. Si Google oculta el correo, se solicita el PIN.
+- El formulario de alta procesa imágenes en orden, lee la primera etiqueta con Drive y permite abrir la portada en Lens. La identificación visual opcional requiere GEMINI_API_KEY en las propiedades privadas del proyecto. Si se habilita, la primera imagen de cada lote con lectura activada se envía a Gemini y puede consumir cuota. Revisá los textos antes de guardar.
+- Para volver al panel anterior, seleccioná la versión 47 y restaurá el acceso Solo yo. Comprobá la URL al cambiar los permisos.
+
+## Referencia para otro proyecto
 
 El enlace de la tienda abre una implementación de Apps Script. Guardar código en GitHub no actualiza esa implementación.
 
