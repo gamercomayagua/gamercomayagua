@@ -12,7 +12,7 @@
 
   const label=document.createElement('fieldset');
   label.className='gc-design';
-  label.innerHTML='<legend>Diseño del documento</legend><button type="button" data-shape="normal"><i aria-hidden="true"></i><b>Carta</b><small>Tabla para imprimir</small></button><button type="button" data-shape="mobile"><i aria-hidden="true"></i><b>Móvil</b><small>Fotos y precios grandes</small></button>';
+  label.innerHTML='<legend>Diseño del documento</legend><button type="button" data-shape="normal"><i aria-hidden="true"></i><b>Carta</b><small>8.5 × 11 pulgadas</small></button><button type="button" data-shape="mobile"><i aria-hidden="true"></i><b>Móvil 9:16</b><small>1080 × 1920 px</small></button>';
   const select=document.createElement('input');
   select.type='hidden';
   select.id='gcQuoteLayout';

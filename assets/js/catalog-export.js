@@ -671,7 +671,7 @@ async function downloadProduct(product,options){
 }
 function mobileQuotePages(quote,logo,photos,pdf){
  // Mantener el tamaño de letra. Cada ficha es indivisible al cambiar de página.
- const width=450,left=17,right=433,inner=416,top=118,footer=64;
+ const width=450,left=17,right=433,inner=416,top=110,footer=56;
  const ink='#122541',grey='#465c76',accent='#a61940';
  const measure=document.createElement('canvas').getContext('2d');
  function wrap(value,font,width){
@@ -695,8 +695,13 @@ function mobileQuotePages(quote,logo,photos,pdf){
  const colors={'Transferencia':['#cdf3e3','#074d38'],'Tigo Money':['#ffe498','#12386a'],'Pagar al recibir':['#dceaff','#143c75']};
  const payments=quote.totals.filter(r=>quote.paymentOptions&&colors[r[0]]);
  const totals=quote.totals.filter(r=>!payments.includes(r));
- blocks.push({type:'total',totals,payments,h:60+totals.length*32+(payments.length?payments.length*80:69)});
- const limit=(pdf?1030:3900)-top-footer,pages=[{blocks:[],h:0}];
+ blocks.push({type:'total',totals,payments,h:55+totals.length*28+(payments.length?payments.length*70:69)});
+ const compact=blocks.reduce((sum,b)=>sum+b.h,0)>800-top-footer;
+ if(compact){
+  blocks.at(-1).h-=payments.length*14+totals.length*3;
+  if(details.length)blocks.at(-2).h-=details.length*3;
+ }
+ const limit=800-top-footer,pages=[{blocks:[],h:0}];
  for(const block of blocks){
   let page=pages.at(-1);
   if(page.blocks.length&&page.h+block.h>limit){
@@ -708,9 +713,9 @@ function mobileQuotePages(quote,logo,photos,pdf){
   page.blocks.push(block);page.h+=block.h;
  }
  return pages.map((page,n)=>{
-  const canvas=document.createElement('canvas'),height=top+page.h+footer;
-  canvas.width=width*2;canvas.height=height*2;
-  const c=canvas.getContext('2d');c.scale(2,2);
+  const canvas=document.createElement('canvas'),height=800;
+  canvas.width=1080;canvas.height=1920;
+  const c=canvas.getContext('2d');c.scale(2.4,2.4);
   function text(value,x,y,font,color=ink,align='left',max=inner){
    c.fillStyle=color;c.font=font;c.textAlign=align;c.textBaseline='middle';c.fillText(String(value),x,y,max);
   }
@@ -722,8 +727,19 @@ function mobileQuotePages(quote,logo,photos,pdf){
   text('COTIZACIÓN',right,32,'bold 13px Arial','#f3c3cd','right',104);
   text(quote.reference,x,66,'bold 15px Arial','#fff','left',153);
   text(quote.date,right,66,'14px Arial','#d3e3f4','right',180);
+  const extra=limit-page.h;
+  const featured=page.blocks.length===3&&pages.length===1&&quote.items.length===1&&extra>=110&&page.blocks[0].photo;
   let y=top;
   for(const block of page.blocks){
+   if(featured&&block.type==='item'){
+    roundBox(c,left,y,inner,block.h+extra-12,16,'#fff','#dfe7f0');
+    picture(c,block.photo,33,y+8,384,extra-8);
+    block.title.forEach((v,i)=>text(v,225,y+extra+22+i*23,'bold 19px Arial',ink,'center',382));
+    text(block.unit,35,y+extra+block.h-39,'18px Arial',grey,'left',170);
+    text(block.amount,415,y+extra+block.h-39,'bold 27px Arial',accent,'right',195);
+    y+=block.h+extra;
+    continue;
+   }
    roundBox(c,left,y,inner,block.h-12,16,'#fff','#dfe7f0');
    if(block.type==='item'){
     const thumb=y+(block.h-12-84)/2;
@@ -735,14 +751,14 @@ function mobileQuotePages(quote,logo,photos,pdf){
     text(block.amount,418,y+block.h-39,'bold 24px Arial',accent,'right',148);
    }else if(block.type==='delivery'){
     text('ENTREGA Y CONTACTO',33,y+23,'bold 14px Arial',grey);
-    block.details.forEach((v,i)=>text(v,33,y+49+i*23,'17px Arial',ink,'left',382));
+    block.details.forEach((v,i)=>text(v,33,y+49+i*(compact?20:23),'17px Arial',ink,'left',382));
    }else{
     if(logo){c.save();c.globalAlpha=.03;picture(c,logo,155,y+6,140,120);c.restore();}
     text('RESUMEN',33,y+23,'bold 14px Arial',grey);
     let at=y+54;
     for(const [label,value] of block.totals){
      text(label,33,at,'17px Arial',grey,'left',225);
-     text(value,417,at,'bold 19px Arial',ink,'right',150);at+=32;
+     text(value,417,at,'bold 19px Arial',ink,'right',150);at+=compact?25:28;
     }
     if(!block.payments.length){
      roundBox(c,26,at-8,398,59,12,ink);
@@ -752,15 +768,16 @@ function mobileQuotePages(quote,logo,photos,pdf){
     for(const [label,value,note,status] of block.payments){
      const disabled=status==='NO DISPONIBLE'||value==='NO DISPONIBLE';
      const [fill,color]=disabled?['#eef0f4','#465568']:colors[label];
-     roundBox(c,26,at-9,398,70,12,fill);
-     text(label,40,at+12,'bold 18px Arial',color,'left',190);
-     text(value,410,at+13,'bold 25px Arial',color,'right',175);
-     text(disabled?'NO DISPONIBLE':note||'Sin recargo',40,at+40,'15px Arial',color,'left',365);
-     at+=80;
+     roundBox(c,26,at-9,398,compact?51:63,12,fill);
+     text(label,40,at+(compact?6:12),'bold 18px Arial',color,'left',190);
+     text(disabled?'No disponible':value,410,at+13,'bold 25px Arial',color,'right',175);
+     text(disabled?'Consultá otras formas de pago':note||'Sin recargo',40,at+(compact?27:37),'14px Arial',color,'left',compact?200:365);
+     at+=compact?56:70;
     }
    }
    y+=block.h;
   }
+  y=height-footer;
   text('WhatsApp  +504 3151-7755',left,y+14,'bold 16px Arial');
   if(pages.length>1)text((n+1)+' / '+pages.length,right,y+14,'bold 15px Arial',grey,'right');
   text('Precios y existencias sujetos a confirmación',left,y+40,'14px Arial',grey);
