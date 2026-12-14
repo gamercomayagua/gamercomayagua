@@ -701,7 +701,7 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
  // Con muchas filas se recupera el ancho de las miniaturas y se reduce el
  // interlineado antes de reducir el texto. No se corta el nombre de los artículos.
  const inset=22,amountWidth=compact?188:215,unitWidth=compact?210:228;
- const amountX=right-inset,unitX=amountX-amountWidth;
+ const amountX=right-46,unitX=amountX-amountWidth;
  const thumb=cards?Math.min(350,available/count*.7):count>20?0:Math.min(132,Math.max(0,available/count-13));
  const nameX=left+inset+(thumb?thumb+18:0);
  const nameWidth=(cards?amountX:unitX-unitWidth)-nameX;
@@ -862,7 +862,7 @@ function mobileQuotePages(quote,logo,photos){
     picture(c,block.photo,33,y+8,384,extra-8);
     block.title.forEach((v,i)=>text(v,225,y+extra+22+i*23,'bold 19px Arial',ink,'center',382));
     text(block.unit,35,y+extra+block.h-39,'18px Arial',grey,'left',170);
-    text(block.amount,415,y+extra+block.h-39,'bold 27px Arial',accent,'right',195);
+    text(block.amount,413,y+extra+block.h-39,'bold 27px Arial',accent,'right',195);
     y+=block.h+extra;
     continue;
    }
@@ -875,7 +875,7 @@ function mobileQuotePages(quote,logo,photos){
     else if(logo)picture(c,logo,39,thumb+10,64,64);
     block.title.forEach((v,i)=>text(v,126,y+25+space*.45+i*23,'bold 19px Arial',ink,'left',285));
     text(block.unit,126,y+block.h-39-space*.45,'17px Arial',grey,'left',138);
-    text(block.amount,418,y+block.h-39-space*.45,'bold 24px Arial',accent,'right',148);
+    text(block.amount,413,y+block.h-39-space*.45,'bold 24px Arial',accent,'right',140);
    }else if(block.type==='delivery'){
     text('ENTREGA Y CONTACTO',33,y+23,'bold 14px Arial',grey);
     block.details.forEach((v,i)=>text(v,33,y+49+i*(compact?20:23),'17px Arial',ink,'left',382));
