@@ -1,42 +1,33 @@
-# Panel privado Gamer Comayagua
+# Actualizar el administrador de Gamer Comayagua
 
-Este código es para crear una **segunda aplicación web de Google Apps Script**, independiente del conector público.
+El enlace de la tienda abre una implementación de Apps Script. Guardar código en GitHub no actualiza esa implementación.
 
-**No publiques estos archivos como una página GitHub Pages**; GitHub es público y NO proporciona privacidad por esconder una URL. El panel debe ejecutarse en Apps Script con autorización de Google.
+## Proyecto privado
 
-## Instalación
-1. Abre https://script.google.com/home/projects/create con la cuenta **rguerrero9303922@educatrachos.hn**, propietaria de Google Sheets.
-2. Crea un proyecto nuevo: **Gamer Comayagua — Panel Privado**.
-3. Sustituye Código.gs por el contenido de **Codigo.gs** de esta carpeta.
-4. Agregá [MarcaDeAgua.gs](../apps-script/MarcaDeAgua.gs) como secuencia de comandos y creá un HTML llamado **Panel** con el contenido de **Panel.html**.
-5. Guarda. Implementar > Nueva implementación > Aplicación web.
-6. **Ejecutar como: Yo**. **Quién tiene acceso: Solo yo**. No selecciones "Cualquier persona".
-7. Autoriza el acceso a Google Sheets con la cuenta propietaria. Abre el URL /exec que genere la instalación.
-8. Si aparece "Acceso restringido" incluso con la cuenta correcta, la identidad no pudo verificarse con Session.getActiveUser(); el panel bloquea el acceso por seguridad. No desactives la verificación ni lo publiques a todo el mundo.
+1. Entrá en [Apps Script](https://script.google.com/home) con la cuenta propietaria. Localizá el proyecto cuya implementación termina en la misma URL que el administrador. Guardá una versión de respaldo. Si hay funciones adicionales en el proyecto activo, comparalas antes de actualizar.
+2. Actualizá [Codigo.gs](Codigo.gs), [ProductosPropios.gs](ProductosPropios.gs) y [Panel.html](Panel.html). Agregá [Acceso.gs](Acceso.gs) y [Fotos.gs](Fotos.gs). Conservá [PhoneDepotDiario.gs](PhoneDepotDiario.gs) y [MarcaDeAgua.gs](../apps-script/MarcaDeAgua.gs). Debe quedar un solo doGet, en Acceso.gs. Mantené separados los proyectos públicos de lectura.
+3. Revisá que cada función adicional invocable desde el navegador valide gcRequireOwner_() antes de leer o escribir. Esto incluye gcUploadPanelImage y gcFetchImageBase64 si existen. Las funciones auxiliares privadas deben terminar en guion bajo. Mantené la implementación restringida hasta verificar esto.
+4. En **Configuración del proyecto → Propiedades de la secuencia de comandos**, guardá los valores privados de la tabla. Nunca los pongás en HTML ni GitHub.
 
-## Funciones
-- Aumento automático configurable, con reducción en puntos porcentuales. Datos persistentes en **Control Tienda!B2:B4**.
-- Precio manual y estado de cada producto en Catalogo!T / V / W.
-- Activar/desactivar envío gratis para cada producto o para todos (la opción global solicita confirmación).
-- Búsqueda de productos por texto, código, SKU y modelo; diseño táctil para móvil.
-- El precio final público se calcula en Catalogo!U por fórmula; la página de clientes lee esta columna.
+| Propiedad | Valor |
+| --- | --- |
+| GC_CORREOS | Los nueve correos separados por comas. La cuenta propietaria configurada mantiene el acceso. |
+| GC_PIN | De 6 a 12 dígitos. Si falta, no se permite el acceso por PIN. |
+| GC_CARPETA_FOTOS | ID de una carpeta de Drive para fotos de productos si no existe gcUploadPanelImage. Se comparte cada archivo subido con quien tenga el enlace, incluso si se descarta la edición. La carpeta no se comparte. |
+| GEMINI_API_KEY | Clave de Gemini para activar la lectura de fotos. Sin clave, el editor sigue disponible con captura manual. |
+| GC_MODELO | Opcional. Modelo de Gemini con visión y generateContent. Por defecto se usa gemini-flash-latest. |
+| GC_CLIENT_ID y GC_CLIENT_SECRET | Cliente web OAuth de Google para verificar las cuentas cuyo correo oculte Apps Script. |
 
-## Activar la marca de agua en las implementaciones existentes
+## Acceso
 
-1. En el proyecto **Panel privado**, agregá un archivo de secuencia de comandos llamado `MarcaDeAgua` con el contenido de [MarcaDeAgua.gs](../apps-script/MarcaDeAgua.gs). Actualizá [Codigo.gs](Codigo.gs) y [Panel.html](Panel.html). En **Implementar → Administrar implementaciones → Editar**, elegí **Nueva versión** y conservá el acceso **Solo yo**.
-2. En el proyecto **Conector público**, agregá el mismo archivo `MarcaDeAgua` y actualizá [CatalogoPublico.gs](../apps-script/CatalogoPublico.gs). Editá la implementación existente con **Nueva versión** para conservar la URL `/exec` configurada en GitHub Pages.
-3. Si los proyectos activos tienen otras funciones que no aparecen en GitHub, conservá esas funciones. En el panel incorporá `gcGetWatermarkSettings` y `gcSaveWatermarkSettings`. En el conector, para la primera página del catálogo, incorporá `gcPublicWatermark_(ss)` como `result.store.watermark`, conservando las demás propiedades de `result.store`.
-4. Abrí **Administrar tienda → Marca de agua**. Escribí texto, subí una foto PNG, JPG o WebP, o usá ambas opciones. Para usar una URL externa, debe ser un enlace HTTPS directo que permita cargar la imagen desde otros sitios, incluidas las exportaciones. Guardá y recargá la tienda.
+- Configurá un [cliente web OAuth](https://console.cloud.google.com/auth/clients) con la URL exacta que devuelve ScriptApp.getService().getUrl() como URI de redirección. Habilitá las cuentas externas permitidas en la audiencia del cliente. Si el cliente está en pruebas, agregá los correos como usuarios de prueba.
+- En **Implementar → Administrar implementaciones → Editar**, elegí **Nueva versión**, ejecutá como propietario y permití únicamente usuarios con cuenta de Google. Evitá el acceso anónimo. Autorizá los permisos. Si el dominio escolar impide usuarios externos, se necesita autorización del dominio. Una URL limitada a la organización puede requerir actualizar los enlaces en admin.html y admin/index.html con la URL de implementación para todas las cuentas.
+- Si Google entrega un correo autorizado se abre el panel. Si lo oculta, usá **Verificar cuenta de Google**. Una cuenta sin verificar o fuera de la lista requiere PIN. El PIN da acceso de administración completo. Hay cinco intentos por usuario antes de una pausa de 15 minutos. Las sesiones en caché duran hasta seis horas y pueden vencer antes.
+- Probá la cuenta propietaria, una de Gmail autorizada y una ajena antes de dar por terminada la instalación. Si algo falla, volvé a la versión anterior y al acceso restringido.
 
-El primer guardado crea **Marca de agua web** en la hoja actual. También podés editar los valores de la columna B. En **Opacidad**, `0,04` equivale a `4 %`. Podés usar `NO` o una casilla desmarcada para desactivar la marca. El conector envía solo los datos necesarios para mostrarla. La imagen de la marca se muestra en la tienda pública.
+## Fotos y catálogo
 
-## Seguridad
-Cada acción de lectura y escritura requiere Session.getActiveUser() igual al email propietario. Además la aplicación web debe estar desplegada SOLO YO. El acceso público al repositorio NO da acceso a las operaciones de edición: Google ejecuta las comprobaciones en el servidor.
-
-La tienda y su catálogo público permanecen en el proyecto separado del Apps Script de lectura. NO agregues funciones de administración al código de ese proyecto.
-
-## Precauciones
-- Cambiar aumento o reducción aplica a TODOS los productos sin precio manual.
-- Un precio manual tiene prioridad sobre el porcentaje.
-- "Envío gratis para TODOS" reemplaza las marcas individuales y se confirma antes de escribir.
-- Las modificaciones se sincronizan con la tienda cuando la página de clientes consulta el servidor público.
+- Comprobá que Productos propios tenga los encabezados de A a L de ProductosPropios.gs y que M esté libre o contenga la galería en JSON. El conector público de productos propios debe leer hasta M. El proveedor usa una foto en K. El administrador nunca combina existencias por coincidencia de nombre.
+- Probá con una ficha de prueba. Subí dos fotos, cambiá la principal y comprobá la marca, el orden y la visibilidad del enlace en una ventana privada. La institución puede restringir los enlaces públicos de Drive.
+- Al activar la lectura se envía la primera foto procesable del lote, comprimida y sin marca, a Gemini. Puede consumir cuota y generar cargos. Evitá documentos y datos de clientes. Revisá el modelo y las especificaciones sugeridas antes de guardar. La lectura no realiza búsquedas en Google Lens.
+- Los cambios masivos de envío afectan al proveedor. La selección por lotes funciona al filtrar por productos propios. La oferta se edita en productos propios.

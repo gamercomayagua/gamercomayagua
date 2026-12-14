@@ -1,17 +1,4 @@
-/**
- * GAMER COMAYAGUA · PANEL PRIVADO PARA GOOGLE APPS SCRIPT
- *
- * Instalar en un proyecto de Apps Script NUEVO bajo la cuenta PROPIETARIA.
- * Desplegar como APLICACIÓN WEB:
- *   Ejecutar como: YO
- *   Acceso: SOLO YO / Only myself (nunca "Cualquier persona").
- *
- * IMPORTANTE: la página pública usa OTRO proyecto Apps Script.
- * No anexar este código al Apps Script público.
- *
- * La seguridad se aplica en CADA función del servidor, no en HTML.
- * Cuenta permitida = propietaria de la hoja de cálculo.
- */
+// Proyecto privado. Ver INSTALACION.md antes de cambiar el acceso.
 const GC_PRIVATE_SHEET_ID = '1nz1_FtExSD9Z7wgZ9WKaz94_PCX1rX49bUGBuKIw8S8';
 const GC_PRIVATE_OWNER = 'rguerrero9303922@educatrachos.hn';
 const GC_PRIVATE_TAB = 'Catalogo';
@@ -19,10 +6,7 @@ const GC_PRIVATE_SETTINGS = 'Control Tienda';
 const GC_PRIVATE_PAGE_SIZE = 35;
 
 function gcRequireOwner_() {
-  const email = String(Session.getActiveUser().getEmail() || '').toLowerCase().trim();
-  if (!email || email !== GC_PRIVATE_OWNER) {
-    throw new Error('ACCESO DENEGADO. Entra con la cuenta propietaria del catálogo. No publiques este panel para cualquier persona.');
-  }
+  if (!gcAuthorized_()) throw new Error('Sesión vencida. Volvé a abrir el administrador.');
 }
 
 function gcSheet_() {
@@ -31,19 +15,6 @@ function gcSheet_() {
   const tab = s.getSheetByName(GC_PRIVATE_TAB);
   if (!tab) throw new Error('No existe la pestaña Catalogo');
   return { ss: s, tab: tab, settings: s.getSheetByName(GC_PRIVATE_SETTINGS) };
-}
-
-function doGet() {
-  try {
-    gcRequireOwner_();
-  } catch (error) {
-    return HtmlService.createHtmlOutput(
-      '<div style="font:16px system-ui;padding:30px;max-width:500px;margin:auto"><h2>Acceso restringido</h2><p>Este panel es privado. Abre el enlace con la cuenta propietaria de Google Sheets y confirma que la aplicación web esté publicada como <b>Solo yo</b>.</p></div>'
-    ).setTitle('Gamer Comayagua · acceso restringido');
-  }
-  return HtmlService.createHtmlOutputFromFile('Panel')
-    .setTitle('Gamer Comayagua | Administración privada')
-    .addMetaTag('viewport', 'width=device-width,initial-scale=1');
 }
 
 function gcGetSettings() {
@@ -101,7 +72,8 @@ function gcSearchProducts(term, page) {
     if (q && !possible && !alias) continue;
     if (found >= pageNo * GC_PRIVATE_PAGE_SIZE && items.length < GC_PRIVATE_PAGE_SIZE) {
       items.push({
-        id: id,
+        id: id, source:'supplier', sourceLabel:'Proveedor', code:gcClean_(row[5]),
+        description:gcClean_(row[8]),
         supplierId: gcPhoneDepotProductId_(id, row[9]),
         name: name,
         base: Number(row[2]) || 0,
@@ -143,10 +115,24 @@ function gcSaveProduct(payload) {
     if (gcClean_(ctx.tab.getRange(row, 1).getDisplayValue()) !== id) {
       throw new Error('El producto cambió. Actualizá el buscador.');
     }
-    // Solo cambiar columnas T, V y W. La fórmula U queda intacta.
+    const stock = payload.stock;
+    if (stock != null && stock !== '' && (!Number.isInteger(Number(stock)) || Number(stock)<0 || Number(stock)>1000000))
+      throw new Error('Revisá las existencias.');
+    // No alterar fórmulas ni datos de origen al guardar solo precios.
+    const changes = [];
+    for (const [field, col, limit] of [['name',2,260],['category',7,120],['description',9,1000],['photo',11,900]]) {
+      if (!Object.prototype.hasOwnProperty.call(payload,field)) continue;
+      const cell = ctx.tab.getRange(row,col);
+      const value = String(payload[field] || '').trim();
+      if (value === gcClean_(cell.getValue())) continue;
+      if (cell.getFormula() || value.length>limit || (field==='name' && !value) ||
+          (field==='photo' && value && !gcOwnImage_(value))) throw new Error('Revisá los datos del proveedor o las fórmulas protegidas.');
+      changes.push([cell,gcOwnLiteral_(value,limit)]);
+    }
+    changes.forEach(([cell,value])=>cell.setValue(value));
     ctx.tab.getRange(row, 20).setValue(manual);
     ctx.tab.getRange(row, 22, 1, 2).setValues([[payload.shipping ? 'SI' : 'NO', payload.soldOut ? 'AGOTADO' : 'DISPONIBLE']]);
-    if (Object.prototype.hasOwnProperty.call(payload, 'stock')) {
+    if (Object.prototype.hasOwnProperty.call(payload, 'stock') && String(ctx.tab.getRange(row,24).getValue()) !== String(stock)) {
       const raw = payload.stock;
       if (raw !== '' && raw != null && (!Number.isInteger(Number(raw)) || Number(raw) < 0 || Number(raw) > 1000000)) {
         throw new Error('Existencias: ingresa un entero de 0 a 1000000.');
@@ -273,9 +259,9 @@ function gcSaveWatermarkSettings(payload) {
     const literal = /^[=']/.test(text) ? "'" + text : text;
     const values = [
       settings.watermarkEnabled, literal, settings.watermarkImageUrl, settings.watermarkFont,
-      settings.watermarkFontSize, settings.watermarkCount, settings.watermarkOpacity, settings.watermarkLogoScale
+      settings.watermarkFontSize, settings.watermarkCount, settings.watermarkOpacity, settings.watermarkLogoScale,settings.watermarkLineSpacing,settings.watermarkParagraphSpacing
     ];
-    sheet.getRange('A1:B9').setValues([
+    sheet.getRange('A1:B11').setValues([
       ['Ajuste', 'Valor'],
       ...GC_WATERMARK_KEYS.map((key, index) => [key, values[index]])
     ]);

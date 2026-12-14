@@ -34,7 +34,7 @@ function gcOwnLiteral_(value, limit) {
 
 function gcOwnRows_(sheet) {
   const count = sheet ? sheet.getLastRow() - 1 : 0;
-  return count > 0 ? sheet.getRange(2, 1, count, GC_OWN_HEADERS.length).getValues() : [];
+  return count > 0 ? sheet.getRange(2, 1, count, 13).getValues() : [];
 }
 
 function gcOwnNormalize_(value) {
@@ -95,7 +95,7 @@ function gcBuscarProductosPropios(term, page) {
   const offset = Math.max(0, Math.floor(Number(page) || 0)) * GC_PRIVATE_PAGE_SIZE;
   return {
     items: rows.slice(offset, offset + GC_PRIVATE_PAGE_SIZE).map(row => ({
-      id: String(row[0]), name: String(row[2]), source: 'own', sourceLabel: 'Propio', category: String(row[3]),
+      id: String(row[0]), code:String(row[1]), gallery:String(row[12] || ''), name: String(row[2]), source: 'own', sourceLabel: 'Propio', category: String(row[3]),
       description: String(row[4]), photo: gcOwnImage_(row[5]), manual: row[6], normalPrice: Number(row[6]),
       price: Number(row[6]), promo: row[7], stock: row[8] === '' ? null : Number(row[8]),
       soldOut: row[9] !== true, shipping: row[10] === true
@@ -121,17 +121,31 @@ function gcGuardarProductoPropio(payload) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const sheet = gcOwnSheet_(ctx.ss, false);
+    const creating = payload.creating === true;
+    const sheet = gcOwnSheet_(ctx.ss, creating);
     const rows = gcOwnRows_(sheet);
     const index = rows.findIndex(row => String(row[0]) === String(payload.id));
-    if (index < 0) throw new Error('No se encontró el producto propio.');
-    const row = rows[index];
-    sheet.getRange(index + 2, 3, 1, 9).setValues([[
-      name, gcOwnLiteral_(row[3], 120), gcOwnLiteral_(row[4], 1000), photo, price, promo, stock,
-      !payload.soldOut, payload.shipping
-    ]]);
+    if (!creating && index < 0) throw new Error('No se encontró el producto propio.');
+    const row = creating ? [] : rows[index];
+    const id = creating ? 'gc-' + Utilities.getUuid() : String(row[0]);
+    const code = String(payload.code ?? row[1] ?? '').trim().slice(0,120);
+    if (code && code !== String(row[1] || '') && rows.some(r=>gcOwnNormalize_(r[1]) === gcOwnNormalize_(code)))
+      throw new Error('Ya existe un producto propio con ese código.');
+    const images = Array.isArray(payload.images) ? payload.images : null;
+    if (images && (images.length > 7 || images.some(url=>!gcOwnImage_(url)) || (images[0] || '') !== photo))
+      throw new Error('Revisá los enlaces de las fotos.');
+    const target = creating ? sheet.getLastRow()+1 : index+2;
+    const values = [gcOwnLiteral_(code,120),name,gcOwnLiteral_(payload.category ?? row[3],120),
+      gcOwnLiteral_(payload.description ?? row[4],1000),photo,price,promo,stock,!payload.soldOut,payload.shipping];
+    if (creating) {
+      sheet.getRange(target,1,1,2).setNumberFormat('@');
+      sheet.getRange(target,1,1,13).setValues([[id,...values,false,JSON.stringify(images || [])]]);
+    } else {
+      sheet.getRange(target,2,1,10).setValues([values]);
+      if (images) sheet.getRange(target,13).setValue(JSON.stringify(images));
+    }
     SpreadsheetApp.flush();
-    return {ok: true};
+    return {ok:true,id:id};
   } finally {
     lock.releaseLock();
   }
@@ -211,4 +225,17 @@ function gcActualizarProductosPropiosMasivo(ids, action, value) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Una página de cada origen por consulta. Mantener sus identificadores separados.
+function gcCatalogoMixto(term,page) {
+  const own = gcBuscarProductosPropios(term,page);
+  const supplier = gcSearchProducts(term,page);
+  const items = [];
+  for (let i=0; i<Math.max(own.items.length,supplier.items.length); i++) {
+    if (own.items[i]) items.push(own.items[i]);
+    if (supplier.items[i]) items.push(supplier.items[i]);
+  }
+  return {items:items,total:own.total+supplier.total,more:own.more || supplier.more,
+    own:own.total,supplier:supplier.total};
 }
