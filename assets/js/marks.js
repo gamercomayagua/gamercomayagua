@@ -6,8 +6,8 @@
 .gc-watermark .gc-mark{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15em;transform:translate(-50%,-50%) rotate(var(--mark-turn));text-align:center;line-height:1.1}
 .gc-watermark .gc-mark img{display:block;width:100%;height:auto;max-height:100%;margin:0;padding:0;object-fit:contain}
 .gc-watermark .gc-mark-text{display:block;text-align:center;color:var(--mark-color,#26384f);-webkit-text-stroke:.04em var(--mark-outline,rgba(255,255,255,.92));paint-order:stroke fill;text-shadow:none;font-size:inherit;max-width:100%;font-weight:700;font-family:var(--mark-font,system-ui,sans-serif);letter-spacing:.005em;flex:none;line-height:var(--mark-leading,1.15)}
-.gc-watermark.gc-label .gc-mark-text{box-sizing:border-box;padding:.34em .5em;border-radius:.45em;background:var(--label-bg);color:var(--mark-color);-webkit-text-stroke:0;text-shadow:none;max-width:none}
-.gc-watermark.gc-label .gc-mark-line:last-child:not(:first-child){font-size:.93em;font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-top:.12em}
+.gc-watermark.gc-label .gc-mark-text{padding:0;background:none;color:#fff;-webkit-text-stroke:.055em rgba(10,20,36,.6);text-shadow:0 .045em .1em #081628,0 0 .18em #081628aa;max-width:none;font-weight:650;letter-spacing:-.02em}
+.gc-watermark.gc-label .gc-mark-line:last-child:not(:first-child){font-size:.82em;font-variant-numeric:tabular-nums;letter-spacing:.115em;margin-top:.16em;font-weight:550}
 .gc-watermark .gc-mark-line{display:block;white-space:nowrap}
 .gc-watermark .gc-mark-line.gc-mark-paragraph{margin-top:var(--mark-paragraph-gap,.4em)}
 .gc-watermark .gc-mark-combined img{max-height:52%;width:75%;flex-shrink:1}
@@ -103,11 +103,10 @@
     // Presets use the existing photo count control, including the legacy six-copy pattern.
     const badge = !image && /^gamer(?:[\s._-]+comayagua)?(?:[\s._-]+3151[- ]?7755)?$/i.test(text);
     const legacyPattern = badge && count===6;
-    const light = badge && count===3;
     if(badge){
       if(count===6)count=2;
-      color=light?'#102440':'#fff';
-      angle=count<=3?0:angle;
+      color='#fff';
+      angle=count===1?0:count===2?-17:count===3?-24:angle;
     }
     const radians = angle * Math.PI / 180;
     const rotationFit = Math.abs(Math.cos(radians)) + Math.abs(Math.sin(radians));
@@ -131,19 +130,19 @@
     const marks = Array.from({length: count}, (_, index) => {
       const row = Math.floor(index / columns);
       const rowCount = Math.min(columns, count - row * columns);
-      const x = badge && count===1?50:badge && count===2?[27,73][index]:badge && count===3?[28,72,50][index]:left + (columns - rowCount) * cellW / 2 + (index % columns + .5) * cellW;
-      const y = badge && count===1?83:badge && count===2?[27,73][index]:badge && count===3?[23,45,77][index]:top + (row + .5) * cellH;
+      const x = badge && count===1?50:badge && count===2?[27,73][index]:badge && count===3?[26,50,74][index]:left + (columns - rowCount) * cellW / 2 + (index % columns + .5) * cellW;
+      const y = badge && count===1?88:badge && count===2?[27,73][index]:badge && count===3?[23,50,77][index]:top + (row + .5) * cellH;
       const unit = badge && count<=3 ? (count===1?60:46) : image ? Math.min(size, cellW * .89, cellH * .89) / rotationFit
         : Math.min(30, cellW * .96, cellH * .96) / rotationFit;
       const combined = image && label ? ' gc-mark-combined' : '';
       const font = label ? unit * label.scale : unit * .18;
-      const relativeFont = badge ? Math.min(unit/11.5, (count===1?4.6:3.75)*Math.max(.65,Math.min(1.12,fontSize/8))) : settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
+      const relativeFont = badge ? Math.min(unit/11.5, (count===1?4.2:3.55)*Math.max(.65,Math.min(1.12,fontSize/8))) : settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
       return '<div class="gc-mark' + combined + '" style="left:' + x + '%;top:' + y +
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
     }).join('');
-    const strength=legacyPattern?Math.pow(opacity,.32):opacity;
-    return '<div class="gc-watermark'+(badge?' gc-label':'')+'" aria-hidden="true" style="--label-bg:'+(light?'#ffffff':'#10213a')+';opacity:' + strength + ';color:' + color + ';--mark-color:' + color + ';--mark-outline:rgba(255,255,255,.9)">' + marks + '</div>';
+    const strength=legacyPattern?Math.pow(opacity,.55):opacity;
+    return '<div class="gc-watermark'+(badge?' gc-label':'')+'" aria-hidden="true" style="opacity:' + strength + ';color:' + color + ';--mark-color:' + color + ';--mark-outline:rgba(255,255,255,.9)">' + marks + '</div>';
   }
   function applyStyles() {
     if (document.getElementById('gc-mark-styles')) return;
