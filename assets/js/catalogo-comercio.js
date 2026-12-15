@@ -926,8 +926,8 @@ function whatsappCustomerUrl(phone,message){
  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
 }
 var bankDirectoryRequest,bankCache,bankTime=0;
-function bankDirectory(){
- if(bankCache&&Date.now()-bankTime<120000)return Promise.resolve(bankCache);
+function bankDirectory(refresh){
+ if(!refresh&&bankCache&&Date.now()-bankTime<120000)return Promise.resolve(bankCache);
  if(bankDirectoryRequest)return bankDirectoryRequest;
  var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},16000);
  bankDirectoryRequest=fetch(ownEndpoint+'?action=publicCatalog',{cache:'no-store',signal:controller.signal})
@@ -939,14 +939,22 @@ function bankDirectory(){
  }).catch(function(){return []}).finally(function(){clearTimeout(timeout);bankDirectoryRequest=null});
  return bankDirectoryRequest;
 }
-function warmBanks(){if(document.visibilityState==='visible'&&ownEndpoint)bankDirectory()}
+var lastBankWarm=0;
+function warmBanks(){
+ if(document.visibilityState!=='visible'||!ownEndpoint||Date.now()-lastBankWarm<15000)return;
+ if(bankCache&&Date.now()-bankTime<90000)return;
+ lastBankWarm=Date.now();bankDirectory(true);
+}
+document.addEventListener('visibilitychange',warmBanks);
+document.addEventListener('pointerdown',warmBanks,{passive:true});
+document.addEventListener('keydown',warmBanks);
 setTimeout(warmBanks,450);
 ['bankNav','bankTop'].forEach(function(id){['focus','pointerenter','pointerdown'].forEach(evt=>$(id).addEventListener(evt,warmBanks))});
 async function showBankAccounts(root,customerPhone){
  if(root.querySelector('.gc-bank-panel'))return;
  var pending=document.createElement('dialog');
  pending.className='gc-bank-panel gc-bank-pending';
- pending.innerHTML='<header><div><h2>Datos de pago</h2><p role="status">Consultando las cuentas…</p></div><form method="dialog"><button class="btn outline" aria-label="Cerrar">×</button></form></header>';
+ pending.innerHTML='<header><div><h2>Datos de pago</h2><p role="status">Actualizando cuentas…</p></div><form method="dialog"><button class="btn outline" aria-label="Cerrar">×</button></form></header>';
  pending.onclose=function(){pending.remove();};
  var ready=bankCache&&Date.now()-bankTime<120000;
  if(!ready){root.appendChild(pending);pending.showModal();}
