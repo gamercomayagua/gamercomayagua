@@ -289,75 +289,63 @@ async function drawPage(options,items,index,total){
  const [brand,marks,photos]=await Promise.all([
   loadImage(logo),markAssets(watermark,logo),Promise.all(items.map(product=>productImage(product.photo).then(photo=>photo||productImage(product.photoFallback))))
  ]);
- const width=1200,margin=48,gap=24,top=228;
+ const width=1200,margin=44,gap=28,top=182;
  const cols=items.length===1?1:items.length===3||items.length>6?3:2;
- const rows=Math.ceil(items.length/cols);
- const cardW=(width-2*margin-(cols-1)*gap)/cols;
- const photoInset=14,photoW=cardW-2*photoInset,photoH=Math.min(photoW,730);
- const pad=cols===1?32:cols===2?26:20;
- const nameSize=cols===1?40:cols===2?28:23;
- const leading=Math.ceil(nameSize*1.22),priceSize=cols===1?48:cols===2?36:30;
- const priceBlock=prices?priceSize+17:0;
- const nameOffset=photoInset+photoH+26;
- const dividerOffset=nameOffset+2*leading+13;
- const statusOffset=dividerOffset+18+priceBlock;
- const cardH=statusOffset+39+19+20+23;
- const gridH=rows*cardH+(rows-1)*gap;
- const height=top+gridH+94;
- const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext('2d',{alpha:false});
- ctx.textBaseline='top';
- ctx.fillStyle='#f2f5f9';ctx.fillRect(0,0,width,height);
- ctx.fillStyle='#101e35';ctx.fillRect(0,0,width,132);
- ctx.fillStyle='#fa4b62';ctx.fillRect(margin,128,82,4);
- if(brand){
-  roundBox(ctx,margin,26,80,80,15,'#fff');
-  picture(ctx,brand,margin+7,33,66,66);
+ const rows=Math.ceil(items.length/cols),cardW=(width-2*margin-(cols-1)*gap)/cols;
+ const photoH=Math.min(cardW,790),pad=4,textW=cardW-2*pad;
+ const nameSize=cols===3?23:cols===2?30:38,leading=Math.ceil(nameSize*1.2);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+ const nameFont='700 '+nameSize+'px system-ui';
+ ctx.font=nameFont;
+ const names=items.map(p=>lines(ctx,p.name,textW,2));
+ const heights=Array.from({length:rows},(_,r)=>photoH+22+Math.max(...names.slice(r*cols,r*cols+cols).map(n=>n.length))*leading+(prices?82:54));
+ const height=top+heights.reduce((a,b)=>a+b,0)+(rows-1)*40+82;
+ const scale=total<=8?1.5:1;
+ canvas.width=width*scale;canvas.height=Math.ceil(height*scale);
+ ctx.scale(scale,scale);ctx.imageSmoothingQuality='high';
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height+1);
+ const ink='#10233e',muted='#49607a',accent='#ac1739';
+ function type(value,x,y,font,color,max,align='left'){
+  ctx.textBaseline='middle';ctx.textAlign=align;ctx.fillStyle=color;ctx.font=font;
+  ctx.fillText(value,x,y,max);
  }
- const brandX=brand?margin+102:margin;
- ctx.fillStyle='#fff';ctx.font='820 36px system-ui';ctx.fillText('GAMER COMAYAGUA',brandX,31,970);
- ctx.fillStyle='#d6e1ef';ctx.font='21px system-ui';
- ctx.fillText('WhatsApp  +'+phone.slice(0,3)+' '+phone.slice(3,7)+'-'+phone.slice(7),brandX,79);
- ctx.fillStyle='#14233b';ctx.font='800 40px system-ui';ctx.fillText(title,margin,156,width-2*margin);
+ ctx.fillStyle=accent;ctx.fillRect(margin,0,112,8);
+ if(brand)picture(ctx,brand,margin,36,104,104);
+ const tx=brand?margin+125:margin;
+ type('GAMER COMAYAGUA',tx,57,'800 23px system-ui',accent,600);
+ ctx.font='800 48px system-ui';
+ const headline=lines(ctx,title,665,2);
+ headline.forEach((line,i)=>type(line,tx,headline.length===1?108:93+i*37,headline.length===1?'800 48px system-ui':'800 34px system-ui',ink,665));
+ type('Pedidos por WhatsApp',width-margin,64,'600 21px system-ui',muted,300,'right');
+ type('+'+phone.slice(0,3)+' '+phone.slice(3,7)+'-'+phone.slice(7),width-margin,105,'700 31px system-ui',ink,300,'right');
+ ctx.fillStyle='#dde4ed';ctx.fillRect(margin,155,width-2*margin,2);
+ let y=top;
  items.forEach((product,i)=>{
-  const x=margin+(i%cols)*(cardW+gap),y=top+Math.floor(i/cols)*(cardH+gap);
-  roundBox(ctx,x,y,cardW,cardH,22,'#fff','#dae2ec');
-  const px=x+photoInset,py=y+photoInset;
-  roundBox(ctx,px,py,photoW,photoH,13,'#f1f4f8');
+  const row=Math.floor(i/cols),col=i%cols;
+  if(row&&col===0){
+   y+=heights[row-1]+40;
+   ctx.fillStyle='#e1e7ee';ctx.fillRect(margin,y-21,width-margin*2,2);
+  }
+  const n=Math.min(cols,items.length-row*cols);
+  const x=margin+col*(cardW+gap)+(cols-n)*(cardW+gap)/2;
+  roundBox(ctx,x,y,cardW,photoH,22,'#f3f5f8');
   ctx.save();ctx.clip();
   if(product.soldOut)ctx.filter='grayscale(100%)';
-  const area=picture(ctx,photos[i],px,py,photoW,photoH);
+  const area=picture(ctx,photos[i],x,y,cardW,photoH);
   ctx.filter='none';
-   if(area){if(!product.watermarked)markPhoto(ctx,marks,area);}
-  else{
-   ctx.fillStyle='#566981';ctx.font='600 22px system-ui';
-   ctx.textAlign='center';ctx.fillText('Foto por consultar',px+photoW/2,py+photoH/2-12,photoW-32);
-  }
+  if(area){if(!product.watermarked)markPhoto(ctx,marks,area);}
+  else type('Foto por consultar',x+cardW/2,y+photoH/2,'600 22px system-ui',muted,textW,'center');
   ctx.restore();
-  const textX=x+pad,textW=cardW-2*pad,dividerY=y+dividerOffset,statusY=y+statusOffset;
-  ctx.fillStyle='#152640';ctx.font='790 '+nameSize+'px system-ui';
-  label(ctx,product.name,textX,y+nameOffset,textW,2,leading);
-  ctx.fillStyle='#e3eaf2';ctx.fillRect(textX,dividerY,textW,1);
-  if(prices&&!product.soldOut){
-   ctx.font='850 '+priceSize+'px system-ui';ctx.fillStyle='#ae1739';
-   ctx.fillText(money(product.price),textX,dividerY+15,textW);
-  }
-  const available=product.stock!==null&&!product.soldOut;
-  const status=stockLabel(product,stockText);
-  const pillBg=product.soldOut?'#fbe9ed':available?'#e4f4ec':'#edf2f8';
-  ctx.font='690 '+(cols===3?17:19)+'px system-ui';
-  roundBox(ctx,textX,statusY,Math.min(textW,Math.ceil(ctx.measureText(status).width)+32),39,19,pillBg);
-  ctx.fillStyle=product.soldOut?'#91243e':available?'#136345':'#40546d';
-  ctx.textBaseline='middle';ctx.fillText(status,textX+16,statusY+20,textW-32);
-  ctx.textBaseline='top';
-  ctx.font='16px system-ui';ctx.fillStyle='#5b6d84';
-  ctx.fillText('Ref. '+String(product.ref||product.id).toUpperCase(),textX,statusY+54,textW);
+  const left=x+pad,right=x+cardW-pad,base=y+heights[row]-30;
+  names[i].forEach((line,j)=>type(line,left,y+photoH+20+leading*(j+.5),nameFont,ink,textW));
+  const detailSize=cols===3?17:21;
+  if(prices&&!product.soldOut)type(money(product.price),left,base,'800 '+(cols===3?36:48)+'px system-ui',accent,textW*.47);
+  type(stockLabel(product,stockText),right,base-(prices?13:0),'700 '+detailSize+'px system-ui',product.soldOut?accent:ink,textW*.5,'right');
+  type('Ref. '+String(product.ref||product.id).toUpperCase(),prices?right:left,base+(prices?15:0),'500 '+(detailSize-2)+'px system-ui',muted,textW*.5,prices?'right':'left');
  });
- const footerY=top+gridH+45;
- ctx.fillStyle='#566980';ctx.font='18px system-ui';
- ctx.fillText('Precios y existencias sujetos a confirmación',margin,footerY,width-2*margin-96);
- ctx.textAlign='right';ctx.font='750 18px system-ui';
- ctx.fillText((index+1)+' / '+total,width-margin,footerY);
+ ctx.fillStyle=ink;ctx.fillRect(0,height-60,width,61);
+ type('Precios y existencias sujetos a confirmación',margin,height-30,'500 20px system-ui','#eef3fa',930);
+ type((index+1)+' / '+total,width-margin,height-30,'700 20px system-ui','#fff',150,'right');
  return {canvas,missing:photos.filter((image,i)=>!image&&items[i].photo).length};
 }
 async function drawCover(options, products, pageRange){
@@ -440,20 +428,20 @@ function printOriginal(options,pages,start,end){
 function open(options){
  const root=document.createElement('div');root.className='gc-export';
  root.innerHTML=`<h2></h2><div class="gc-export-grid">
- <div class="gc-export-controls"><label id="gcExportGroup">Productos del catálogo<select id="gcExportSource"></select></label>
+ <div class="gc-export-controls"><label id="gcExportGroup">Contenido<select id="gcExportSource"></select></label>
  <label>Título<input id="gcExportTitle" maxlength="90"></label>
- <label>Distribución<select id="gcExportSize"><option value="auto">Automática</option><option value="2">2 por página · fotos grandes</option><option value="4">4 por página</option><option value="6">6 por página</option><option value="9">9 por página</option></select></label>
- <label><input id="gcExportPrices" type="checkbox" checked> Mostrar precios</label>
+ <label>Productos por página<select id="gcExportSize"><option value="auto">Automático</option><option value="2">2 · Fotos grandes</option><option value="4">4 por página</option><option value="6">6 por página</option><option value="9">9 por página</option></select></label>
+ <div class="gc-switches"><label><input id="gcExportPrices" type="checkbox" checked> Mostrar precios</label>
  <label id="gcExportCoverField"><input id="gcExportCover" type="checkbox" checked> Portada en el PDF</label>
- <label><input id="gcExportMark" type="checkbox" checked> Marca de agua</label>
- <label>Páginas<select id="gcExportPage"></select></label><p id="gcExportStatus" role="status"></p>
+ <label><input id="gcExportMark" type="checkbox" checked> Marca de agua</label></div>
+ <label id="gcExportPager">Vista previa<select id="gcExportPage"></select></label><p id="gcExportStatus" role="status"></p>
  <div class="gc-export-buttons">
- <button id="gcExportCopy" class="btn outline" type="button" hidden>Copiar enlace del catálogo</button>
+ <button id="gcExportCopy" class="btn outline" type="button" hidden>Copiar enlace</button>
  <a id="gcExportPng" class="btn red" hidden>Descargar PNG</a>
  <button id="gcExportPdf" class="btn outline" type="button" disabled>Preparar PDF</button>
- <button id="gcExportFull" class="btn red" type="button" hidden disabled>Descargar catálogo completo</button>
+ <button id="gcExportFull" class="btn red" type="button" hidden disabled>PDF completo</button>
  <button id="gcExportCancel" class="btn outline" type="button" hidden>Cancelar preparación</button>
- <button id="gcExportOriginal" class="btn outline" type="button" hidden>Imprimir con fotos originales</button>
+ <button id="gcExportOriginal" class="btn outline" type="button" hidden>Imprimir originales</button>
  <button id="gcExportWhatsapp" class="btn outline" type="button" hidden>Copiar texto para WhatsApp</button>
  <button id="gcExportFacebook" class="btn outline" type="button" hidden>Copiar descripción de Facebook</button>
  <a id="gcExportPdfLink" class="btn red" hidden>Descargar PDF</a>
@@ -465,7 +453,7 @@ function open(options){
  const original=$('Original'),full=$('Full'),cancel=$('Cancel');
  const png=$('Png'),pdf=$('Pdf'),pdfLink=$('PdfLink'),share=$('Share'),view=$('View');
  const categoryMode=options.source==='category',single=options.source==='product';
- root.querySelector('h2').textContent=single?'Ficha para compartir':categoryMode?'Catálogo para compartir':'Catálogo de productos seleccionados';
+ root.querySelector('h2').textContent=single?'Ficha para compartir':categoryMode?'Catálogo para compartir':'Crear catálogo';
  $('Group').hidden=!categoryMode;$('CoverField').hidden=single;$('Copy').hidden=!categoryMode;full.hidden=single;$('Whatsapp').hidden=!single;$('Facebook').hidden=!single;
  if(categoryMode){
   source.add(new Option('Catálogo completo','all'));
@@ -475,22 +463,24 @@ function open(options){
  }
  let pdfJob=null,version=0,requestTimer,urls=[],pngFile,pdfFile,plan=[],activeOptions,exportItems=[];
  const clearLinks=()=>{
-  pdfJob=null;full.disabled=true;cancel.hidden=true;
+  pdfJob=null;pdf.hidden=false;full.disabled=true;cancel.hidden=true;
   urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
   png.hidden=pdfLink.hidden=share.hidden=view.hidden=original.hidden=true;stage.hidden=true;pdf.disabled=true;
   pngFile=pdfFile=null;
  };
- const titleFor=()=>categoryMode&&source.value==='all'?'Catálogo general':single?options.selected[0].name:options.source==='selected'?(options.query?'Selección · '+options.query:'Productos seleccionados'):source.value.startsWith('category:')?source.value.slice(9):options.query||options.category||'Catálogo de productos';
+ const titleFor=()=>categoryMode&&source.value==='all'?'Catálogo general':single?options.selected[0].name:options.source==='selected'?(options.query?options.query.charAt(0).toUpperCase()+options.query.slice(1):'Productos destacados'):source.value.startsWith('category:')?source.value.slice(9):options.query||options.category||'Catálogo de productos';
  const sourceProducts=()=>categoryMode?(source.value==='all'?options.allProducts():source.value.startsWith('category:')?options.byCategory(source.value.slice(9)):options.results()):options.getSelected?options.getSelected():options.selected;
  function filename(suffix){return 'Gamer-Comayagua-'+clean(title.value)+suffix;}
  function link(control,data,name){
   const url=URL.createObjectURL(data);urls.push(url);control.href=url;control.download=name;control.hidden=false;return url;
  }
  function setShare(file){
+  share.textContent=file===pdfFile?'Compartir PDF':'Compartir PNG';
   try{share.hidden=!(file&&navigator.canShare?.({files:[file]}));}catch(error){share.hidden=true;}
  }
  async function refresh(reset=true){
   if(!root.isConnected)return;
+  clearTimeout(requestTimer);
   const ticket=++version;clearLinks();
   if(!options.canExport()){
    status.textContent='Actualizando precios y existencias…';
@@ -502,6 +492,8 @@ function open(options){
   exportItems=items;
   const size=$('Size').value==='auto'?Math.min(6,Math.max(1,items.length)):Number($('Size').value);
   plan=pagePlan(items,size);
+  $('Pager').hidden=plan.length<=1;
+  full.hidden=single||plan.length<=24;
   if(reset){
    page.replaceChildren(...plan.map((_,i)=>new Option('Página '+(i+1)+' de '+plan.length,String(i))));
   }
@@ -520,7 +512,7 @@ function open(options){
    const name=filename('-'+(index+1)+'.png');
    pngFile=new File([data],name,{type:'image/png'});
    const url=link(png,data,name);stage.src=url;stage.hidden=false;view.href=url;view.hidden=false;
-   pdf.disabled=!!pdfJob;
+   pdf.disabled=!!pdfJob;pdf.hidden=false;
    pdf.textContent=plan.length>span?'Preparar PDF · páginas '+(Math.floor(index/span)*span+1)+'–'+Math.min(plan.length,Math.floor(index/span)*span+span):'Preparar PDF';
    setShare(pngFile);
    if(!pdfJob)status.textContent=items.length+(items.length===1?' producto':' productos')+' · '+plan.length+(plan.length===1?' página':' páginas')+(result.missing?' · '+result.missing+' fotos no disponibles para PNG. Usá Imprimir con fotos originales.':'');
@@ -574,7 +566,7 @@ function open(options){
    const name=filename(suffix);
    pdfFile=new File([data],name,{type:'application/pdf'});
    pdfLink.textContent=complete?'Guardar PDF completo':'Descargar PDF';
-   link(pdfLink,pdfFile,name);setShare(pdfFile);
+   link(pdfLink,pdfFile,name);pdf.hidden=true;setShare(pdfFile);
    status.textContent='PDF listo · '+pages.length+' páginas'+(missing?' · '+missing+' fotos por consultar':'')+'.';
    pdfLink.focus({preventScroll:true});
   }catch(error){if(active())status.textContent=error.message;}
@@ -585,7 +577,7 @@ function open(options){
  cancel.onclick=()=>{
   pdfJob=null;full.disabled=pdf.disabled=false;cancel.hidden=true;
   status.textContent='Preparación cancelada.';
-  full.focus({preventScroll:true});
+  (full.hidden?pdf:full).focus({preventScroll:true});
  };
  share.onclick=async()=>{
   const file=pdfFile||pngFile;
@@ -635,6 +627,14 @@ function open(options){
  }
  $('Whatsapp').onclick=()=>{const product=plan[Number(page.value)||0]?.[0];if(product)copyCaption(product,false)};
  $('Facebook').onclick=()=>{const product=plan[Number(page.value)||0]?.[0];if(product)copyCaption(product,true)};
+ const buttons=root.querySelector('.gc-export-buttons');
+ const more=document.createElement('details');more.className='gc-export-more';
+ more.innerHTML='<summary>Más opciones</summary><div></div>';
+ more.lastElementChild.append(view,original,$('Whatsapp'),$('Facebook'));
+ buttons.after(more);
+ buttons.append(png,pdf,pdfLink,full,share,$('Copy'),cancel);
+ $('Size').parentElement.hidden=single;
+ if(!single&&sourceProducts().length<=6)$('Cover').checked=false;
  title.value=titleFor();options.show(root);refresh();
  const observer=new MutationObserver(()=>{
   if(!root.isConnected||!root.closest('.dialog')?.classList.contains('open')){
