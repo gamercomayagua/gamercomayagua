@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-pasos-70">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-catalogo-71">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -123,6 +123,64 @@ dialog.gc-bank-panel .gc-bank-whatsapp{background:#087356;color:white;border-rad
  #dialog .gc-quote-steps li span{width:21px;height:21px}
 }
 </style>
+<style>
+#catalogo .gc-results-bar .gc-catalog-tools{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+#catalogo .gc-results-bar .gc-catalog-tools .btn{flex:0 1 auto;padding:8px 15px;border-radius:11px;font:650 14px/1.2 system-ui;min-height:42px}
+#catalogo .gc-results-bar .gc-catalog-tools .btn[hidden],body.gc-picking .gc-mobile-app-nav,body.gc-dialog-open #gcPickBar,#gcPickBar[hidden]{display:none!important}
+#products .product.gc-pickable{position:relative;isolation:isolate;cursor:pointer}
+#products .product.gc-pickable:has(.gc-pick-input:checked){border-color:#ac1b40;box-shadow:0 0 0 2px #ac1b40,0 4px 15px #85113614}
+#products .product.gc-pickable:has(:focus-visible){outline:3px solid #3765ad;outline-offset:4px}
+#products .gc-pickable input.gc-pick-input{position:absolute;inset:0;z-index:30;opacity:0;display:block;cursor:pointer;width:100%;height:100%;margin:0;touch-action:manipulation}
+.gc-pick-tick{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:#ffffffed;border:2px solid white;box-shadow:0 1px 6px #0d172952,inset 0 0 0 1px #8394ab;z-index:31;pointer-events:none;display:grid;place-items:center}
+.gc-pick-input:checked+.gc-pick-tick{background:#af193e;box-shadow:0 1px 6px #0d172944}
+.gc-pick-input:checked+.gc-pick-tick:after{content:"";width:11px;height:6px;border:solid white;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+body.gc-picking #catalogo{padding-bottom:110px}
+#gcPickBar{display:flex;align-items:center;gap:10px;position:fixed;z-index:240;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 20px));padding:7px;background:#142642;color:white;border-radius:17px;box-shadow:0 5px 28px #10203f40;font:600 14px/1.2 system-ui}
+#gcPickBar button{min-height:44px;padding:8px 14px;color:white;background:#ffffff18;border:0;border-radius:11px;font:inherit;cursor:pointer}
+#gcPickBar #gcPickGo{background:#b91d43;font-weight:750}
+#gcPickBar #gcPickGo:disabled{background:#ffffff1a;color:#dae3ef;cursor:default}
+#gcPickCount{flex:1;text-align:center}
+#dialog[data-view=catalogue] .dialogbox{max-width:1020px;padding:0;border-radius:20px;position:relative;overflow:auto;max-height:92dvh;background:white}
+#dialog[data-view=catalogue] #closeDialog{position:absolute;top:12px;right:14px;width:40px;height:40px;margin:0;border-radius:50%;background:#eff2f7;color:#263d59;z-index:5}
+#dialog .gc-export{padding:0;color:#142440;font-family:system-ui}
+#dialog .gc-export h2{font:750 21px/1.2 system-ui;letter-spacing:-.5px;margin:0;padding:20px 60px 19px 22px;border-bottom:1px solid #e6ebf2}
+#dialog .gc-export-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,37%);align-items:stretch;gap:0}
+#dialog .gc-export-stage{grid-area:1/1;display:grid;place-items:center;min-width:0;background:#edf1f7;padding:22px;border:0;border-radius:0}
+#dialog #gcExportPreview{width:100%;object-fit:contain;max-height:72dvh;filter:drop-shadow(0 5px 12px #1d35501a);border-radius:5px}
+#dialog #gcExportStage:has(img[hidden]):before{content:"Vista previa";color:#566982;font-size:14px}
+#dialog .gc-export-controls{padding:20px;gap:13px;align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+#dialog .gc-export-controls label{font:650 13px/1.4 system-ui;color:#3e516b}
+#dialog .gc-export-controls :is(input:not([type=checkbox]),select){min-height:42px;height:42px;padding:7px 10px;margin-top:5px;font:500 15px/1.2 system-ui;color:#132847;border:1px solid #cfd9e7;border-radius:10px;background:white}
+#dialog .gc-switches{border-block:1px solid #e6ebf2;padding:4px 0}
+#dialog .gc-switches label{display:flex;align-items:center;justify-content:space-between;min-height:39px;cursor:pointer;font-size:14px;font-weight:550;color:#203653}
+#dialog .gc-switches input{order:1;appearance:none;flex:none;cursor:pointer;width:38px;height:23px;background:#adbacb;border-radius:20px;padding:3px;border:0;margin:0}
+#dialog .gc-switches input:checked{background:#af193e}
+#dialog .gc-switches input:before{content:"";display:block;background:white;border-radius:50%;width:17px;height:17px;box-shadow:0 1px 3px #11234533}
+#dialog .gc-switches input:checked:before{transform:translateX(15px)}
+#dialog #gcExportStatus{font:550 13px/1.4 system-ui;color:#536680}
+#dialog .gc-export-buttons,#dialog .gc-export-more div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dialog .gc-export .btn{display:flex;justify-content:center;align-items:center;min-height:44px;border:0;background:#eef2f8;color:#182f50;font:650 14px/1.2 system-ui;white-space:normal;padding:10px 6px;text-align:center;border-radius:11px}
+#dialog .gc-export #gcExportPng,#dialog .gc-export #gcExportPdfLink{background:#ad183d;color:white}
+#dialog .gc-export #gcExportShare{background:#162c4a;color:white}
+#dialog .gc-export .btn:hover{filter:brightness(.95)}
+#dialog .gc-export-more summary{cursor:pointer;padding:9px 0;font:600 14px system-ui;color:#445979}
+#dialog .gc-export [hidden]{display:none!important}
+@media(max-width:740px){
+ #catalogo .gc-results-bar .gc-catalog-tools .btn{padding:7px 9px;font-size:13px;flex:1}
+ #gcPickBar{font-size:13px;gap:5px}
+ #gcPickBar button{padding:8px 10px}
+ #dialog[data-view=catalogue]{padding:6px;align-items:end}
+ #dialog[data-view=catalogue] .dialogbox{max-height:96dvh;border-radius:18px}
+ #dialog .gc-export h2{font-size:18px;padding:20px 58px 18px 15px}
+ #dialog .gc-export-grid{display:flex;flex-direction:column}
+ #dialog .gc-export-stage{order:-1;padding:12px;min-height:110px}
+ #dialog #gcExportPreview{max-height:34dvh}
+ #dialog .gc-export-controls{padding:12px 14px max(16px,env(safe-area-inset-bottom));gap:10px}
+ #dialog .gc-export-controls :is(input:not([type=checkbox]),select){font-size:16px}
+ #dialog .gc-export-buttons{position:sticky;bottom:0;background:white;padding:8px 0;z-index:2}
+ #dialog .gc-switches label{min-height:42px}
+}
+</style>
 </head><body>
 <header class="top gc-header">
  <div class="container gc-header-layout">
@@ -187,7 +245,7 @@ dialog.gc-bank-panel .gc-bank-whatsapp{background:#087356;color:white;border-rad
  <a class="gc-app-tab" href="#buscar-productos" aria-label="Buscar productos"><span class="gc-app-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></span><span class="gc-app-label">Buscar</span></a>
  <button type="button" class="gc-app-tab gc-app-quote" id="cartFloat" aria-label="Abrir mi cotización"><span class="gc-app-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12h12L22 6H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><span class="gc-app-label">Cotizar</span><span id="countFloat" class="gc-app-count" aria-live="polite">0</span></button>
 </nav>
-<div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-label="Detalles"><section class="dialogbox"><button type="button" class="close" id="closeDialog" aria-label="Cerrar">✕</button><div id="dialogBody"></div></section></div><div id="toast" role="status"></div>
+<div id="gcPickBar" hidden><button id="gcPickExit" type="button">Salir</button><span role="status" id="gcPickCount"></span><button id="gcPickGo" type="button" disabled>Crear catálogo</button></div><div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-label="Detalles"><section class="dialogbox"><button type="button" class="close" id="closeDialog" aria-label="Cerrar">✕</button><div id="dialogBody"></div></section></div><div id="toast" role="status"></div>
 <dialog class="gc-category-picker" id="categoryPicker" aria-labelledby="categoryTitle">
  <header><h2 id="categoryTitle">Categorías</h2><form method="dialog"><button type="submit" aria-label="Cerrar categorías" autofocus>×</button></form></header>
  <label for="categoryLookup">Buscar categoría</label>
@@ -198,9 +256,9 @@ dialog.gc-bank-panel .gc-bank-whatsapp{background:#087356;color:white;border-rad
 <script src="data/live-config.js?v=gc-galeria-descarga-20261213"></script><script defer src="assets/js/honduras-locations.js"></script>
 <script defer src="assets/js/comayagua-tarifas.js?v=20261122-colonias"></script>
 <script defer src="assets/js/marks.js?v=gc-firma-64"></script>
-<script defer src="assets/js/catalog-export-hd.js?v=gc-hd-67"></script>
+<script defer src="assets/js/catalog-export-hd.js?v=gc-catalogo-71"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-pasos-70"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-catalogo-71"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-single-53"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
