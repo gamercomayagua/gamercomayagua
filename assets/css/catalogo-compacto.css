@@ -179,3 +179,11 @@
  #pie .gc-footer-actions a:first-child{grid-column:1/-1;grid-row:2}
  #pie .gc-footer-actions .gc-footer-link{padding:0 6px}
 }
+
+#dialog #gcReviewBreakdown .gc-payment-unavailable>dd:first-of-type,
+#dialog .gc-pay-disabled .gc-cod-amount{position:relative;display:inline-block;justify-self:end;width:fit-content}
+#dialog #gcReviewBreakdown .gc-payment-unavailable>dd:first-of-type::after,
+#dialog .gc-pay-disabled .gc-cod-amount::after{content:"";position:absolute;left:-5%;right:-5%;top:48%;height:2px;background:#b51b3a;transform:rotate(-15deg);border-radius:3px}
+#dialog #gcQuoteSummary #gcReviewBreakdown .gc-payment-unavailable dd.gc-payment-status,
+#dialog .gc-paygrid .gc-pay-disabled .gc-cod-state{color:#a01835;background:#fbe9ed;letter-spacing:.02em;font-weight:800}
+#dialog .gc-checkout .gc-payment-banks{display:flex;align-items:center;justify-content:center;min-height:42px;background:#eef3fb;color:#173558;border:1px solid #d6e2f2;border-radius:11px;font-weight:650}
