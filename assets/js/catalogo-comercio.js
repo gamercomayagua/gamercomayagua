@@ -1175,7 +1175,7 @@ function cartView(refresh){
  var root=wrap(`<div class="gc-checkout"><header class="gc-cart-head"><img alt="" src="${esc(logoUrl())}"><div><h2 id="gcCartTitle">Mi cotización</h2><p id="gcCartCount"></p></div></header>
  <ol class="gc-quote-steps" aria-label="Pasos de la cotización">
   <li aria-current="step"><span aria-hidden="true">1</span> Productos</li>
-  <li><span aria-hidden="true">2</span> Revisar y compartir</li>
+  <li><span aria-hidden="true">2</span> Entrega y pago</li>
  </ol>
  <div class="gc-cart-scroll" id="gcCartScroll">
 <div class="gc-cart-layout"><div class="gc-cart-main">
@@ -1183,7 +1183,7 @@ function cartView(refresh){
 <div class="gc-find"><input id="gcCartFind" type="search" autocomplete="off" placeholder="Agregar por nombre o código" aria-label="Buscar para agregar a la cotización"><div id="gcCartMatches" hidden></div></div>
 <div class="gc-cart-undo" id="gcCartUndo" hidden><span role="status">Producto quitado</span><button type="button" class="btn outline">Deshacer</button></div><div id="gcCartItems"></div><button id="gcClear" type="button" class="btn outline">Vaciar carrito</button></section>
 <section class="gc-section gc-cart-settings" id="gcReviewSection" data-cart-group="gcReviewSection" hidden>
- <button class="gc-cart-back" id="gcCartBack" type="button">← Volver a productos</button>
+ <button class="gc-cart-back" id="gcCartBack" type="button">Volver a productos</button>
  <h3>Entrega y pago</h3>
  <div class="gc-cart-fields">
   <label>Entrega<select id="gcCartShipping"><option value="national">Envío nacional</option><option value="local">Comayagua y alrededores</option><option value="pickup">Retiro en tienda</option></select></label>
@@ -1250,7 +1250,7 @@ function cartView(refresh){
   <p id="gcQuoteStatus" class="hint" role="status"></p>
  </section>
 </aside></div></div>
-<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong></div><button type="button" id="gcCartNext" class="btn red">Entrega y pago →</button></footer>
+<footer class="gc-cart-bottom"><div><span id="gcQuickLabel">Total estimado</span><strong id="gcQuickTotal" aria-live="polite"></strong></div><button type="button" id="gcCartNext" class="btn red">Entrega y pago</button></footer>
 </div>`);
 var itemsBox=root.querySelector('#gcCartItems'),compare=root.querySelector('#gcCompare'),
  shippingSelect=root.querySelector('#gcCartShipping'),paymentSelect=root.querySelector('#gcCartPayment'),paymentNote=root.querySelector('#gcSelectedTotal'),
@@ -1421,7 +1421,7 @@ paymentNote.hidden=!paymentNote.textContent;
 root.querySelector('#gcQuickLabel').textContent='Subtotal · sin envío';
 root.querySelector('#gcQuickTotal').textContent=money(q.grossSubtotal);
 nextButton.disabled=!items.length||!catalogReady;
-nextButton.textContent=catalogReady?'Entrega y pago →':'Actualizando…';
+nextButton.textContent=catalogReady?'Entrega y pago':'Actualizando…';
 quoteStatus.textContent=discount===null?'Ingresá un descuento válido que no supere el subtotal de productos.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
 var result={items:items,q:q,discount:discount};updateQuoteOutputs(result);return result;}
 shippingSelect.value=shippingMode;
@@ -1450,6 +1450,7 @@ function showCartTab(id,focus){
  var reviewing=id==='gcReviewSection';
  root.querySelector('.gc-cart-bottom').hidden=reviewing;
  var steps=root.querySelectorAll('.gc-quote-steps li');
+ steps[0].classList.toggle('gc-done',reviewing);
  steps[reviewing?0:1].removeAttribute('aria-current');
  steps[reviewing?1:0].setAttribute('aria-current','step');
  root.querySelector('#gcCartScroll').scrollTop=0;
