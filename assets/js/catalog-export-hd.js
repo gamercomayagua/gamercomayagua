@@ -535,7 +535,7 @@ function open(options){
    pdf.disabled=!!pdfJob;pdf.hidden=false;
    pdf.textContent=plan.length>span?'Preparar PDF · páginas '+(Math.floor(index/span)*span+1)+'–'+Math.min(plan.length,Math.floor(index/span)*span+span):'Preparar PDF';
    setShare(pngFile);
-   if(!pdfJob)status.textContent=items.length+(items.length===1?' producto':' productos')+' · '+plan.length+(plan.length===1?' página':' páginas')+(result.missing?' · '+result.missing+' fotos no disponibles para PNG. Usá Imprimir con fotos originales.':'');
+   if(!pdfJob)status.textContent=single&&!result.missing?'':items.length+(items.length===1?' producto':' productos')+' · '+plan.length+(plan.length===1?' página':' páginas')+(result.missing?' · '+result.missing+' fotos no disponibles para PNG. Usá Imprimir con fotos originales.':'');
   }catch(error){if(ticket===version)status.textContent=error.message;}
  }
  original.onclick=()=>{
@@ -614,39 +614,26 @@ function open(options){
  page.onchange=()=>refresh(false);
  ['Size','Prices','Cover','Mark'].forEach(id=>$(id).onchange=()=>refresh());
  title.oninput=()=>{clearTimeout(requestTimer);++version;clearLinks();requestTimer=setTimeout(()=>refresh(false),280);};
-  function captionPrice(product){return 'L '+new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(product.price)||0)}
- function productDescription(product,name){
-  const raw=product.description||product.descripcion||product.shortDescription||product.details||product.detalle||'';
-  let value=String(raw).replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim();
-  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  const descriptionKey=normalize(value),nameKey=normalize(name);
-  if(!descriptionKey||descriptionKey===nameKey)return '';
-  if(nameKey&&descriptionKey.startsWith(nameKey+' ')) value=value.slice(String(name).length).replace(/^[-:|–—\s]+/,'').trim();
-  return value;
- }
  function socialCaption(product,facebook){
-  const name=String(product.name||options.title||'Producto').replace(/\s+/g,' ').trim();
-  const stock=product.stock!=null&&!product.soldOut?'📦 Disponible: '+product.stock+' unidades':'';
+  const name=(title.value.trim()||product.name||'Producto').replace(/\s+/g,' ').replace(/\/\s+|\s+\//g,' · ').replace(/\s*·\s*/g,' · ');
   const digits=String(options.phone||'').replace(/\D/g,'');
-  const local=digits.startsWith('504')?digits.slice(3):digits;
-  const formattedPhone=local.length===8?'+504 '+local.slice(0,4)+'-'+local.slice(4):digits?'+'+digits:'';
-  if(facebook){
-   const description=productDescription(product,name);
-   const contact=formattedPhone?'📲 Pedidos por WhatsApp: '+formattedPhone:'';
-   return ['🛍️ '+name,description,'💰 Precio: '+captionPrice(product),stock,contact].filter(Boolean).join('\n\n');
-  }
-  const titleText=name.replace(/^ENFRIADOR\b/,'Enfriador').replace(/\bPRO\b/g,'Pro');
-  const price=product.price>0?'L '+Math.ceil(Number(product.price)).toLocaleString('es-HN'):'Consultar precio';
-  const state=stockLabel(product,options.stockText);
+  const local=digits.length===11&&digits.startsWith('504')?digits.slice(3):digits;
+  const phone=local.length===8?'+504 '+local.slice(0,4)+'-'+local.slice(4):digits?'+'+digits:'';
+  const link=local.length===8?'https://wa.me/504'+local:phone;
   const units=Number(product.stock);
-  const available=product.stock!=null&&units>0&&/^Disponible:\s*\d+$/.test(state);
-  const availability=available?(units===1?'1 unidad disponible':units+' unidades disponibles'):'Disponibilidad por confirmar';
-  const offer=product.soldOut||product.stock===0?'🚫 *Agotado*':'💰 *'+price+'*\n📦 '+availability;
-  const link=local.length===8?'https://wa.me/504'+local:formattedPhone;
-  const action=available?'Pedilo por WhatsApp':'Consultá por WhatsApp';
+  const soldOut=product.soldOut||product.stock===0;
+  const confirmed=!soldOut&&units>0&&/^Disponible:\s*\d+$/.test(stockLabel(product,options.stockText));
+  const stock=confirmed?(units===1?'1 unidad disponible':units+' unidades disponibles'):'Consultá disponibilidad';
+  const price=product.price>0?'Precio: L '+Math.ceil(product.price).toLocaleString('en-US'):'Consultá el precio';
+  const bold=value=>facebook?value:'*'+value.replace(/\*/g,'')+'*';
+  const details=soldOut?'🚫 '+bold('Agotado'):[ $('Prices').checked?'💰 '+bold(price):'', '📦 '+stock ].filter(Boolean).join('\n');
+  const delivery=product.freeShipping?'🚚 Envío gratis a toda Honduras':'🚚 Envíos a toda Honduras';
+  const action=confirmed?'Pedilo por WhatsApp':soldOut?'Preguntá por reposición':'Escribinos por WhatsApp';
   return [
-   ['🛍️ *'+titleText+'*',offer].join('\n'),
-   [product.freeShipping?'🚚 Envío gratis a toda Honduras':'🚚 Envíos a toda Honduras',link?'📲 '+action+'\n'+link:''].filter(Boolean).join('\n')
+   '🛍️ '+bold(name),
+   facebook?$('Description').value.trim():'',
+   details+(soldOut?'':'\n'+delivery),
+   phone?'📲 '+action+'\n'+(facebook?phone:link):''
   ].filter(Boolean).join('\n\n');
  }
  async function copyCaption(product,facebook){
@@ -654,15 +641,29 @@ function open(options){
   try{
    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
    else throw Error('clipboard unavailable');
-   status.textContent=facebook?'Descripción lista; pégala en Facebook.':'Texto listo; pégalo en WhatsApp.';
+   status.textContent=facebook?'Texto copiado para Facebook.':'Texto copiado para WhatsApp.';
   }catch(error){window.prompt(facebook?'Copiá esta descripción para Facebook':'Copiá este texto para WhatsApp',text);}
  }
- $('Whatsapp').onclick=()=>{const product=plan[Number(page.value)||0]?.[0];if(product)copyCaption(product,false)};
- $('Facebook').onclick=()=>{const product=plan[Number(page.value)||0]?.[0];if(product)copyCaption(product,true)};
+ $('Whatsapp').onclick=()=>{const product=sourceProducts()[0];if(product)copyCaption(product,false)};
+ $('Facebook').onclick=()=>{const product=sourceProducts()[0];if(product)copyCaption(product,true)};
  const buttons=root.querySelector('.gc-export-buttons');
  const more=document.createElement('details');more.className='gc-export-more';
- more.innerHTML='<summary>Más opciones</summary><div></div>';
- more.lastElementChild.append(view,original,$('Whatsapp'),$('Facebook'));
+ more.innerHTML='<summary>Ver e imprimir</summary><div></div>';
+ more.lastElementChild.append(view,original);
+ if(single){
+  root.classList.add('gc-single-export');
+  const social=document.createElement('section');
+  social.className='gc-social';
+  social.innerHTML='<label>Descripción para Facebook <span>(opcional)</span><textarea id="gcExportDescription" rows="2" placeholder="Escribí solo lo que querés publicar"></textarea></label><strong>Copiar mensaje</strong><div></div>';
+  for(const [id,label] of [['Whatsapp','WhatsApp'],['Facebook','Facebook']]){
+   const button=$(id);
+   button.setAttribute('aria-label','Copiar mensaje para '+label);
+   button.textContent=label;
+   social.lastElementChild.append(button);
+  }
+  status.before(social);
+  status.setAttribute('aria-live','polite');
+ }
  buttons.after(more);
  buttons.append(png,pdf,pdfLink,full,share,$('Copy'),cancel);
  $('Size').parentElement.hidden=single;
