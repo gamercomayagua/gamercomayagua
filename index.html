@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-bancos-68">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-bancos-69">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -78,6 +78,9 @@ dialog.gc-bank-panel .gc-bank-content{overflow-y:auto;min-height:0;overscroll-be
 #gcBankDirectory .gc-common-owner button{font-weight:750;color:#142c4a;min-height:36px}
 #gcBankDirectory .gc-bank-account-number strong,#gcBankSender #gcBankMessageBody strong{font-weight:850;font-variant-numeric:tabular-nums;color:#102745}
 #gcDniField:not([hidden]){display:grid;gap:5px;margin:12px 0;font-size:.88rem;font-weight:700}
+#gcDniField[hidden],#gcDniForget[hidden]{display:none!important}
+#gcDniField button{background:#e9eff9;color:#173c70;border:0;border-radius:9px;padding:10px;font:600 .82rem system-ui;cursor:pointer}
+#gcDniField #gcDniForget{color:#a31b38;background:#fff0f3}
 #gcDniField small{color:#51647f;font-weight:500}
 #gcBankSender #gcBankMessageBody{white-space:normal;line-height:1.35}
 #gcBankDirectory .gc-pay-owner svg{flex:none}
