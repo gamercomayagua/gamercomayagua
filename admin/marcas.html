@@ -31,43 +31,57 @@ input[type=range]{width:100%;accent-color:#b31c3d}output{display:block;backgroun
 #save:disabled{opacity:.55}
 #hint{margin:4px 0 8px}
 @media(max-width:680px){#photo{max-width:min(100%,37svh)}#backgrounds{margin-top:6px}#backgrounds button{padding:7px}aside{padding:10px}h1{margin-top:8px}main>p{margin-bottom:9px;font-size:13px}header{padding:7px 0}.control{min-height:40px}}
+#presets{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#presets button{font-size:16px;min-height:41px;border-radius:10px}
+#presets button[aria-pressed=true]{background:#152c4c;color:white;box-shadow:0 2px 5px #192c461a}
+.directions{display:flex;gap:6px}.directions button{flex:1;font-size:13px;padding:9px 4px}
+button:hover{border-color:#7188a9}button:active{transform:translateY(1px)}
+.control{grid-template-columns:100px minmax(0,1fr) 50px}.control label{font-weight:550;font-size:13px}
+body.embedded header,body.embedded h1,body.embedded main>p{display:none}body.embedded main{padding:8px 0;width:98%}body.embedded section{gap:10px}
+@media(min-width:681px){section>div:first-child{position:sticky;top:8px}}
+@media(max-width:680px){body.embedded #photo{max-width:min(100%,265px)}.control{min-height:38px}.control output{margin:3px 0}}
 </style></head><body>
 <header><a href="../"><img width="36" height="36" src="../assets/logo-gamer-comayagua.webp" alt="">Gamer Comayagua</a><a href="../admin.html">Administrar ↗</a></header>
 <main><h1>Probá tu marca de agua</h1><p>Elegí una foto para probar las firmas sin fondo. La foto queda en tu dispositivo.</p>
 <section><div><div id="photo"><img id="sample" alt="" hidden><div id="overlay" style="position:absolute;inset:0"></div></div>
 <div id="backgrounds"><button aria-pressed="true">Negro</button><button>Claro</button><button>Textura</button></div>
 <label class="upload">Elegir foto de producto<input type="file" id="file" accept="image/*"></label></div>
-<aside><strong>Elegí un estilo</strong><div id="presets">
-<button>Firma inferior</button>
-<button>Doble diagonal</button>
-<button aria-pressed="true">Diagonal triple</button></div>
+<aside><strong>Cantidad de marcas</strong><div id="presets" role="group" aria-label="Cantidad de marcas"><button aria-label="1 marca">1</button><button aria-label="2 marcas">2</button><button aria-label="3 marcas">3</button><button aria-label="4 marcas">4</button><button aria-label="5 marcas">5</button><button aria-label="6 marcas">6</button></div>
 <div class="control"><label for="strength">Opacidad</label><input id="strength" type="range" min="2" step="1" max="100" value="52"><output id="opacity" for="strength"></output></div>
+<div class="control"><label for="angle">Inclinación</label><input id="angle" type="range" min="-45" max="45" value="-24"><output for="angle" id="degrees"></output></div>
+<div class="directions"><button id="flip" aria-pressed="false">Invertir posición</button><button id="level">Horizontal</button></div>
 <div class="row"><strong>Tamaño por marca</strong><button id="reset">Restablecer</button></div>
 <div id="sizes"></div>
 <small id="hint">100 % es el tamaño original. Ajustá cada firma por separado.</small>
 <button id="save" hidden>Descargar foto con marca</button>
 <small id="note" role="status">Los ajustes se recuerdan en este navegador. No modifican la tienda.</small>
 </aside></section></main>
-<script src="../assets/js/marks.js?v=gc-firma-63"></script>
+<script src="../assets/js/marks.js?v=gc-firma-64"></script>
 <script>
 const el=id=>document.getElementById(id);
 GC_MARKS.applyStyles();
-let count=3,url;
-const defaults=()=>[[],[100],[100,100],[100,70,100]];
+let count=3,url,mirror=false;
+const embedded=window.parent!==window&&new URLSearchParams(location.search).get('panel')==='1';
+let host='',synced=false;
+if(embedded){document.body.classList.add('embedded');el('note').textContent='Usá Guardar en la tienda para publicar tus ajustes.'}
+
+const defaults=()=>[[],[100],[100,100],[100,70,100],[100,100,100,100],[100,100,70,100,100],[100,100,100,100,100,100]];
 let scales=defaults();
-const labels=[[],['Inferior'],['Superior','Inferior'],['Superior','Centro','Inferior']];
+const labels=[[],['Inferior'],['Superior','Inferior'],['Superior','Centro','Inferior'],['Arriba izq.','Arriba der.','Abajo izq.','Abajo der.'],['Arriba izq.','Arriba der.','Centro','Abajo izq.','Abajo der.'],['Arriba izq.','Arriba der.','Centro izq.','Centro der.','Abajo izq.','Abajo der.']];
 const key='gc-firmas-v63';
 try{
- const config=JSON.parse(localStorage.getItem(key));
- if([1,2,3].includes(config?.count)&&config.opacity>=2&&config.opacity<=100){
+ const config=!embedded&&JSON.parse(localStorage.getItem(key));
+ if([1,2,3,4,5,6].includes(config?.count)&&config.opacity>=2&&config.opacity<=100){
   count=config.count;el('strength').value=config.opacity;
-  for(let i=1;i<=3;i++)scales[i]=scales[i].map((v,j)=>{const n=config.sizes?.[i]?.[j];return Number.isInteger(n)&&n>=25&&n<=130?n:v});
+  mirror=!!config.mirror;el("angle").value=config.angle??-24;for(let i=1;i<=6;i++)scales[i]=scales[i].map((v,j)=>{const n=config.sizes?.[i]?.[j];return Number.isInteger(n)&&n>=25&&n<=130?n:v});
  }
 }catch{}
 function controls(){
+ el('flip').setAttribute('aria-pressed',String(mirror));el('flip').disabled=count===1;
+
  document.querySelectorAll('#presets button').forEach((b,i)=>b.setAttribute('aria-pressed',String(count===i+1)));
  el('sizes').replaceChildren();
  labels[count].forEach((name,i)=>{
+  if(mirror)name=name.replace(/izq|der/,s=>s==='izq'?'der':'izq');
   const row=document.createElement('div'),id='scale'+i;
   row.className='control';
   row.innerHTML='<label for="'+id+'">'+name+'</label><input type="range" id="'+id+'" min="25" max="130" value="'+scales[count][i]+'"><output for="'+id+'">'+scales[count][i]+'%</output>';
@@ -75,25 +89,41 @@ function controls(){
   el('sizes').append(row);
  });
 }
-el('reset').onclick=()=>{scales[count]=defaults()[count];controls();render()};
+el('reset').onclick=()=>{scales[count]=defaults()[count];mirror=false;el('angle').value=count===1?0:count===2?-17:-24;controls();render()};
 function render(){
  const img=el('sample'),rect=el('photo').getBoundingClientRect(),layer=el('overlay');
  let w=rect.width,h=rect.height;
  if(!img.hidden&&img.naturalWidth){const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);w=scale*img.naturalWidth;h=scale*img.naturalHeight}
  layer.style.inset=(rect.height-h)/2+'px '+(rect.width-w)/2+'px';
- const opacity=+el('strength').value;
- layer.innerHTML=GC_MARKS.markup({enabled:true,mode:'text',quantity:count,sizes:scales[count],fontSize:8,opacity,text:'Gamer Comayagua 3151-7755'});
+ const opacity=+el('strength').value,angle=+el('angle').value;
+ el('degrees').textContent=angle+'°';
+ layer.innerHTML=GC_MARKS.markup({enabled:true,mode:'text',quantity:count,signatureAngle:angle,mirror,font:'arial',sizes:scales[count],fontSize:8,opacity,text:'Gamer Comayagua 3151-7755'});
  el('opacity').textContent=opacity+'%';
  el('save').hidden=img.hidden;
- try{localStorage.setItem(key,JSON.stringify({count,opacity,sizes:scales}))}catch{el('note').textContent='Los ajustes duran hasta que cierres esta página.'}
+ if(embedded){if(synced)parent.postMessage({type:'gc-design64',count,sizes:scales[count],angle,mirror,opacity},host);return}
+ try{localStorage.setItem(key,JSON.stringify({count,opacity,sizes:scales,angle,mirror}))}catch{el('note').textContent='Los ajustes duran hasta que cierres esta página.'}
 }
 function options(id,fn){
  const buttons=[...el(id).querySelectorAll('button')];
  buttons.forEach((btn,i)=>btn.onclick=()=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));fn(i);render()})
 }
-options('presets',i=>{count=i+1;controls()});
+options('presets',i=>{count=i+1;el('angle').value=count===1?0:count===2?-17:-24;controls()});
 options('backgrounds',i=>{el('sample').hidden=true;el('photo').className=['','light','texture'][i]});
-el('strength').oninput=render;
+el('strength').oninput=el('angle').oninput=render;
+el('flip').onclick=()=>{mirror=!mirror;controls();render()};
+el('level').onclick=()=>{el('angle').value=0;render()};
+if(embedded){
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||!/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(e.origin)||e.data?.type!=='gc-init64')return;
+  const d=e.data;
+  if(!Number.isInteger(d.count)||d.count<1||d.count>6)return;
+  host=e.origin;synced=true;count=d.count;el('strength').value=d.opacity;
+  scales=defaults();if(Array.isArray(d.design?.sizes)&&d.design.sizes.length===count)scales[count]=d.design.sizes.map(n=>Math.max(25,Math.min(130,Math.round(n)||100)));
+  mirror=d.design?.mirror===true;el('angle').value=d.design?.angle??(count===1?0:count===2?-17:-24);controls();render();
+ });
+ parent.postMessage({type:'gc-ready64'},'*');
+}
+
 el('file').onchange=()=>{const file=el('file').files[0];if(!file)return;if(url)URL.revokeObjectURL(url);
  const img=el('sample');img.onload=()=>{img.hidden=false;document.querySelectorAll('#backgrounds button').forEach(b=>b.setAttribute('aria-pressed','false'));render()};
  img.onerror=()=>alert('Probá con una foto JPG, PNG o WebP.');img.src=url=URL.createObjectURL(file);el('file').value=''};
@@ -133,5 +163,5 @@ el('save').onclick=async()=>{
  }catch{el('note').textContent='No se pudo crear la imagen. Probá con una foto de menor resolución.'}
  finally{button.disabled=false}
 };
-window.addEventListener('resize',render);controls();render();
+new ResizeObserver(render).observe(el('photo'));window.addEventListener('resize',render);controls();render();
 </script></body></html>
