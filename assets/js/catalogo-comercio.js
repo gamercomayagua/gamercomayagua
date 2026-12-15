@@ -9,7 +9,11 @@ var onlyNew=false,onlyCombos=false;
 var currentSupplierAdditions=[], withdrawn=new Set(), inventoryReady=false;
 try{withdrawn=new Set(JSON.parse(localStorage.getItem('gc-withdrawn-v1')||'[]'));}catch(error){}
 function stampedPhotos(p){return Array.isArray(p.stampedImages)?p.stampedImages:[];}
-var supplierStockSnapshot=null;
+var supplierStockSnapshot=null,ownOffline=false;
+function showSyncNotice(){
+ var el=$('gcCatalogNotice');
+ if(el)el.hidden=!ownOffline;
+}
 var productCodes=Object.create(null);
 var fixedPrices=new Set();
 var supplierMarkup=Number(window.GC_SUPPLIER_MARKUP_FALLBACK)||0;
@@ -549,7 +553,7 @@ function applySearch(){
  var url=new URL(location.href),query=$('search').value.trim();
  if(query)url.searchParams.set('q',query);
  else url.searchParams.delete('q');
- if(url.href!==location.href)history.replaceState(history.state,'',url.href);
+ try{if(url.href!==location.href)history.replaceState(history.state,'',url.href);}catch(error){}
  filter();
 }
 function selectCategory(){var select=$('category'),value=select.value,choices=[...new Set(all.map(categoryName).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'es');});storeCategoryKeys=new Set(choices.map(categoryKey));select.replaceChildren(new Option('Todas las categorías',''));choices.forEach(function(x){select.add(new Option(x,x));});if(value&&!choices.includes(value)&&all.some(function(p){return categoryMatches(p,value);}))select.add(new Option(value,value));select.value=Array.from(select.options).some(function(option){return option.value===value;})?value:'';}
@@ -635,6 +639,10 @@ function render(){
  if(catalogReady||all.length)$('resultCount').textContent=(shown<listed.length?'Mostrando '+shown+' de ':'')+listed.length.toLocaleString('es-HN')+(listed.length===1?' producto':' productos');
  if(!catalogReady&&listed.length)$('resultCount').textContent='Precios preliminares · actualizando existencias…';
  if(!listed.length&&catalogReady)root.innerHTML='<div class="empty" style="grid-column:1/-1"><h3>'+(onlyCombos?'Próximamente nuevos combos':onlyNew?'No hay novedades para estos filtros':onlyPromos?'No hay promociones para estos filtros':'No hay coincidencias')+'</h3><p>Probá otra búsqueda o cambiá los filtros.</p><button type="button" class="btn outline">Restablecer búsqueda y filtros</button></div>';
+ if(!listed.length&&catalogReady&&ownOffline&&!onlyCombos){
+  root.querySelector('h3').textContent='Búsqueda parcial';
+  root.querySelector('p').textContent='Aún faltan productos por verificar. Volvé a intentar la conexión.';
+ }
  if(!listed.length&&catalogReady)root.querySelector('button').onclick=function(){resetFilters();$('search').value='';applySearch();$('search').focus({preventScroll:true});};
  var fragment=document.createDocumentFragment();
  listed.slice(0,offset).forEach(function(p,index){
@@ -762,6 +770,7 @@ function displayProductCode(product){
  return [productCodes[product.id],product.code,product.sku,product.ref,product.id].map(function(code){return String(code||'').trim();}).find(Boolean)?.toUpperCase()||'';
 }
 function detail(p,asPage){
+ detail.lastId=p.id;
  detail.pendingId=catalogReady?null:p.id;
  var displayCode=displayProductCode(p);
  var q=calc([{p:p,qty:1}],'national');
@@ -1679,7 +1688,7 @@ currentSupplierAdditions.forEach(function(p){recentProductIds.add(String(p.id));
   });
  });
 return chunks.flatMap(function(c){return c.products||[];});}
-function jsonp(url,params){return new Promise(function(resolve,reject){var callback='gcPublic_'+Math.random().toString(36).slice(2),tag=document.createElement('script'),timer=setTimeout(function(){finish(Error('Demasiado tiempo sin respuesta'));},18000);
+function jsonp(url,params,timeout){return new Promise(function(resolve,reject){var callback='gcPublic_'+Math.random().toString(36).slice(2),tag=document.createElement('script'),timer=setTimeout(function(){finish(Error('Demasiado tiempo sin respuesta'));},timeout||18000);
 function finish(err,data){clearTimeout(timer);tag.remove();try{delete window[callback];}catch(e){}if(err)reject(err);else resolve(data);}
 window[callback]=function(data){finish(null,data);};tag.onerror=function(){finish(Error('No fue posible actualizar'));};tag.src=url+(url.includes('?')?'&':'?')+new URLSearchParams(Object.assign({},params,{callback:callback}));document.head.appendChild(tag);});}
 function catalogUrl(endpoint){
@@ -1843,11 +1852,24 @@ async function init(){
  }).then(async function(data){
   await codesSnapshot;
   mirrors=data.mirrors||{};
+  var backup=data.activeBackup;
+  try{
+   var recent=JSON.parse(localStorage.getItem('gc-own-active-v2'));
+   if(recent&&Date.parse(recent.at)>Date.parse(backup.at))backup=recent;
+  }catch(e){}
+  if(!pricingLoaded&&Array.isArray(data.fixedOwn)){
+   data.fixedOwn.forEach(id=>fixedPrices.add('own:'+id));
+  }
+  if(backup&&Date.now()-Date.parse(backup.at)<86400000&&Array.isArray(backup.products)){
+   ownRaw=backup.products.filter(p=>!withdrawn.has('propio-'+p.id)).map(p=>({...p,stock:null}));
+   own=ownProducts(ownRaw,mirrors);
+   updateCatalog();
+  }
  }).catch(console.error);
  async function fetchAdminOwn(){
   var endpoint=catalogUrl(window.GC_OWN_LIVE_ENDPOINT);
   if(!endpoint)return null;
-  var data=await jsonp(endpoint,{action:'products'});
+  var data=await jsonp(endpoint,{action:'products'},40000);
   if(!data.ok||data.catalogSchemaVersion!==3||!Array.isArray(data.products)||!Array.isArray(data.inactiveIds))throw Error('Catálogo del administrador inválido');
   return data;
  }
@@ -1866,6 +1888,7 @@ async function init(){
   var inactive=new Set(fromAdmin.inactiveIds.map(String));
   ownReceived=true;
   ownRaw=fromAdmin.products.filter(function(p){return p&&!inactive.has(String(p.id));});
+  try{localStorage.setItem('gc-own-active-v2',JSON.stringify({at:new Date().toISOString(),products:ownRaw}));}catch(e){}
   own=ownProducts(ownRaw,mirrors);
  })().catch(console.error);
  var inventorySnapshot=fetch('data/stock-proveedor.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
@@ -1877,13 +1900,22 @@ async function init(){
   supplier=prepare(rows);updateCatalog();
   $('syncStatus').textContent='Catálogo Gamer Comayagua · existencias según última verificación';
  }).catch(function(e){console.error(e);if(!all.length)$('resultCount').textContent='Catálogo no disponible';});
- var ready=Promise.all([refreshOwn,supplierSnapshot,pricingPolicy]).then(function(){
-  if(!ownReceived)own=[];
+ var ready=Promise.all([Promise.race([refreshOwn,new Promise(resolve=>setTimeout(resolve,9000))]),ownSnapshot,supplierSnapshot,pricingPolicy]).then(function(){
+  ownOffline=!ownReceived;
+  showSyncNotice();
+  if(ownOffline)own=ownProducts(ownRaw,mirrors);
   if(!staticRows.length)supplier=[];
   inventoryReady=catalogReady=true;performance.mark('gc-catalog-ready');
   if(staticRows.length)supplier=prepare(staticRows);
   updateCatalog();
   rememberFront(staticRows);
+ });
+ Promise.all([refreshOwn,ready]).then(function(){
+  if(ownOffline&&ownReceived){
+   ownOffline=false;showSyncNotice();
+   if(currentDialog==='product'&&detail.lastId)detail.pendingId=detail.lastId;
+   updateCatalog();rememberFront(staticRows);
+  }
  });
  var refreshSupplier=Promise.all([supplierLive,ready]).then(function(results){
   if(results[0]?.length){comboPrices='ready';var liveIds=new Set(results[0].map(function(p){return String(p.id);}));var priceOverrides=new Map(currentSupplierAdditions.filter(function(p){return p.storePriceOverride;}).map(function(p){return [String(p.id),p];}));
