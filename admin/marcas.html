@@ -21,19 +21,19 @@ input[type=range]{width:100%;accent-color:#b31c3d}output{display:block;backgroun
 @media(max-width:680px){section{grid-template-columns:1fr;gap:12px}#photo{max-width:410px;width:100%;margin:auto}header{font-size:13px}aside{padding:12px}}
 </style></head><body>
 <header><a href="../"><img width="36" height="36" src="../assets/logo-gamer-comayagua.webp" alt="">Gamer Comayagua</a><a href="../admin.html">Administrar ↗</a></header>
-<main><h1>Probá tu marca de agua</h1><p>Compará los estilos sobre una foto. Solo se procesa en tu dispositivo.</p>
+<main><h1>Probá tu marca de agua</h1><p>Elegí una foto para probar las firmas sin fondo. La foto queda en tu dispositivo.</p>
 <section><div><div id="photo"><img id="sample" alt="" hidden><div id="overlay" style="position:absolute;inset:0"></div></div>
 <div id="backgrounds"><button aria-pressed="true">Negro</button><button>Claro</button><button>Textura</button></div>
 <label class="upload">Elegir foto de producto<input type="file" id="file" accept="image/*"></label></div>
 <aside><strong>Elegí un estilo</strong><div id="presets">
-<button>Firma inferior<small>Una etiqueta azul al pie de la foto.</small></button>
-<button aria-pressed="true">Doble diagonal<small>Dos etiquetas azules para fondos con textura.</small></button>
-<button>Fondo claro<small>Tres etiquetas blancas con texto azul oscuro.</small></button></div>
-<label for="strength">Opacidad</label><input id="strength" type="range" min="10" max="100" value="70">
+<button>Firma inferior<small>Nombre y teléfono al pie de la foto.</small></button>
+<button aria-pressed="true">Doble diagonal<small>Dos firmas inclinadas en esquinas opuestas.</small></button>
+<button>Diagonal triple<small>Tres firmas en diagonal, de arriba abajo.</small></button></div>
+<label for="strength">Opacidad</label><input id="strength" type="range" min="10" step="1" max="100" value="52">
 <output id="values"></output>
 <small>Esta prueba no guarda cambios. Para aplicar el estilo, usá estos valores en la sección de marca de agua del administrador con el texto Gamer Comayagua 3151-7755, sin logo. El resultado se ve en la tienda.</small>
 </aside></section></main>
-<script src="../assets/js/marks.js?v=gc-marca-61"></script>
+<script src="../assets/js/marks.js?v=gc-firma-62"></script>
 <script>
 const el=id=>document.getElementById(id);
 GC_MARKS.applyStyles();
