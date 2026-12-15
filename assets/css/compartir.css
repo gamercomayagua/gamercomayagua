@@ -1,0 +1,34 @@
+#dialog .gc-social{display:grid;gap:9px}
+#dialog .gc-social label span{font-weight:450;color:#596981}
+#dialog .gc-social textarea{display:block;resize:vertical;width:100%;box-sizing:border-box;border:1px solid #cfd9e7;border-radius:11px;background:white;color:#162c4a;padding:10px;margin-top:5px;font:400 16px/1.35 system-ui}
+#dialog .gc-social strong{font:650 13px system-ui;color:#3e516b}
+#dialog .gc-social div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dialog .gc-single-export .btn{border-radius:12px;gap:7px;font-size:clamp(12px,3.55vw,14px);min-width:0;box-shadow:none}
+#dialog .gc-social #gcExportWhatsapp{background:#def7ec;color:#066744}
+#dialog .gc-social #gcExportFacebook{background:#e6efff;color:#164fa9}
+#dialog .gc-social button:before,#dialog .gc-single-export .gc-export-buttons .btn:before{
+ content:"";width:17px;height:17px;flex:none;background:currentColor;
+ mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none'%3E%3Crect x='8' y='8' width='13' height='13' rx='3'/%3E%3Cpath d='M5 16H3V3h13v2'/%3E%3C/svg%3E")
+}
+#dialog .gc-single-export .gc-export-buttons .btn:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none'%3E%3Cpath d='M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6'/%3E%3C/svg%3E")}
+#dialog .gc-single-export #gcExportShare:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none'%3E%3Cpath d='M12 16V3M7 8l5-5 5 5M4 11v10h16V11'/%3E%3C/svg%3E")}
+#dialog .gc-single-export :is(#gcExportShare,#gcExportCancel){grid-column:1/-1}
+#dialog .gc-single-export #gcExportStatus:empty{display:none}
+#dialog .gc-single-export .gc-export-buttons{position:static;border-top:1px solid #e2e8f0;padding:12px 0 0}
+#dialog .gc-single-export .gc-export-more summary{font-size:13px;padding:5px 0}
+#dialog .gc-single-export :is(button,a,textarea):focus-visible{outline:3px solid #3776ce;outline-offset:2px}
+:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions:not([hidden]){gap:8px;max-width:760px;padding:10px 2px 3px}
+:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button{
+ --tone:#355d91;--tint:#edf3fc;background:white!important;border-color:#dbe3ee!important;border-radius:14px;gap:2px 10px;grid-template-columns:36px minmax(0,1fr);padding:9px 10px!important}
+:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:nth-child(-n+3){--tone:#a61940;--tint:#fcecf0}
+:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button svg{width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:11px;background:var(--tint);color:var(--tone)!important}
+:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:is(:hover,:focus-visible){background:var(--tint)!important;border-color:var(--tone)!important}
+@media(max-width:640px){
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions:not([hidden]){gap:5px}
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button{grid-template-columns:1fr;grid-template-rows:30px auto auto;justify-items:center;gap:3px;padding:7px 1px!important}
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button :is(svg,span,small){grid-column:1;grid-row:auto;text-align:center}
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button svg{width:30px;height:30px;padding:6px}
+}
+@media(max-width:370px){
+ #dialog .gc-single-export .gc-export-buttons .btn:before{display:none}
+}
