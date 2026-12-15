@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-bancos-69">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-pasos-70">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -92,6 +92,37 @@ dialog.gc-bank-panel .gc-bank-whatsapp{background:#087356;color:white;border-rad
 @media(max-height:460px){dialog.gc-bank-panel header p{display:none}dialog.gc-bank-panel header{padding:5px 12px}#gcBankDirectory .gc-pay-tabs{position:static}}
 </style>
 <link rel="stylesheet" href="assets/css/catalogo-compacto.css?v=6">
+<style>
+#dialog .gc-checkout .gc-quote-steps{
+ display:flex;align-items:center;gap:clamp(7px,2.3vw,16px);padding:10px clamp(12px,3vw,24px);
+ background:#fff;border-bottom:1px solid #e4e9f0
+}
+#dialog .gc-quote-steps li{gap:7px;font:600 clamp(.77rem,3.3vw,.9rem)/1.25 system-ui;color:#596980}
+#dialog .gc-quote-steps li:first-child{flex:1}
+#dialog .gc-quote-steps li:first-child:after{content:"";flex:1;height:2px;border-radius:2px;background:#dce3ed;margin-left:3px}
+#dialog .gc-quote-steps li span{flex:none;width:24px;height:24px;min-width:0;background:#edf1f6;font:700 13px/1 system-ui}
+#dialog .gc-quote-steps li[aria-current]{font-weight:750;color:#142640}
+#dialog .gc-quote-steps li[aria-current] span{color:white;background:#ae1d3e}
+#dialog .gc-quote-steps li.gc-done:after{background:#c55a72}
+#dialog .gc-quote-steps .gc-done span{color:#ab193c;background:#fceaf0;font-size:0}
+#dialog .gc-quote-steps .gc-done span:before{content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#dialog .gc-checkout .gc-cart-bottom:not([hidden]){gap:12px;padding:10px clamp(12px,3vw,24px) max(10px,env(safe-area-inset-bottom));border-color:#e2e8f1;box-shadow:0 -4px 16px #132a4508}
+#dialog .gc-cart-bottom[hidden],#dialog .gc-checkout:has(.gc-cart-empty) .gc-cart-bottom{display:none!important}
+#dialog #gcQuickLabel{font:500 .74rem/1.25 system-ui;color:#586982}
+#dialog #gcQuickTotal{font:750 clamp(1.08rem,4vw,1.32rem)/1.22 system-ui;font-variant-numeric:tabular-nums;margin-top:2px}
+#dialog #gcCartNext,#dialog #gcCartBack{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font:650 .9rem/1.2 system-ui;letter-spacing:normal}
+#dialog #gcCartNext{background:#ae1d3e;color:white;border:0;border-radius:11px;padding:10px clamp(12px,3vw,20px);box-shadow:0 3px 7px #8b173326;max-width:58%}
+#dialog #gcCartNext:hover:enabled{background:#941732}
+#dialog #gcCartNext:active:enabled{transform:translateY(1px)}
+#dialog #gcCartBack{color:#324c70;background:transparent;margin:0 0 6px;padding:0 3px}
+#dialog #gcCartNext:enabled:after,#dialog #gcCartBack:before{content:"";display:block;flex:none;width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+#dialog #gcCartBack:before{transform:rotate(180deg)}
+@media(max-width:370px){
+ #dialog #gcCartNext{font-size:.82rem;gap:6px;padding-inline:10px}
+ #dialog .gc-quote-steps li{gap:5px;font-size:.75rem}
+ #dialog .gc-quote-steps li span{width:21px;height:21px}
+}
+</style>
 </head><body>
 <header class="top gc-header">
  <div class="container gc-header-layout">
@@ -169,7 +200,7 @@ dialog.gc-bank-panel .gc-bank-whatsapp{background:#087356;color:white;border-rad
 <script defer src="assets/js/marks.js?v=gc-firma-64"></script>
 <script defer src="assets/js/catalog-export-hd.js?v=gc-hd-67"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-bancos-66"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-pasos-70"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-single-53"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
