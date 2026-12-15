@@ -980,8 +980,31 @@ async function showBankAccounts(root,customerPhone){
   toast('Datos de pago no disponibles. Escribinos por WhatsApp.');
   return;
  }
- function completeBank(bank){return [bank[0],bank[2],bank[1],bank[3]?'A nombre de: '+bank[3]:''].filter(Boolean).join('\n')}
- var allBanks=banks.map(completeBank).join('\n\n');
+ function identity(owner){
+  if(owner!=='Renee Gabriel Guerrero Coello'||!panel)return '';
+  var digits=panel.querySelector('#gcShareDni')?.value.replace(/\D/g,'')||'';
+  return digits.length===13?'\nDNI: '+digits.slice(0,4)+'-'+digits.slice(4,8)+'-'+digits.slice(8):'';
+ }
+ function ownerName(row){
+  var owner=row[3].trim();
+  return norm(owner)==='renee gabriel guerrero coello'?'Renee Gabriel Guerrero Coello':owner;
+ }
+ function heading(owner){
+  if(!owner)return 'Cuenta de Ahorro en Lempiras';
+  return 'Cuenta de Ahorro en Lempiras a nombre de:\n'+owner.replace(/\.+$/,'')+'.'+identity(owner);
+ }
+ function bankMessage(rows){
+  var grouped=new Map();
+  rows.forEach(function(row){
+   var name=ownerName(row);
+   if(!grouped.has(name))grouped.set(name,[]);
+   grouped.get(name).push(row[0].toUpperCase()+': *'+row[1].trim()+'*');
+  });
+  return Array.from(grouped,function(pair){return heading(pair[0])+'\n\n'+pair[1].join('\n\n')}).join('\n\n');
+ }
+ function completeBank(bank){return bankMessage([bank])}
+ var allBanks=bankMessage(banks);
+ var commonOwner=banks.length&&banks.every(row=>ownerName(row)===ownerName(banks[0]))?ownerName(banks[0]):'';
  var panel=document.createElement('dialog');panel.className='gc-bank-panel';
  panel.setAttribute('aria-labelledby','gcBankHeading');
  var copyValues=[];
@@ -995,12 +1018,12 @@ async function showBankAccounts(root,customerPhone){
   '<div class="gc-bank-content" id="gcBankDirectory">'+
   (visibleGroups.length>1?'<div class="gc-pay-tabs" role="group" aria-label="Método de pago">'+visibleGroups.map((g,i)=>'<button type="button" data-method="'+i+'" aria-pressed="'+(i===0)+'">'+labels[groups.indexOf(g)]+'</button>').join('')+'</div>':'')+
   visibleGroups.map(function(group,i){
-   return '<section class="gc-bank-group" data-kind="'+groups.indexOf(group)+'"'+(i?' hidden':'')+'><h3>'+group.title+'</h3><dl>'+
+   return '<section class="gc-bank-group" data-kind="'+groups.indexOf(group)+'"'+(i?' hidden':'')+'><h3>'+group.title+'</h3>'+(group===groups[0]&&commonOwner?'<div class="gc-pay-owner gc-common-owner">Cuenta de Ahorro en Lempiras a nombre de:'+copyButton('Copiar titular',commonOwner,'Bancos',esc(commonOwner)+'.')+esc(identity(commonOwner))+'</div>':'')+'<dl>'+
     group.rows.map(function(row){
-     var tigo=group.title==='Tigo Money';
+     var tigo=group.title==='Tigo Money',shared=group===groups[0]&&commonOwner;
      var context=tigo?group.title+' · '+row[0]:row[0];
      var valueLabel=row[0]==='Kash'?'Copiar usuario':'Copiar número';
-     return '<div><dt>'+esc(tigo?'Tigo Money':row[0])+(row[2]?'<small>'+esc(row[2])+'</small>':'')+'</dt><dd class="gc-bank-account-number">'+esc(row[1])+'</dd>'+(row[3]?'<dd class="gc-pay-owner">'+copyButton('Copiar titular',row[3],context,esc(row[3]))+'</dd>':'')+'<dd class="gc-bank-row-actions">'+
+     return '<div><dt>'+esc(tigo?'Tigo Money':row[0])+(!shared&&row[2]?'<small>'+esc(row[2])+'</small>':'')+'</dt><dd class="gc-bank-account-number"><strong>'+esc(row[1])+'</strong></dd>'+(!shared&&row[3]?'<dd class="gc-pay-owner">'+copyButton('Copiar titular',row[3],context,esc(row[3]))+'</dd>':'')+'<dd class="gc-bank-row-actions">'+
       (group.title==='Cuentas bancarias'?copyButton('Copiar cuenta completa',completeBank(row),context,'Copiar cuenta'):'')+
       copyButton(valueLabel,row[1],context,'Copiar '+valueLabel.slice(7).toLowerCase(),true)+'</dd></div>';
     }).join('')+
@@ -1010,6 +1033,7 @@ async function showBankAccounts(root,customerPhone){
   '<button type="button" class="gc-bank-back">← Volver a las cuentas</button>'+
   '<div class="gc-bank-fields"><label>WhatsApp del cliente (opcional)<input id="gcBankPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ej. 9876-5432" maxlength="30" aria-describedby="gcBankPhoneHelp"></label>'+
   '<label>Banco<select id="gcBankSelect">'+banks.map(function(bank,index){return '<option value="'+index+'">'+esc(bank[0])+'</option>';}).join('')+'<option value="all">Todos los bancos ('+banks.length+')</option></select></label></div>'+
+  '<label id="gcDniField">DNI del titular (opcional)<input id="gcShareDni" type="text" inputmode="numeric" autocomplete="off" placeholder="0000-0000-00000"><small>Solo se incluye en este mensaje. No se guarda en la tienda.</small></label>'+
   '<p id="gcBankPhoneHelp" hidden>Ingresá 8 dígitos de Honduras o un número internacional con +.</p>'+
   '<div class="gc-bank-preview" aria-live="polite"><p id="gcBankProgress"></p><strong id="gcBankMessageTitle"></strong><p id="gcBankMessageBody"></p></div>'+
   '<p class="gc-bank-instructions">El número del cliente es opcional. También podés elegir el contacto en WhatsApp.</p></div>'+
@@ -1026,22 +1050,31 @@ async function showBankAccounts(root,customerPhone){
  start.hidden=!banks.length;
  bankSelect.value='all';
  function resetMessages(){
+  panel.querySelector('.gc-copy-fallback')?.remove();
   status.textContent='';
   var all=bankSelect.value==='all',bank=banks[Number(bankSelect.value)];
-  currentText=all?allBanks:completeBank(bank);
+  var dni=sender.querySelector('#gcShareDni'),includeDni=(all?banks:[bank]).some(row=>ownerName(row)==='Renee Gabriel Guerrero Coello');
+  sender.querySelector('#gcDniField').hidden=!includeDni;
+  if(!includeDni)dni.value='';
+  var incomplete=dni.value!==''&&!/^(?:\d{13}|\d{4}-\d{4}-\d{5})$/.test(dni.value);
+  dni.setAttribute('aria-invalid',String(incomplete));
+  previous.disabled=incomplete;
+  if(incomplete)status.textContent='Completá los 13 dígitos del DNI o dejalo vacío.';
+  currentText=all?bankMessage(banks):completeBank(bank);
   var phone=whatsappCustomerPhone(phoneInput.value),invalid=Boolean(phoneInput.value.trim()&&!phone);
   phoneInput.setAttribute('aria-invalid',String(invalid));sender.querySelector('#gcBankPhoneHelp').hidden=!invalid;
   sender.querySelector('#gcBankProgress').textContent=all?banks.length+' cuentas · Un solo mensaje':'Cuenta seleccionada';
   sender.querySelector('#gcBankMessageTitle').textContent=all?'Depósito / Transferencia':bank[0];
-  sender.querySelector('#gcBankMessageBody').textContent=currentText;
+  sender.querySelector('#gcBankMessageBody').innerHTML=esc(currentText).replace(/\*([0-9 -]+)\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
 
   previous.textContent=all?'Copiar todos':'Copiar cuenta';
   launch.textContent='WhatsApp';
-  if(invalid)launch.removeAttribute('href');
+  if(invalid||incomplete)launch.removeAttribute('href');
   else launch.href=phone?whatsappCustomerUrl(phone,currentText):'https://wa.me/?text='+encodeURIComponent(currentText);
-  launch.setAttribute('aria-disabled',String(invalid));
+  launch.setAttribute('aria-disabled',String(invalid||incomplete));
  }
  function showSender(open){
+  if(!open){sender.querySelector('#gcShareDni').value='';resetMessages();}
   panel.querySelector('.gc-copy-fallback')?.remove();
   directory.hidden=open;
   sender.hidden=!open;
@@ -1068,6 +1101,7 @@ async function showBankAccounts(root,customerPhone){
  start.onclick=function(){showSender(true);};
  sender.querySelector('.gc-bank-back').onclick=function(){showSender(false);};
  bankSelect.onchange=resetMessages;
+ sender.querySelector('#gcShareDni').oninput=resetMessages;
  phoneInput.oninput=resetMessages;
  async function copyBank(value,button,label){
   if(!value)return;
