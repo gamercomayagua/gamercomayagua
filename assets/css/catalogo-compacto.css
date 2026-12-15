@@ -353,9 +353,10 @@ dialog.gc-bank-panel.gc-bank-pending header::after{content:"";position:absolute;
  body .top.gc-header .gc-header-layout{display:flex;justify-content:center;align-items:center;padding:8px 12px;min-height:60px}
  body .top.gc-header .brand{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;margin:0 auto}
  body .top.gc-header .brand .logo,body .top.gc-header .brand .logo img{width:44px;height:44px;border-radius:0;background:none;box-shadow:none;object-fit:contain}
- body .top.gc-header .brand .gc-brand-copy strong{font:800 18px/1.2 system-ui,sans-serif;letter-spacing:-.75px;color:#122442}
- body .top.gc-header .brand .gc-brand-copy strong span{color:#ac1e3d}
- body .top.gc-header .brand .gc-brand-copy small{font:500 11.5px/1.35 system-ui,sans-serif;text-align:center;color:#51657e;letter-spacing:.12px}
+ body .top.gc-header .brand .gc-brand-copy strong{font:700 clamp(17px,4.8vw,20px)/1.22 Inter,system-ui,sans-serif;letter-spacing:-.035em;color:#122441;white-space:nowrap}
+ body .top.gc-header .brand .gc-brand-copy{display:grid;justify-items:start;gap:3px}
+ body .top.gc-header .brand .gc-brand-copy small::before{content:"";width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ad2041' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17H2V5h12v12H8m6-9h4l4 5v4h-1m-7 0h2'/%3E%3Ccircle cx='5.5' cy='17.5' r='2.4'/%3E%3Ccircle cx='18.5' cy='17.5' r='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
+ body .top.gc-header .brand .gc-brand-copy small{display:flex;align-items:center;gap:5px;font:500 11.5px/1.35 Inter,system-ui,sans-serif;color:#52657d;letter-spacing:0}
  body{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
  body .gc-mobile-app-nav{inset-inline:10px;bottom:calc(9px + env(safe-area-inset-bottom));margin:auto;max-width:500px;gap:0;padding:0 5px;border:1px solid #243857;border-radius:21px;background:#122441;box-shadow:0 5px 17px #081a3630;backdrop-filter:none}
  body .gc-mobile-app-nav .gc-app-tab,body .gc-mobile-app-nav #cartFloat.gc-app-quote{
