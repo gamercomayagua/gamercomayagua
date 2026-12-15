@@ -980,8 +980,8 @@ async function showBankAccounts(root,customerPhone){
   toast('Datos de pago no disponibles. Escribinos por WhatsApp.');
   return;
  }
- function identity(owner){
-  if(owner!=='Renee Gabriel Guerrero Coello'||!panel)return '';
+ function identity(owner,withDni){
+  if(!withDni||owner!=='Renee Gabriel Guerrero Coello'||!panel)return '';
   var digits=panel.querySelector('#gcShareDni')?.value.replace(/\D/g,'')||'';
   return digits.length===13?'\nDNI: '+digits.slice(0,4)+'-'+digits.slice(4,8)+'-'+digits.slice(8):'';
  }
@@ -989,18 +989,18 @@ async function showBankAccounts(root,customerPhone){
   var owner=row[3].trim();
   return norm(owner)==='renee gabriel guerrero coello'?'Renee Gabriel Guerrero Coello':owner;
  }
- function heading(owner){
+ function heading(owner,withDni){
   if(!owner)return 'Cuenta de Ahorro en Lempiras';
-  return 'Cuenta de Ahorro en Lempiras a nombre de:\n'+owner.replace(/\.+$/,'')+'.'+identity(owner);
+  return 'Cuenta de Ahorro en Lempiras a nombre de:\n'+owner.replace(/\.+$/,'')+'.'+identity(owner,withDni);
  }
- function bankMessage(rows){
+ function bankMessage(rows,withDni=false){
   var grouped=new Map();
   rows.forEach(function(row){
    var name=ownerName(row);
    if(!grouped.has(name))grouped.set(name,[]);
    grouped.get(name).push(row[0].toUpperCase()+': *'+row[1].trim()+'*');
   });
-  return Array.from(grouped,function(pair){return heading(pair[0])+'\n\n'+pair[1].join('\n\n')}).join('\n\n');
+  return Array.from(grouped,function(pair){return heading(pair[0],withDni)+'\n\n'+pair[1].join('\n\n')}).join('\n\n');
  }
  function completeBank(bank){return bankMessage([bank])}
  var allBanks=bankMessage(banks);
@@ -1033,12 +1033,12 @@ async function showBankAccounts(root,customerPhone){
   '<button type="button" class="gc-bank-back">← Volver a las cuentas</button>'+
   '<div class="gc-bank-fields"><label>WhatsApp del cliente (opcional)<input id="gcBankPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ej. 9876-5432" maxlength="30" aria-describedby="gcBankPhoneHelp"></label>'+
   '<label>Banco<select id="gcBankSelect">'+banks.map(function(bank,index){return '<option value="'+index+'">'+esc(bank[0])+'</option>';}).join('')+'<option value="all">Todos los bancos ('+banks.length+')</option></select></label></div>'+
-  '<label id="gcDniField">DNI del titular (opcional)<input id="gcShareDni" type="text" inputmode="numeric" autocomplete="off" placeholder="0000-0000-00000"><small>Solo se incluye en este mensaje. No se guarda en la tienda.</small></label>'+
+  '<div id="gcDniField"><label for="gcShareDni">DNI del titular · Solo al compartir todos</label><input id="gcShareDni" type="text" inputmode="numeric" autocomplete="off" placeholder="0000-0000-00000"><small>Opcional. Si lo guardás, cualquier persona que use este navegador podrá verlo.</small><div><button type="button" id="gcDniSave">Guardar en este navegador</button> <button type="button" id="gcDniForget" hidden>Olvidar DNI</button></div></div>'+
   '<p id="gcBankPhoneHelp" hidden>Ingresá 8 dígitos de Honduras o un número internacional con +.</p>'+
   '<div class="gc-bank-preview" aria-live="polite"><p id="gcBankProgress"></p><strong id="gcBankMessageTitle"></strong><p id="gcBankMessageBody"></p></div>'+
   '<p class="gc-bank-instructions">El número del cliente es opcional. También podés elegir el contacto en WhatsApp.</p></div>'+
   '<footer class="gc-bank-footer"><p role="status" class="gc-bank-status"></p><div id="gcBankListActions" class="gc-bank-share-actions">'+
-  (banks.length?copyButton('Copiar todos los bancos',allBanks,'Bancos','Copiar todos ('+banks.length+')',true):'')+'<button type="button" class="btn gc-bank-whatsapp" id="gcBankStart">Compartir</button></div>'+
+  (banks.length?copyButton('Copiar todos los bancos',allBanks,'Bancos','Copiar todos ('+banks.length+')',true):'')+'<button type="button" class="btn gc-bank-whatsapp" id="gcBankStart">Compartir todos</button></div>'+
   '<div id="gcBankSendActions" class="gc-bank-share-actions" hidden><button type="button" class="btn outline" id="gcBankPrevious">Copiar</button>'+
   '<a class="btn gc-bank-whatsapp" id="gcBankOpen" target="_blank" rel="noopener noreferrer"></a></div></footer>';
  var directory=panel.querySelector('#gcBankDirectory'),sender=panel.querySelector('#gcBankSender');
@@ -1049,18 +1049,38 @@ async function showBankAccounts(root,customerPhone){
  var currentText='';
  start.hidden=!banks.length;
  bankSelect.value='all';
+ var dniKey='gc.bankShare.ownerDni.v1',dniInput=sender.querySelector('#gcShareDni');
+ var saveDni=sender.querySelector('#gcDniSave'),forgetDni=sender.querySelector('#gcDniForget');
+ function savedDni(){
+  try{return localStorage.getItem(dniKey)||''}catch(_){return ''}
+ }
+ saveDni.onclick=function(){
+  if(!identity('Renee Gabriel Guerrero Coello',true)||dniInput.getAttribute('aria-invalid')==='true'){
+   status.textContent='Ingresá los 13 dígitos del DNI para guardarlo.';dniInput.focus();return;
+  }
+  try{
+   localStorage.setItem(dniKey,dniInput.value);
+   resetMessages();status.textContent='DNI guardado solo en este navegador.';
+  }catch(_){status.textContent='Este navegador no permitió guardar el DNI.'}
+ };
+ forgetDni.onclick=function(){
+  try{localStorage.removeItem(dniKey);dniInput.value='';resetMessages();status.textContent='DNI eliminado de este navegador.'}
+  catch(_){status.textContent='No se pudo eliminar el DNI.'}
+ };
  function resetMessages(){
   panel.querySelector('.gc-copy-fallback')?.remove();
   status.textContent='';
   var all=bankSelect.value==='all',bank=banks[Number(bankSelect.value)];
-  var dni=sender.querySelector('#gcShareDni'),includeDni=(all?banks:[bank]).some(row=>ownerName(row)==='Renee Gabriel Guerrero Coello');
+  var dni=sender.querySelector('#gcShareDni'),includeDni=all&&banks.some(row=>ownerName(row)==='Renee Gabriel Guerrero Coello');
   sender.querySelector('#gcDniField').hidden=!includeDni;
-  if(!includeDni)dni.value='';
-  var incomplete=dni.value!==''&&!/^(?:\d{13}|\d{4}-\d{4}-\d{5})$/.test(dni.value);
+  
+  var incomplete=includeDni&&dni.value!==''&&!/^(?:\d{13}|\d{4}-\d{4}-\d{5})$/.test(dni.value);
   dni.setAttribute('aria-invalid',String(incomplete));
+  forgetDni.hidden=!savedDni();
+  saveDni.textContent=savedDni()?'Actualizar DNI':'Guardar en este navegador';
   previous.disabled=incomplete;
   if(incomplete)status.textContent='Completá los 13 dígitos del DNI o dejalo vacío.';
-  currentText=all?bankMessage(banks):completeBank(bank);
+  currentText=all?bankMessage(banks,true):completeBank(bank);
   var phone=whatsappCustomerPhone(phoneInput.value),invalid=Boolean(phoneInput.value.trim()&&!phone);
   phoneInput.setAttribute('aria-invalid',String(invalid));sender.querySelector('#gcBankPhoneHelp').hidden=!invalid;
   sender.querySelector('#gcBankProgress').textContent=all?banks.length+' cuentas · Un solo mensaje':'Cuenta seleccionada';
@@ -1084,6 +1104,7 @@ async function showBankAccounts(root,customerPhone){
   panel.querySelector('#gcBankHeading').textContent=open?'Enviar cuentas por WhatsApp':'Datos de pago';
   panel.querySelector('header p').textContent=open?'Copiá o compartí los datos completos en un solo mensaje.':'Elegí un método y copiá los datos que necesitás.';
   if(open){
+   bankSelect.value='all';dniInput.value=savedDni();
    resetMessages();
    sender.scrollTop=0;bankSelect.focus({preventScroll:true});
   }else start.focus();
