@@ -136,12 +136,13 @@
         : Math.min(30, cellW * .96, cellH * .96) / rotationFit;
       const combined = image && label ? ' gc-mark-combined' : '';
       const font = label ? unit * label.scale : unit * .18;
-      const relativeFont = badge ? Math.min(unit/11.5, (count===1?4.2:3.55)*Math.max(.65,Math.min(1.12,fontSize/8))) : settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
+      const scale = badge && count<=3 ? number(settings.sizes?.[index],25,130,count===3&&index===1?70:100)/100 : 1;
+      const relativeFont = badge ? scale * Math.min(unit/11.5, (count===1?4.2:3.55)*Math.max(.65,Math.min(1.12,fontSize/8))) : settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
       return '<div class="gc-mark' + combined + '" style="left:' + x + '%;top:' + y +
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
     }).join('');
-    const strength=legacyPattern?Math.pow(opacity,.55):opacity;
+    const strength=legacyPattern ? Math.pow(opacity,.55) : opacity;
     return '<div class="gc-watermark'+(badge?' gc-label':'')+'" aria-hidden="true" style="opacity:' + strength + ';color:' + color + ';--mark-color:' + color + ';--mark-outline:rgba(255,255,255,.9)">' + marks + '</div>';
   }
   function applyStyles() {
