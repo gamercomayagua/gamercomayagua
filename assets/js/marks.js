@@ -102,11 +102,11 @@
     const image = mode === 'text' ? '' : (settings.image && imageUrl(settings.image));
     // Presets use the existing photo count control, including the legacy six-copy pattern.
     const badge = !image && /^gamer(?:[\s._-]+comayagua)?(?:[\s._-]+3151[- ]?7755)?$/i.test(text);
-    const legacyPattern = badge && count===6;
+
     if(badge){
-      if(count===6)count=2;
+
       color='#fff';
-      angle=count===1?0:count===2?-17:count===3?-24:angle;
+      angle=number(settings.signatureAngle,-45,45,count===1?0:count===2?-17:-24);
     }
     const radians = angle * Math.PI / 180;
     const rotationFit = Math.abs(Math.cos(radians)) + Math.abs(Math.sin(radians));
@@ -127,22 +127,23 @@
     const top = 3 + (94 - groupH) * placeY;
     const fontSize = number(settings.fontSize, 0, 1200, 24);
     const maxFont = 1200;
+    const spots=[[],[[50,83]],[[27,28],[73,72]],[[26,23],[50,50],[74,77]],[[26,24],[74,24],[26,76],[74,76]],[[26,19],[74,19],[50,50],[26,81],[74,81]],[[26,18],[74,18],[26,50],[74,50],[26,82],[74,82]]];
     const marks = Array.from({length: count}, (_, index) => {
       const row = Math.floor(index / columns);
       const rowCount = Math.min(columns, count - row * columns);
-      const x = badge && count===1?50:badge && count===2?[27,73][index]:badge && count===3?[26,50,74][index]:left + (columns - rowCount) * cellW / 2 + (index % columns + .5) * cellW;
-      const y = badge && count===1?88:badge && count===2?[27,73][index]:badge && count===3?[23,50,77][index]:top + (row + .5) * cellH;
-      const unit = badge && count<=3 ? (count===1?60:46) : image ? Math.min(size, cellW * .89, cellH * .89) / rotationFit
+      const x = badge ? (settings.mirror?100-spots[count][index][0]:spots[count][index][0]) : left + (columns - rowCount) * cellW / 2 + (index % columns + .5) * cellW;
+      const y = badge ? spots[count][index][1] : top + (row + .5) * cellH;
+      const unit = badge ? (count===1?60:46) : image ? Math.min(size, cellW * .89, cellH * .89) / rotationFit
         : Math.min(30, cellW * .96, cellH * .96) / rotationFit;
       const combined = image && label ? ' gc-mark-combined' : '';
       const font = label ? unit * label.scale : unit * .18;
-      const scale = badge && count<=3 ? number(settings.sizes?.[index],25,130,count===3&&index===1?70:100)/100 : 1;
-      const relativeFont = badge ? scale * Math.min(unit/11.5, (count===1?4.2:3.55)*Math.max(.65,Math.min(1.12,fontSize/8))) : settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
+      const scale = badge ? number(settings.sizes?.[index],25,130,(count===3||count===5)&&index===(count-1)/2?70:100)/100 : 1;
+      const relativeFont = badge ? Math.min(count===1?5.2:4.55,scale * Math.min(unit/11.5, (count===1?4.2:count>=4?3.05:3.55)*Math.max(.65,Math.min(1.12,fontSize/8)))) : settings.fontSize == null ? font : Math.min(font, Math.max(.1, fontSize * 150 / 360));
       return '<div class="gc-mark' + combined + '" style="left:' + x + '%;top:' + y +
         '%;width:' + unit + 'cqmin;height:' + unit + 'cqmin;font-size:min(' + relativeFont + 'cqmin,' + maxFont + 'px);--mark-font:' + fontFamily + ';--mark-turn:' + angle +
         'deg">' + content + '</div>';
     }).join('');
-    const strength=legacyPattern ? Math.pow(opacity,.55) : opacity;
+    const strength=opacity;
     return '<div class="gc-watermark'+(badge?' gc-label':'')+'" aria-hidden="true" style="opacity:' + strength + ';color:' + color + ';--mark-color:' + color + ';--mark-outline:rgba(255,255,255,.9)">' + marks + '</div>';
   }
   function applyStyles() {
