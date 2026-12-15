@@ -105,10 +105,14 @@ function markPhoto(ctx,marks,area){
    ctx.lineJoin='round';ctx.lineWidth=Math.max(1,font*.04);ctx.strokeStyle=root.style.getPropertyValue('--mark-outline').trim()||'rgba(255,255,255,.9)';ctx.shadowColor='rgba(10,18,34,.34)';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    const markColor=root.style.getPropertyValue('--mark-color').trim()||'#26384f';
    if(root.classList.contains('gc-label')){
-    const width=Math.min(size,Math.max(...text.map(line=>ctx.measureText(line).width))+font);
-    roundBox(ctx,-width/2,top-font*.34,width,textHeight+font*.68,font*.45,root.style.getPropertyValue('--label-bg').trim());
-    ctx.fillStyle=markColor;
-    text.forEach((line,i)=>ctx.fillText(line,0,top+font*leading*(i+.5),width-font));
+    ctx.shadowColor='rgba(8,22,40,.9)';ctx.shadowBlur=font*.12;ctx.shadowOffsetY=font*.045;
+    ctx.lineWidth=font*.055;ctx.strokeStyle='rgba(10,20,36,.6)';ctx.fillStyle=markColor;
+    text.forEach((line,i)=>{
+     ctx.font=(i?'550 ':'650 ')+font*(i ? .82:1)+'px '+(style.getPropertyValue('--mark-font')||'system-ui');
+     if('letterSpacing' in ctx)ctx.letterSpacing=(i ? .094:-.02)*font+'px';
+     const baseline=top+font*leading*(i+.5)+i*font*.06;
+     ctx.strokeText(line,0,baseline,size);ctx.fillText(line,0,baseline,size);
+    });
    }else text.forEach((line,i)=>{const y=top+imageHeight+gap+font*leading*(i+.5);ctx.strokeText(line,0,y,size);ctx.fillStyle=markColor;ctx.fillText(line,0,y,size);});
   }
   ctx.restore();
