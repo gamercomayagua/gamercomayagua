@@ -631,11 +631,24 @@ function open(options){
   const digits=String(options.phone||'').replace(/\D/g,'');
   const local=digits.startsWith('504')?digits.slice(3):digits;
   const formattedPhone=local.length===8?'+504 '+local.slice(0,4)+'-'+local.slice(4):digits?'+'+digits:'';
-  const contact=formattedPhone?(facebook?'📲 Pedidos por WhatsApp: '+formattedPhone:'📲 Pedidos: '+formattedPhone):'';
-  const parts=facebook
-   ?['🛍️ '+name,description,'💰 Precio: '+captionPrice(product),stock,contact]
-   :['🛍️ *'+name+'*',description,'💰 *Precio: '+captionPrice(product)+'*',stock,contact];
-  return parts.filter(Boolean).join('\n\n');
+  if(facebook){
+   const contact=formattedPhone?'📲 Pedidos por WhatsApp: '+formattedPhone:'';
+   return ['🛍️ '+name,description,'💰 Precio: '+captionPrice(product),stock,contact].filter(Boolean).join('\n\n');
+  }
+  const titleText=name.replace(/^ENFRIADOR\b/,'Enfriador').replace(/\bPRO\b/g,'Pro');
+  const price=product.price>0?'L '+Math.ceil(Number(product.price)).toLocaleString('es-HN'):'Consultar precio';
+  const state=stockLabel(product,options.stockText);
+  const units=Number(product.stock);
+  const available=product.stock!=null&&units>0&&/^Disponible:\s*\d+$/.test(state);
+  const availability=available?(units===1?'1 unidad disponible':units+' unidades disponibles'):'Disponibilidad por confirmar';
+  const offer=product.soldOut||product.stock===0?'*Agotado*':'*'+price+'* · '+availability;
+  const link=local.length===8?'https://wa.me/504'+local:formattedPhone;
+  const action=available?'Pedilo por WhatsApp':'Consultá por WhatsApp';
+  return [
+   ['*'+titleText+'*',offer].join('\n'),
+   description,
+   [product.freeShipping?'Envío gratis a toda Honduras':'Envíos a toda Honduras',link?action+' 👇\n'+link:''].filter(Boolean).join('\n')
+  ].filter(Boolean).join('\n\n');
  }
  async function copyCaption(product,facebook){
   const text=socialCaption(product,facebook);
