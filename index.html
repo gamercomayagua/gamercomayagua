@@ -181,16 +181,28 @@ body.gc-picking #catalogo{padding-bottom:110px}
  #dialog .gc-switches label{min-height:42px}
 }
 </style>
-</head><body>
+<style>
+.top.gc-header .gc-header-layout{min-height:64px;padding-block:7px;column-gap:14px}
+.top.gc-header .gc-brand-copy strong{font:780 17px/1.2 system-ui;letter-spacing:-.45px}
+.top.gc-header .gc-brand-copy small{font:500 12px/1.25 system-ui;color:#52667f}
+.top.gc-header .gc-primary-nav :is(a,button){min-height:40px;gap:6px;padding-inline:10px;font:600 14px/1.2 system-ui;color:#344761;border-radius:10px}
+.top.gc-header .gc-primary-nav [aria-current=page]{background:#fbeaf0;box-shadow:none;color:#a31639;font-weight:750}
+.top.gc-header #cartTop.navbtn{border:0;border-radius:12px;background:#162944;color:white;box-shadow:none;font:600 14px system-ui}
+.top.gc-header #cartTop.navbtn:hover{background:#253d60}
+.top.gc-header #cartTop.navbtn #countTop{background:#fff;color:#a51639}
+@media(min-width:1001px) and (max-width:1180px){.top.gc-header .gc-primary-nav svg{display:none}.top.gc-header .gc-primary-nav :is(a,button){padding-inline:8px}}
+@media(max-width:1000px){.top.gc-header .gc-primary-nav :is(a,button){padding-inline:2px;font-size:13px}}
+@media(max-width:650px){.top.gc-header .gc-header-layout{min-height:56px}.top.gc-header .gc-brand-copy strong{font-size:16px}.top.gc-header .gc-brand-copy small{font-size:11px}}
+</style></head><body>
 <header class="top gc-header">
  <div class="container gc-header-layout">
   <a class="brand" href="./"><span class="logo"><img id="brandLogo" alt="" src="assets/logo-gamer-comayagua.webp" width="44" height="44"></span><span class="gc-brand-copy"><strong>Gamer Comayagua</strong><small>Envíos a toda Honduras</small></span></a>
   <nav class="gc-primary-nav" aria-label="Secciones de la tienda">
-   <a data-store-view="todos" href="./">Todos</a>
-   <a data-store-view="nuevo" href="?vista=nuevo">Lo nuevo</a>
-   <a data-store-view="promociones" href="?vista=promociones">Promociones</a>
-   <a data-store-view="combos" href="?vista=combos">Combos</a>
-   <button type="button" id="bankNav">Bancos</button>
+   <a data-store-view="todos" href="./"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Todos</a>
+   <a data-store-view="nuevo" href="?vista=nuevo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3l2.5 6.5L19 12l-6.5 2.5L10 21l-2.5-6.5L1 12l6.5-2.5z M19 2v6m-3-3h6"/></svg>Lo nuevo</a>
+   <a data-store-view="promociones" href="?vista=promociones"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h9l10 10-9 9L3 12z M8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2"/></svg>Promociones</a>
+   <a data-store-view="combos" href="?vista=combos"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Combos</a>
+   <button type="button" id="bankNav"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2z M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Bancos</button>
   </nav>
   <button type="button" class="navbtn" id="cartTop" aria-label="Abrir mi cotización" title="Mi cotización"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12h12L22 6H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="gc-header-cart-label">Mi cotización</span><span id="countTop" aria-live="polite">0</span></button>
  </div>
