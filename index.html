@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-bancos-66">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-bancos-68">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -74,6 +74,12 @@ dialog.gc-bank-panel .gc-bank-content{overflow-y:auto;min-height:0;overscroll-be
 #gcBankDirectory .gc-bank-action{display:flex;justify-content:center;align-items:center;gap:6px;margin:0;flex:1 1 105px;min-height:44px;padding:6px;border-radius:11px;background:#edf2f8;color:var(--tone);font:650 .79rem system-ui}
 #gcBankDirectory .gc-bank-action-primary{background:var(--tone);color:white}
 #gcBankDirectory .gc-pay-owner button{background:none;color:#51647f;padding:0;text-align:left;justify-content:flex-start;max-width:100%;font-weight:500;overflow-wrap:anywhere}
+#gcBankDirectory .gc-common-owner{padding:12px 14px;background:#e6eef9;border-radius:12px;font:500 .9rem/1.4 system-ui;margin-bottom:12px;white-space:pre-line}
+#gcBankDirectory .gc-common-owner button{font-weight:750;color:#142c4a;min-height:36px}
+#gcBankDirectory .gc-bank-account-number strong,#gcBankSender #gcBankMessageBody strong{font-weight:850;font-variant-numeric:tabular-nums;color:#102745}
+#gcDniField:not([hidden]){display:grid;gap:5px;margin:12px 0;font-size:.88rem;font-weight:700}
+#gcDniField small{color:#51647f;font-weight:500}
+#gcBankSender #gcBankMessageBody{white-space:normal;line-height:1.35}
 #gcBankDirectory .gc-pay-owner svg{flex:none}
 dialog.gc-bank-panel .gc-bank-footer{flex:none;background:white;padding:10px 14px max(12px,env(safe-area-inset-bottom));border-top:1px solid #dee7f1}
 dialog.gc-bank-panel .gc-bank-status:empty{display:none}
