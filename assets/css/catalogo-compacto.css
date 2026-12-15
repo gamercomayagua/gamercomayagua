@@ -154,15 +154,28 @@
 #catalogo .gc-catalog-search .btn svg{pointer-events:none}
 #catalogo .gc-catalog-search .btn:focus-visible,#catalogo summary:focus-visible{outline:2px solid #486999;outline-offset:2px}
 
-/* El texto se aclara en negro y se oscurece en blanco, sin cambiar el logo. */
-:is(#catalogo,#dialog) :has(>img[data-gc-watermark-target]){isolation:isolate}
-@supports (mix-blend-mode:difference){
- .gc-watermark:not(:has(img)){mix-blend-mode:difference}
- .gc-watermark:not(:has(img)) .gc-mark-text{
-  color:white;-webkit-text-stroke:0;text-shadow:0 1px 2px rgb(255 255 255 / 12%)
- }
+.top.gc-header #cartTop.navbtn{
+ display:inline-flex;align-items:center;gap:9px;padding:0 10px 0 14px;min-height:42px;
+ color:#152946;background:white;border:1px solid #d7e1ed;border-radius:24px;
+ font:600 14px system-ui,sans-serif;box-shadow:0 2px 5px #15294608;transition:background .15s
 }
-/* Simplificar el patrón de seis textos solo en la vista de fotos. */
-.gc-watermark:not(:has(img)):has(>.gc-mark:nth-child(6))>.gc-mark:not(:first-child,:last-child){display:none}
-.gc-watermark:not(:has(img)):has(>.gc-mark:nth-child(6))>.gc-mark:first-child{left:26%!important;top:29%!important}
-.gc-watermark:not(:has(img)):has(>.gc-mark:nth-child(6))>.gc-mark:last-child{left:74%!important;top:71%!important}
+.top.gc-header #cartTop .gc-header-cart-label{font-weight:650}
+.top.gc-header #cartTop #countTop{
+ display:grid;place-items:center;border-radius:15px;background:#ad183c;color:#fff;min-width:23px;
+ min-height:23px;padding:2px 6px;font:700 12px system-ui,sans-serif
+}
+.top.gc-header #cartTop:hover{background:#f6f8fc;border-color:#a3b4cc}
+#pie .gc-footer-actions{gap:8px}
+#pie .gc-footer-actions .gc-footer-link{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:41px;
+ padding:0 13px;border-radius:12px;background:#f1f5fa;color:#243b5a;font:600 14px system-ui,sans-serif;
+ border:1px solid transparent;text-decoration:none;cursor:pointer
+}
+#pie .gc-footer-actions a:first-child{background:transparent;color:#586b83;font-size:13px}
+#pie .gc-footer-actions a.gc-footer-whatsapp{background:#142a48;color:white}
+#pie .gc-footer-actions .gc-footer-link:hover{border-color:#91a5be;box-shadow:0 3px 8px #12274612}
+@media(max-width:580px){
+ #pie .gc-footer-actions{display:grid;width:100%;grid-template-columns:1fr 1fr;margin-top:8px}
+ #pie .gc-footer-actions a:first-child{grid-column:1/-1;grid-row:2}
+ #pie .gc-footer-actions .gc-footer-link{padding:0 6px}
+}
