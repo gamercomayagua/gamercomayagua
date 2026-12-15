@@ -187,3 +187,40 @@
 #dialog #gcQuoteSummary #gcReviewBreakdown .gc-payment-unavailable dd.gc-payment-status,
 #dialog .gc-paygrid .gc-pay-disabled .gc-cod-state{color:#a01835;background:#fbe9ed;letter-spacing:.02em;font-weight:800}
 #dialog .gc-checkout .gc-payment-banks{display:flex;align-items:center;justify-content:center;min-height:42px;background:#eef3fb;color:#173558;border:1px solid #d6e2f2;border-radius:11px;font-weight:650}
+
+/* Directorio bancario */
+dialog.gc-bank-panel[open]{width:min(660px,calc(100% - 20px));max-height:min(88dvh,840px);border:0;border-radius:20px;box-shadow:0 20px 75px #071b3940;background:#f5f7fb}
+dialog.gc-bank-panel header{display:flex;justify-content:space-between;padding:14px 17px;background:#132946}
+dialog.gc-bank-panel header h2{font-size:19px;letter-spacing:-.3px}
+dialog.gc-bank-panel header p{line-height:1.35;font-size:13px}
+dialog.gc-bank-panel header button.btn{height:38px;width:38px;min-height:38px}
+dialog.gc-bank-panel #gcBankDirectory{padding:0 12px 12px}
+#gcBankDirectory .gc-pay-tabs{padding:8px 0;background:#f5f7fb;gap:3px}
+#gcBankDirectory .gc-pay-tabs button{font-size:13px;border-color:transparent;background:transparent;min-height:40px}
+#gcBankDirectory .gc-pay-tabs [aria-pressed=true]{color:white;background:#192f51;border-radius:11px}
+#gcBankDirectory section h3{margin:3px 2px 9px;font-size:13px}
+#gcBankDirectory .gc-bank-group dl{margin:0;gap:9px}
+#gcBankDirectory .gc-bank-group dl>div{gap:3px;padding:12px 14px;border:1px solid #dce4f0;border-radius:14px;box-shadow:0 2px 4px #13294604}
+#gcBankDirectory .gc-bank-group dt{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;color:#25476e;font-size:14px}
+#gcBankDirectory .gc-bank-group dt small{margin:0;font-weight:500;font-size:12px}
+#gcBankDirectory .gc-bank-group dd.gc-bank-account-number{font-size:clamp(19px,5vw,23px);letter-spacing:.02em;overflow-wrap:anywhere;user-select:all}
+#gcBankDirectory .gc-pay-owner button{min-height:27px;line-height:1.25;font-size:12px}
+#gcBankDirectory .gc-bank-row-actions{border:0;padding-top:5px;gap:6px}
+#gcBankDirectory .gc-bank-row-actions button{min-height:40px;padding:4px 6px;font-size:12px;border:0;color:#294768;background:#eef3fa}
+#gcBankDirectory .gc-bank-row-actions .gc-bank-action-primary{background:#e2ebfa;color:#153b72}
+dialog.gc-bank-panel .gc-bank-footer{padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+dialog.gc-bank-panel footer .gc-bank-share-actions:not([hidden]){display:grid;grid-template-columns:1.25fr 1fr;gap:7px}
+dialog.gc-bank-panel footer .gc-bank-share-actions[hidden],dialog.gc-bank-panel [hidden]{display:none!important}
+dialog.gc-bank-panel footer .gc-bank-share-actions :is(button,a){display:flex;align-items:center;justify-content:center;gap:6px;font:650 14px system-ui;padding:6px;border:0;background:#162f51;color:white;min-height:46px;border-radius:12px;cursor:pointer}
+dialog.gc-bank-panel footer .gc-bank-share-actions #gcBankStart{background:#ae1b3c}
+dialog.gc-bank-panel footer .gc-bank-share-actions #gcBankOpen{background:#12664f}
+dialog.gc-bank-panel .gc-bank-footer .gc-bank-status{font-size:13px;color:#163a68}
+dialog.gc-bank-panel .gc-bank-footer .gc-copy-fallback{width:100%;height:90px;font-size:16px;user-select:text}
+#gcBankSender .gc-bank-back{color:#224675;min-height:35px;margin-bottom:5px}
+#gcBankSender .gc-bank-preview{padding:12px;margin:10px 0;border-radius:13px}
+#gcBankSender #gcBankMessageBody{background:#f1f5fb;color:#203855;font-size:14px;line-height:1.45;white-space:pre-wrap;user-select:text}
+#gcBankSender #gcBankProgress{color:#496587}
+#gcBankSender .gc-bank-instructions{font-size:13px;margin:0}
+dialog.gc-bank-panel button.is-copied{box-shadow:inset 0 0 0 2px #5389cf!important}
+@media(min-width:660px){#gcBankDirectory .gc-bank-group dl{grid-template-columns:repeat(2,minmax(0,1fr))}#gcBankDirectory .gc-bank-group dl>div{grid-template-rows:auto auto 1fr auto}}
+@media(max-width:380px){dialog.gc-bank-panel footer .gc-bank-share-actions :is(button,a){font-size:12px}#gcBankDirectory .gc-bank-row-actions svg{display:none}#gcBankDirectory .gc-bank-row-actions button{font-size:11.5px}#gcBankDirectory .gc-bank-group dl>div{padding:10px}}
