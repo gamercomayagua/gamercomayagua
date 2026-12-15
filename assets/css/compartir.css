@@ -32,3 +32,34 @@
 @media(max-width:370px){
  #dialog .gc-single-export .gc-export-buttons .btn:before{display:none}
 }
+
+/* Ficha individual */
+#dialog .gc-single-export h2{font-size:19px;padding:18px 60px 18px 22px}
+#dialog .gc-single-export .gc-export-stage{background:#e9eff6;padding:20px}
+#dialog .gc-single-export #gcExportPreview{width:auto;max-width:100%;max-height:71dvh;border-radius:13px;filter:drop-shadow(0 6px 12px #10254124)}
+#dialog .gc-single-export .gc-export-controls{gap:12px;padding:20px}
+#dialog .gc-single-export #gcExportTitle{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:66px;padding:10px 12px;margin-top:6px;background:#f8fafc;border:1px solid #dbe3ee;border-radius:12px;color:#142b4b;font:550 15px/1.4 system-ui}
+#dialog .gc-single-export .gc-switches{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;border:none;padding:0}
+#dialog .gc-single-export .gc-switches label{padding:6px 10px;gap:5px;border:1px solid #e0e7f1;border-radius:12px;min-height:43px;font:600 13px/1.2 system-ui;box-sizing:border-box}
+#dialog .gc-single-export .gc-switches input:checked{background:#193e63}
+#dialog .gc-single-export .gc-social,#dialog .gc-single-export .gc-file-label{padding-top:14px;border-top:1px solid #e2e9f0}
+#dialog .gc-single-export :is(.gc-file-label,.gc-social strong){font:720 14px system-ui;color:#162b49}
+#dialog .gc-single-export .gc-social summary,#dialog .gc-single-export .gc-export-more summary{cursor:pointer;color:#405877;font:550 13px/1.4 system-ui;padding:5px 0}
+#dialog .gc-single-export .gc-social summary span{font-weight:400;color:#617089}
+#dialog .gc-single-export .gc-social .btn.gc-copied{outline:2px solid currentColor;outline-offset:-2px}
+#dialog .gc-single-export .gc-export-buttons{border:none;padding:0}
+#dialog .gc-single-export .btn{min-height:46px}
+#dialog .gc-single-export #gcExportPng,#dialog .gc-single-export #gcExportPdfLink{background:#af193e}
+#dialog .gc-single-export #gcExportPdf{background:#eaf0f7;color:#193657}
+#dialog .gc-single-export #gcExportShare{background:#102541}
+@media(min-width:741px){
+ #dialog .gc-single-export .gc-export-grid{grid-template-columns:minmax(0,1fr) clamp(340px,40%,445px)}
+}
+@media(max-width:740px){
+ #dialog .gc-single-export .gc-export-stage{padding:12px}
+ #dialog .gc-single-export #gcExportPreview{max-height:31dvh}
+ #dialog .gc-single-export .gc-export-controls{padding:14px 14px max(18px,env(safe-area-inset-bottom));gap:10px}
+ #dialog .gc-single-export #gcExportTitle{font-size:16px}
+ #dialog .gc-single-export .gc-switches label{font-size:12px;padding:6px 8px}
+ #dialog .gc-single-export .gc-social,#dialog .gc-single-export .gc-file-label{padding-top:10px}
+}

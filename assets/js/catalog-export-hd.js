@@ -195,71 +195,62 @@ function roundBox(ctx,x,y,w,h,r,fill,stroke){
 function stockLabel(product,stockText){
  return product.soldOut?'Agotado':stockText(product);
 }
-// Continue a plain studio backdrop into the side margins without cropping the photo.
-function studioMargins(ctx,photo,x,y,width,height){
- if(!photo||photo.naturalWidth*height>=photo.naturalHeight*width)return;
- const sample=document.createElement('canvas');
- sample.width=24;sample.height=32;
- const c=sample.getContext('2d');
- c.fillStyle='#f5f7fa';c.fillRect(0,0,24,32);c.drawImage(photo,0,0,24,32);
- const pixels=c.getImageData(0,0,24,32).data;
- const side=(width-height*photo.naturalWidth/photo.naturalHeight)/2;
- for(const col of [0,23]){
-  const colors=Array.from({length:32},(_,i)=>Array.from(pixels.slice((i*24+col)*4,(i*24+col)*4+3)));
-  const smooth=colors.every((rgb,i)=>i===0||rgb.every((v,k)=>Math.abs(v-colors[i-1][k])<34));
-  if(!smooth)continue;
-  const gradient=ctx.createLinearGradient(0,y,0,y+height);
-  colors.forEach((rgb,i)=>gradient.addColorStop(i/31,'rgb('+rgb.join(',')+')'));
-  ctx.fillStyle=gradient;ctx.fillRect(col?x+width-side-1:x,y,side+1,height);
- }
-}
 function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
- const w=1080,scale=canvas.width/w,h=canvas.height/scale,margin=32;
- const ink='#12243f',red='#ad193d',muted='#465975';
+ const w=1080,scale=canvas.width/w,h=canvas.height/scale,compact=h<1200;
+ const navy='#102541',white='#ffffff',accent='#bd2048',pad=42;
+ const top=compact?84:100,foot=compact?74:86;
  ctx.scale(scale,scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
  function print(value,x,y,font,color,max,align='left'){
   ctx.textBaseline='middle';ctx.textAlign=align;ctx.font=font;ctx.fillStyle=color;
   ctx.fillText(value,x,y,max);
  }
- if(logo)picture(ctx,logo,margin,10,64,64);
- print('GAMER COMAYAGUA',logo?110:margin,43,'800 30px system-ui',ink,560);
- print('Envíos a toda Honduras',w-margin,43,'600 23px system-ui',muted,365,'right');
- const price=options.prices!==false&&!product.soldOut?options.money(product.price):'';
- const ref=String(options.productCode||product.ref||product.id||'').trim().toUpperCase();
- const title=options.title||product.name;
- const titleWidth=price?702:w-margin*2;
- const font='800 '+(h>1080?40:37)+'px system-ui';
- ctx.font=font;
- const name=lines(ctx,title,titleWidth,2);
- const photoY=84,photoW=w-2*margin,photoH=h-photoY-187-(name.length-1)*43;
+ ctx.fillStyle=navy;ctx.fillRect(0,0,w,h);
+ const cy=top/2,sz=compact?58:70;
+ if(logo){
+  roundBox(ctx,pad,cy-sz/2,sz,sz,15,white);
+  picture(ctx,logo,pad+3,cy-sz/2+3,sz-6,sz-6);
+ }
+ print('Gamer Comayagua',logo?pad+sz+18:pad,cy,'800 36px system-ui',white,515);
+ const ship=product.freeShipping?'ENVÍO GRATIS':'Envíos a toda Honduras';
+ const pill=product.freeShipping?260:366;
+ roundBox(ctx,w-pad-pill,cy-24,pill,48,24,product.freeShipping?'#b7f3d6':'#233e5e');
+ print(ship,w-pad-pill/2,cy,'700 24px system-ui',product.freeShipping?'#075238':'#eff6ff',pill-32,'center');
+ const price=options.prices!==false&&!product.soldOut&&product.price>0?options.money(product.price):'';
+ const raw=String(options.title||product.name).replace(/\s+/g,' ').trim();
+ const split=raw.match(/^(.{3,65}?)\s+\(([^()]+)\)$/);
+ const titleWidth=w-2*pad-(price?326:0);
+ const headline='800 '+(compact?38:44)+'px system-ui',sub='500 '+(compact?26:29)+'px system-ui';
+ ctx.font=headline;
+ const title=lines(ctx,split?split[1]:raw,titleWidth,split?2:3);
+ ctx.font=sub;
+ const subtitle=split?lines(ctx,split[2],titleWidth,2):[];
+ const step=compact?44:51,smallStep=compact?31:35;
+ const textH=title.length*step+(subtitle.length?8+subtitle.length*smallStep:0);
+ const band=Math.max(compact?140:166,textH+(compact?38:54)),end=h-foot-band;
  ctx.save();
- roundBox(ctx,margin,photoY,photoW,photoH,23,'#f3f5f8');ctx.clip();
+ roundBox(ctx,18,top,w-36,end-top,26,white);ctx.clip();
+ const box={x:29,y:top+10,w:w-58,h:end-top-20};
  if(product.soldOut)ctx.filter='grayscale(100%)';
- studioMargins(ctx,photo,margin,photoY,photoW,photoH);
- const area=picture(ctx,photo,margin,photoY,photoW,photoH);
+ const area=picture(ctx,photo,box.x,box.y,box.w,box.h);
  ctx.filter='none';
  if(area){if(!product.watermarked)markPhoto(ctx,marks,area);}
- else print('Foto por consultar',540,photoY+photoH/2,'600 36px system-ui',muted,960,'center');
+ else print('Foto por consultar',540,(top+end)/2,'600 36px system-ui','#536780',960,'center');
  ctx.restore();
- const y=photoY+photoH;
- name.forEach((line,i)=>print(line,margin,y+45+i*43,font,ink,titleWidth));
- if(price)print(price,w-margin,y+58+(name.length-1)*21,'800 65px system-ui',red,290,'right');
- const stock=stockLabel(product,options.stockText);
- const labelY=h-95;
- ctx.fillStyle=product.soldOut?red:ink;ctx.beginPath();ctx.arc(margin+6,labelY,6,0,Math.PI*2);ctx.fill();
- const stockFont='700 24px system-ui';
- print(stock,margin+22,labelY,stockFont,product.soldOut?red:ink,310);
- if(ref){
-  const start=margin+22+Math.min(310,ctx.measureText(stock).width)+22;
-  ctx.fillStyle='#ccd5e0';ctx.fillRect(start,labelY-12,2,24);
-  print('Ref. '+ref,start+22,labelY,'600 23px system-ui',muted,(price?735:1048)-start-22);
+ const mid=end+band/2;
+ let y=mid-textH/2;
+ title.forEach(line=>{print(line,pad,y+step/2,headline,white,titleWidth);y+=step});
+ subtitle.forEach(line=>{print(line,pad,y+8+smallStep/2,sub,'#d4e2f3',titleWidth);y+=smallStep});
+ if(price){
+  roundBox(ctx,w-pad-296,mid-52,296,104,24,accent);
+  print(price,w-pad-148,mid,'800 61px system-ui',white,256,'center');
  }
- ctx.fillStyle=ink;ctx.fillRect(0,h-61,w,61);
- ctx.fillStyle=red;ctx.fillRect(0,h-61,10,61);
- const phone=options.phone;
- print('WhatsApp',margin,h-30,'700 25px system-ui','#ffffff',320);
- print('+'+phone.slice(0,3)+' '+phone.slice(3,7)+'-'+phone.slice(7),w-margin,h-30,'700 31px system-ui','#fff',620,'right');
+ ctx.fillStyle='#f0f4f9';ctx.fillRect(0,h-foot,w,foot);
+ const base=h-foot/2,stock=stockLabel(product,options.stockText);
+ ctx.fillStyle=product.soldOut?accent:product.stock>0?'#12845b':'#65778e';ctx.beginPath();ctx.arc(pad+7,base,7,0,Math.PI*2);ctx.fill();
+ print(stock,pad+28,base,'700 27px system-ui',navy,435);
+ const phone=String(options.phone||'').replace(/\D/g,'');
+ const number=phone.length===11?'+'+phone.slice(0,3)+' '+phone.slice(3,7)+'-'+phone.slice(7):phone;
+ print('WhatsApp   '+number,w-pad,base,'750 29px system-ui','#086549',510,'right');
 }
 async function drawVerticalProduct(options,product){
  const [logo,photo,marks]=await Promise.all([
@@ -449,7 +440,7 @@ function open(options){
  const root=document.createElement('div');root.className='gc-export';
  root.innerHTML=`<h2></h2><div class="gc-export-grid">
  <div class="gc-export-controls"><label id="gcExportGroup">Contenido<select id="gcExportSource"></select></label>
- <label>Título<input id="gcExportTitle" maxlength="90"></label>
+ <label>Título${options.source==='product'?'<textarea id="gcExportTitle" maxlength="180" rows="2"></textarea>':'<input id="gcExportTitle" maxlength="90">'}</label>
  <label>Productos por página<select id="gcExportSize"><option value="auto">Automático</option><option value="2">2 · Fotos grandes</option><option value="4">4 por página</option><option value="6">6 por página</option><option value="9">9 por página</option></select></label>
  <div class="gc-switches"><label><input id="gcExportPrices" type="checkbox" checked> Mostrar precios</label>
  <label id="gcExportCoverField"><input id="gcExportCover" type="checkbox" checked> Portada en el PDF</label>
@@ -473,7 +464,7 @@ function open(options){
  const original=$('Original'),full=$('Full'),cancel=$('Cancel');
  const png=$('Png'),pdf=$('Pdf'),pdfLink=$('PdfLink'),share=$('Share'),view=$('View');
  const categoryMode=options.source==='category',single=options.source==='product';
- root.querySelector('h2').textContent=single?'Ficha para compartir':categoryMode?'Catálogo para compartir':'Crear catálogo';
+ root.querySelector('h2').textContent=single?'Compartir producto':categoryMode?'Catálogo para compartir':'Crear catálogo';
  $('Group').hidden=!categoryMode;$('CoverField').hidden=single;$('Copy').hidden=!categoryMode;full.hidden=single;$('Whatsapp').hidden=!single;$('Facebook').hidden=!single;
  if(categoryMode){
   source.add(new Option('Catálogo completo','all'));
@@ -653,7 +644,11 @@ function open(options){
   try{
    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
    else throw Error('clipboard unavailable');
-   status.textContent=facebook?'Texto copiado para Facebook.':'Texto copiado para WhatsApp.';
+   const button=$(facebook?'Facebook':'Whatsapp');
+   const label=facebook?'Facebook':'WhatsApp';
+   button.textContent='¡Copiado!';button.classList.add('gc-copied');
+   clearTimeout(button.resetLabel);
+   button.resetLabel=setTimeout(()=>{button.textContent=label;button.classList.remove('gc-copied')},1800);
   }catch(error){window.prompt(facebook?'Copiá esta descripción para Facebook':'Copiá este texto para WhatsApp',text);}
  }
  $('Whatsapp').onclick=()=>{const product=sourceProducts()[0];if(product)copyCaption(product,false)};
@@ -664,9 +659,14 @@ function open(options){
  more.lastElementChild.append(view,original);
  if(single){
   root.classList.add('gc-single-export');
+  const sw=root.querySelector('.gc-switches');
+  sw.querySelector('label').lastChild.textContent=' Precio';
+  const downloads=document.createElement('strong');
+  downloads.className='gc-file-label';downloads.textContent='Guardar ficha';
+  buttons.before(downloads);
   const social=document.createElement('section');
   social.className='gc-social';
-  social.innerHTML='<label>Descripción para Facebook <span>(opcional)</span><textarea id="gcExportDescription" rows="2" placeholder="Escribí solo lo que querés publicar"></textarea></label><strong>Copiar mensaje</strong><div></div>';
+  social.innerHTML='<strong>Copiar mensaje</strong><details><summary>Descripción de Facebook <span>(opcional)</span></summary><textarea id="gcExportDescription" aria-label="Descripción para Facebook" rows="2" placeholder="Escribí solo lo que querés publicar"></textarea></details><div></div>';
   for(const [id,label] of [['Whatsapp','WhatsApp'],['Facebook','Facebook']]){
    const button=$(id);
    button.setAttribute('aria-label','Copiar mensaje para '+label);
@@ -674,6 +674,7 @@ function open(options){
    social.lastElementChild.append(button);
   }
   status.before(social);
+  social.append(social.querySelector('details'));
   status.setAttribute('aria-live','polite');
  }
  buttons.after(more);
