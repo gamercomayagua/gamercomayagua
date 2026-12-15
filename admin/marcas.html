@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Probar marca de agua · Gamer Comayagua</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#152844;font:15px/1.5 system-ui,sans-serif}
+main,header{width:min(960px,94%);margin:auto}header,header a{display:flex;align-items:center;gap:10px}header{padding:15px 0;justify-content:space-between;border-bottom:1px solid #dce4ef}a{color:#254569;text-decoration:none;font-weight:650}
+h1{font-size:clamp(23px,4vw,32px);letter-spacing:-.035em;margin:22px 0 4px}p{margin:4px 0 16px;color:#4a617e}
+section{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+#photo{aspect-ratio:1;position:relative;background:#181e26;overflow:hidden;border-radius:16px;display:grid;place-items:center}
+#photo.light{background:#e7edf4}#photo.texture{background:repeating-linear-gradient(65deg,#22422866 0 2px,#4b812433 3px 5px),repeating-linear-gradient(113deg,#72a040,#325812 2px,#244629 4px)}
+#photo img{width:100%;height:100%;object-fit:contain;position:absolute}
+aside{background:white;padding:16px;border:1px solid #dbe3ef;border-radius:16px}
+button,label.upload{background:white;color:#193453;cursor:pointer;font:600 14px system-ui;border:1px solid #cfdae9;padding:11px;border-radius:11px}
+button[aria-pressed=true]{color:#122748;border-color:#224f89;background:#eef4fd;box-shadow:inset 0 0 0 1px #224f89}
+#presets button{display:block;width:100%;text-align:left;margin:7px 0}
+small{display:block;font-size:13px;color:#516884;font-weight:450;margin-top:3px}
+#backgrounds{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}#backgrounds button{flex:auto;padding:10px 6px}
+label.upload{display:block;text-align:center;background:#152945;color:#fff;margin:10px 0 4px}
+label.upload:focus-within{outline:3px solid #84a4cd}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+input[type=range]{width:100%;accent-color:#b31c3d}output{display:block;background:#f3f6fa;border-radius:10px;padding:12px;margin:8px 0;font-weight:600;font-size:14px}
+@media(max-width:680px){section{grid-template-columns:1fr;gap:12px}#photo{max-width:410px;width:100%;margin:auto}header{font-size:13px}aside{padding:12px}}
+</style></head><body>
+<header><a href="../"><img width="36" height="36" src="../assets/logo-gamer-comayagua.webp" alt="">Gamer Comayagua</a><a href="../admin.html">Administrar ↗</a></header>
+<main><h1>Probá tu marca de agua</h1><p>Compará los estilos sobre una foto. Solo se procesa en tu dispositivo.</p>
+<section><div><div id="photo"><img id="sample" alt="" hidden><div id="overlay" style="position:absolute;inset:0"></div></div>
+<div id="backgrounds"><button aria-pressed="true">Negro</button><button>Claro</button><button>Textura</button></div>
+<label class="upload">Elegir foto de producto<input type="file" id="file" accept="image/*"></label></div>
+<aside><strong>Elegí un estilo</strong><div id="presets">
+<button>Firma inferior<small>Una etiqueta azul al pie de la foto.</small></button>
+<button aria-pressed="true">Doble diagonal<small>Dos etiquetas azules para fondos con textura.</small></button>
+<button>Fondo claro<small>Tres etiquetas blancas con texto azul oscuro.</small></button></div>
+<label for="strength">Opacidad</label><input id="strength" type="range" min="10" max="100" value="70">
+<output id="values"></output>
+<small>Esta prueba no guarda cambios. Para aplicar el estilo, usá estos valores en la sección de marca de agua del administrador con el texto Gamer Comayagua 3151-7755, sin logo. El resultado se ve en la tienda.</small>
+</aside></section></main>
+<script src="../assets/js/marks.js?v=gc-marca-61"></script>
+<script>
+const el=id=>document.getElementById(id);
+GC_MARKS.applyStyles();
+let count=2,url;
+function render(){
+ const img=el('sample'),rect=el('photo').getBoundingClientRect(),layer=el('overlay');
+ let w=rect.width,h=rect.height;
+ if(!img.hidden&&img.naturalWidth){const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);w=scale*img.naturalWidth;h=scale*img.naturalHeight}
+ layer.style.inset=(rect.height-h)/2+'px '+(rect.width-w)/2+'px';
+ const opacity=+el('strength').value;
+ layer.innerHTML=GC_MARKS.markup({enabled:true,mode:'text',quantity:count,fontSize:8,opacity,text:'Gamer Comayagua 3151-7755'});
+ el('values').textContent='Cantidad '+count+' · Letra 8 px · Opacidad '+opacity+'%';
+}
+function options(id,fn){
+ const buttons=[...el(id).querySelectorAll('button')];
+ buttons.forEach((btn,i)=>btn.onclick=()=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));fn(i);render()})
+}
+options('presets',i=>count=i+1);
+options('backgrounds',i=>{el('sample').hidden=true;el('photo').className=['','light','texture'][i]});
+el('strength').oninput=render;
+el('file').onchange=()=>{const file=el('file').files[0];if(!file)return;if(url)URL.revokeObjectURL(url);
+ const img=el('sample');img.onload=()=>{img.hidden=false;document.querySelectorAll('#backgrounds button').forEach(b=>b.setAttribute('aria-pressed','false'));render()};
+ img.onerror=()=>alert('Probá con una foto JPG, PNG o WebP.');img.src=url=URL.createObjectURL(file);el('file').value=''};
+window.addEventListener('resize',render);render();
+</script></body></html>
