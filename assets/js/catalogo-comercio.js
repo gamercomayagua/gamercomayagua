@@ -777,9 +777,13 @@ function detail(p,asPage){
  var photos=productPhotos(p);
  var gallery=productGalleryMarkup(p,photos);
  var description=p.description&&norm(p.description)!==norm(p.name)?'<p>'+esc(p.description)+'</p>':'';
- var reference='<dl class="gc-detail-identifiers"><div><dt>Referencia</dt><dd>'+esc(p.ref)+'</dd></div>'+
-  (p.code&&p.code!==p.ref?'<div><dt>Código</dt><dd>'+esc(p.code)+'</dd></div>':'')+'</dl>';
- var box=wrap('<div class="gc-detail-compact" tabindex="0" role="region" aria-labelledby="gcProductDetailTitle">'+gallery+'<div class="gc-detail-head"><h2 id="gcProductDetailTitle">'+esc(p.name)+'</h2><div class="gc-detail-meta"><div class="gc-detail-amount"><div class="gc-detail-price">'+productPrice(p)+'</div>'+(displayCode?'<code class="gc-detail-code">'+esc(displayCode)+'</code>':'')+(p.vendorOffer?'':promoBadge(p))+'</div><div class="gc-detail-info">'+(p.freeShipping?'<div class="gc-detail-free">Envío gratis</div>':'')+'<p class="gc-stock-line '+(p.soldOut?'is-out':confirmedStock(p)?'is-in':'')+'">'+esc(stockText(p))+'</p></div></div></div><section class="gc-detail-more gc-product-payments"><h3>Pago</h3><p class="gc-payment-caption">Totales con envío nacional</p>'+paymentRows(q)+'</section><div class="gc-detail-actions gc-product-toolbar"><button type="button" class="btn red gc-add" '+(p.soldOut||p.price===null?'disabled':'')+'>Añadir al carrito</button><a class="btn outline gc-whatsapp" target="_blank" rel="noopener">WhatsApp</a></div><footer class="gc-detail-footer">'+reference+description+'</footer></div><div class="gc-detail-menu" role="group" aria-label="Compartir o guardar producto"><button type="button" class="gc-share-ficha">Ficha <small>PNG o PDF</small></button></div>');
+ var identifiers=[['Referencia',p.ref],['Código',p.code]].filter(function(entry,i){
+  return entry[1]&&norm(entry[1])!==norm(displayCode)&&(!i||norm(entry[1])!==norm(p.ref));
+ });
+ var reference=identifiers.length?'<dl class="gc-detail-identifiers">'+identifiers.map(function(entry){
+  return '<div><dt>'+entry[0]+'</dt><dd>'+esc(entry[1])+'</dd></div>';
+ }).join('')+'</dl>':'';
+ var box=wrap('<div class="gc-detail-compact" tabindex="0" role="region" aria-labelledby="gcProductDetailTitle">'+gallery+'<div class="gc-detail-head"><h2 id="gcProductDetailTitle">'+esc(p.name)+'</h2><div class="gc-detail-meta"><div class="gc-detail-amount"><div class="gc-detail-price">'+productPrice(p)+'</div>'+(displayCode?'<code class="gc-detail-code">'+esc(displayCode)+'</code>':'')+(p.vendorOffer?'':promoBadge(p))+'</div><div class="gc-detail-info">'+(p.freeShipping?'<div class="gc-detail-free">Envío gratis</div>':'')+'<p class="gc-stock-line '+(p.soldOut?'is-out':confirmedStock(p)?'is-in':'')+'">'+esc(stockText(p))+'</p></div></div></div><section class="gc-detail-more gc-product-payments"><h3>Pago</h3><p class="gc-payment-caption">Totales con envío nacional</p>'+paymentRows(q)+'</section><div class="gc-detail-actions gc-product-toolbar"><button type="button" class="btn red gc-add" '+(p.soldOut||p.price===null?'disabled':'')+'>Añadir al carrito</button><a class="btn outline gc-whatsapp" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a9 9 0 1 1 4 4l-6 2 2-6Zm4-8c0 4 4 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>Consultar por WhatsApp</a></div><footer class="gc-detail-footer">'+reference+description+'</footer></div><div class="gc-detail-menu" role="group" aria-label="Compartir o guardar producto"><button type="button" class="gc-share-ficha">Ficha <small>PNG o PDF</small></button></div>');
 
  handlePhotoError(box.querySelector('.gc-gallery-main .gc-product-image')||box.querySelector('.gc-product-image'),Object.assign({},p,{photo:photos[0]||p.photo,photoFallback:''}));
  initProductGallery(box,p,photos);
@@ -804,7 +808,7 @@ function detail(p,asPage){
   downloadAll.disabled=true;downloadAll.querySelector('small').textContent='Preparando imágenes…';
   try{await window.GC_EXPORT.downloadProductImages(all.find(function(item){return item.id===p.id;})||p,{watermark:store.watermark,logo:logoUrl()});}
   catch(error){toast(error.message||'No se pudieron descargar las fotos.');}
-  finally{downloadAll.disabled=false;downloadAll.querySelector('small').textContent='Todas las fotos · ZIP';}
+  finally{downloadAll.disabled=false;downloadAll.querySelector('small').textContent='Con marca';}
  };
  box.querySelector('.gc-detail-menu').appendChild(downloadAll);
  box.querySelector('.gc-share-ficha').onclick=function(){openCatalog('product',p);};
@@ -813,7 +817,7 @@ function detail(p,asPage){
  box.querySelector('.gc-detail-menu').appendChild(share);
  [
   ['', 'Imagen', 'Vertical'],
-  ['marketplace','Publicar','Cuadrada'],
+  ['marketplace','Cuadrada','Marketplace'],
   ['foto','Solo foto','Con marca']
  ].forEach(function(format){
   var download=wrap('<button type="button">'+format[1]+' <small>'+format[2]+'</small></button>').firstElementChild;
@@ -831,16 +835,16 @@ function detail(p,asPage){
  // Consistent line icons and descriptive labels for the fixed product action bar.
  var detailActions=[
   ['M6 3h8l4 4v14H6z M14 3v5h5 M9 13h6 M9 17h6','Ficha de producto','PNG o PDF'],
-  ['M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3','Descargar todas las imágenes','ZIP con marca de agua'],
+  ['M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3','Descargar todas las imágenes','Con marca'],
   ['M8 12h8 M8 8l-4 4 4 4 M16 8l4 4-4 4','Compartir','Enlace'],
-  ['M7 3h10v18H7z M10 8h4 M10 16h4','Imagen','Vertical'],
-  ['M4 4h16v16H4z M8 16l3-4 2 2 3-4','Publicar','Cuadrada'],
+  ['M7 3h10v18H7z M10 8h4 M10 16h4','Vertical','Historia'],
+  ['M4 4h16v16H4z M8 16l3-4 2 2 3-4','Cuadrada','Marketplace'],
   ['M3 5h18v14H3z M7 15l4-4 3 3 3-4 M8 9h.01','Solo foto','Con marca']
  ];
  box.querySelectorAll('.gc-detail-menu button').forEach(function(button,i){
   var action=detailActions[i];
   if(!action)return;
-  button.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+action[0]+'"/></svg><span>'+(['Ficha','DESCARGAR TODAS LAS IMÁGENES','Compartir','Imagen','Publicar','Solo foto'][i])+'</span><small>'+action[2]+'</small>';
+  button.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+action[0]+'"/></svg><span>'+(['Ficha','Fotos en ZIP','Compartir','Vertical','Cuadrada','Solo foto'][i])+'</span><small>'+action[2]+'</small>';
   button.setAttribute('aria-label',action[1]+' · '+action[2]);
   if(i===4)button.classList.add('gc-publish-square');
  });
