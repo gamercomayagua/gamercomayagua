@@ -153,3 +153,16 @@
 #catalogo:has(.gc-stock-toggle:not([hidden])) .gc-filter-toggles label:has(#inStockOnly){display:none}
 #catalogo .gc-catalog-search .btn svg{pointer-events:none}
 #catalogo .gc-catalog-search .btn:focus-visible,#catalogo summary:focus-visible{outline:2px solid #486999;outline-offset:2px}
+
+/* El texto se aclara en negro y se oscurece en blanco, sin cambiar el logo. */
+:is(#catalogo,#dialog) :has(>img[data-gc-watermark-target]){isolation:isolate}
+@supports (mix-blend-mode:difference){
+ .gc-watermark:not(:has(img)){mix-blend-mode:difference}
+ .gc-watermark:not(:has(img)) .gc-mark-text{
+  color:white;-webkit-text-stroke:0;text-shadow:0 1px 2px rgb(255 255 255 / 12%)
+ }
+}
+/* Simplificar el patrón de seis textos solo en la vista de fotos. */
+.gc-watermark:not(:has(img)):has(>.gc-mark:nth-child(6))>.gc-mark:not(:first-child,:last-child){display:none}
+.gc-watermark:not(:has(img)):has(>.gc-mark:nth-child(6))>.gc-mark:first-child{left:26%!important;top:29%!important}
+.gc-watermark:not(:has(img)):has(>.gc-mark:nth-child(6))>.gc-mark:last-child{left:74%!important;top:71%!important}
