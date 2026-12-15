@@ -567,7 +567,7 @@ function open(options){
    pdfFile=new File([data],name,{type:'application/pdf'});
    pdfLink.textContent=complete?'Guardar PDF completo':'Descargar PDF';
    link(pdfLink,pdfFile,name);pdf.hidden=true;setShare(pdfFile);
-   status.textContent='PDF listo · '+pages.length+' páginas'+(missing?' · '+missing+' fotos por consultar':'')+'.';
+   status.textContent='PDF listo · '+pages.length+(pages.length===1?' página':' páginas')+(missing?' · '+missing+' fotos por consultar':'')+'.';
    pdfLink.focus({preventScroll:true});
   }catch(error){if(active())status.textContent=error.message;}
   finally{if(active()){pdfJob=null;full.disabled=pdf.disabled=false;cancel.hidden=true;}}
