@@ -730,7 +730,7 @@ function paymentComparison(q){
   return 'Recargo: '+money(difference);
  }
  return [
-  ['Transferencia',paymentAmount(q.prices.transfer,'transfer'),'','transfer'],
+  ['Depósito / Transferencia',paymentAmount(q.prices.transfer,'transfer'),'','transfer'],
   ['Tigo Money',paymentAmount(q.prices.tigo,'tigo'),extra('tigo'),'tigo'],
   ['Pagar al recibir',paymentAmount(q.prices.cod,'cod'),'Recargo por Pagar al Recibir','cod',q.codAllowed?'':'NO DISPONIBLE']
  ];
@@ -744,7 +744,7 @@ function paymentComparisonMarkup(q){
 function tigoFeeLine(q){
  return '<div class="gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>';
 }
-function paymentRows(q){var quoteAmount=function(amount){return amount===null?'Por confirmar':money(amount);};return '<div class="gc-paygrid"><div class="gc-payrow"><div><strong>Transferencia</strong><small>Sin comisión</small></div><b>'+quoteAmount(q.prices.transfer)+'</b></div><div class="gc-payrow gc-payrow-tigo"><strong>Tigo Money</strong><b>'+paymentAmount(q.prices.tigo,'tigo')+'</b>'+tigoFeeLine(q)+'</div><div class="gc-payrow '+(!q.codAllowed?'gc-pay-disabled':'')+'"><div><strong>Pagar al recibir</strong><small>'+(q.codAllowed?'Recargo: '+quoteAmount(q.codFee):esc(q.codReason))+'</small></div><b>'+(quoteAmount(q.prices.cod)+'<small class="gc-cod-state">'+(q.codAllowed?'DISPONIBLE':'NO DISPONIBLE')+'</small>')+'</b></div></div>';}
+function paymentRows(q){var quoteAmount=function(amount){return amount===null?'Por confirmar':money(amount);};return '<div class="gc-paygrid"><div class="gc-payrow"><div><strong>Depósito / Transferencia</strong><small>Sin comisión</small></div><b>'+quoteAmount(q.prices.transfer)+'</b></div><div class="gc-payrow gc-payrow-tigo"><strong>Tigo Money</strong><b>'+paymentAmount(q.prices.tigo,'tigo')+'</b>'+tigoFeeLine(q)+'</div><div class="gc-payrow '+(!q.codAllowed?'gc-pay-disabled':'')+'"><div><strong>Pagar al recibir</strong><small>'+(q.codAllowed?'Recargo: '+quoteAmount(q.codFee):esc(q.codReason))+'</small></div><b><span class="gc-cod-amount">'+(quoteAmount(q.prices.cod)+'</span><small class="gc-cod-state">'+(q.codAllowed?'DISPONIBLE':'NO DISPONIBLE')+'</small>')+'</b></div></div>';}
 function displayProductCode(product){
  return [productCodes[product.id],product.code,product.sku,product.ref,product.id].map(function(code){return String(code||'').trim();}).find(Boolean)?.toUpperCase()||'';
 }
@@ -865,7 +865,7 @@ function adminQuoteTransfer(reference,items,quote,payment){
   items:items.map(function(item){return {name:item.p.name,qty:item.qty,price:item.p.price};})
  });
 }
-var paymentNames={transfer:'Transferencia / depósito',tigo:'Tigo Money',cod:'Pagar al recibir'};
+var paymentNames={transfer:'Depósito / Transferencia',tigo:'Tigo Money',cod:'Pagar al recibir'};
 function customerData(draft){
  var fields={nombre:'customerName',telefono:'customerPhone',departamento:'customerDepartment',municipio:'customerMunicipality',direccion:'customerAddress'};
  var data=Object.fromEntries(Object.entries(fields).map(function(pair){return [pair[0],$(pair[1])?.value.trim()||''];}));
@@ -1138,7 +1138,7 @@ function cartView(refresh){
  <h3>Entrega y pago</h3>
  <div class="gc-cart-fields">
   <label>Entrega<select id="gcCartShipping"><option value="national">Envío nacional</option><option value="local">Comayagua y alrededores</option><option value="pickup">Retiro en tienda</option></select></label>
-  <label>Pago<select id="gcCartPayment"><option value="transfer">Transferencia</option><option value="tigo">Tigo Money</option><option value="cod">Pagar al recibir</option><option value="all">Todas las formas de pago</option></select></label>
+  <label>Pago<select id="gcCartPayment"><option value="transfer">Depósito / Transferencia</option><option value="tigo">Tigo Money</option><option value="cod">Pagar al recibir</option><option value="all">Todas las formas de pago</option></select></label>
  </div><div id="gcLocalField" class="gc-local-chooser" hidden>
  <div class="gc-local-fields"><label for="gcLocalSearch">Buscar barrio, colonia o destino<input id="gcLocalSearch" type="search" placeholder="Ej. Lomas del Río, Suyapa, Lejamaní" autocomplete="off"></label>
  <label for="gcLocalZone">Zona de entrega<select id="gcLocalZone"><option value="">Seleccioná un destino</option></select></label></div>
@@ -1629,6 +1629,10 @@ function updateStore(next){
  var merged=Object.assign({},store,next),mark=merged.watermark;
  if(mark&&/^gamer$/i.test(String(mark.text||'').trim())){
   merged.watermark=Object.assign({},mark,{text:'Gamer Comayagua 3151-7755'});
+ }
+ // Migración del antiguo patrón fijo a tres firmas. Los diseños guardados tienen tamaños explícitos.
+ if(mark&&!Array.isArray(mark.sizes)&&Number(mark.quantity)===6&&/^gamer/i.test(String(mark.text||''))&&!mark.image){
+  merged.watermark=Object.assign({},merged.watermark,{quantity:3,sizes:[100,70,100]});
  }
  store=merged;
  applyLogo();
