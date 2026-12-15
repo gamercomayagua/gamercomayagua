@@ -728,7 +728,7 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
  const canvas=document.createElement('canvas');
  canvas.width=1080;canvas.height=1920;
  const c=canvas.getContext('2d');
- const left=36,w=1008,right=1044,ink='#122541',grey='#475e78',wine='#aa2141';
+ const left=64,w=952,right=1016,ink='#122541',grey='#475e78',wine='#aa2141';
  const font=(size,bold)=> (bold?'bold ':'')+size+'px Arial, sans-serif';
  function write(value,x,y,size,bold=false,color=ink,max=w,align='left'){
   c.font=font(size,bold);c.fillStyle=color;c.textBaseline='middle';c.textAlign=align;
@@ -736,27 +736,28 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
  }
  const count=quote.items.length;
  const compact=count>=10;
- const top=compact?166:190,end=1820;
+ const top=compact?202:232,end=1776;
  const summaryLine=compact?43:55;
  const payHeight=payments.length?(compact?132:165):106;
- const summaryHeight=totals.length*summaryLine+payHeight+44;
+ const summaryHeight=totals.length*summaryLine+payHeight+62;
  const summaryY=end-summaryHeight;
  const info=quote.details.filter(r=>r[1]).map(([k,v])=>k+' · '+v).join('   /   ');
- let infoSize=compact?27:32,details=info?wrap(info,font(infoSize,false),w-56):[];
+ let infoSize=compact?27:32,details=info?wrap(info,font(infoSize,false),w-72):[];
  while(details.length*infoSize>240&&infoSize>12){
-  infoSize--;details=wrap(info,font(infoSize,false),w-56);
+  infoSize--;details=wrap(info,font(infoSize,false),w-72);
  }
- const deliveryHeight=details.length?80+details.length*infoSize*1.23:0;
+ const deliveryHeight=details.length?100+details.length*infoSize*1.23:0;
  const deliveryY=summaryY-deliveryHeight;
  const cards=count<=4;
+ const featured=count===1&&photos[0]&&deliveryY-top>600;
  const header=cards?0:compact?51:65;
  const available=deliveryY-top-header-20;
  // Con muchas filas se recupera el ancho de las miniaturas y se reduce el
  // interlineado antes de reducir el texto. No se corta el nombre de los artículos.
- const inset=22,amountWidth=compact?188:215,unitWidth=compact?210:228;
- const amountX=right-46,unitX=amountX-amountWidth;
- const thumb=cards?Math.min(350,available/count*.7):count>20?0:Math.min(132,Math.max(0,available/count-13));
- const nameX=left+inset+(thumb?thumb+18:0);
+ const inset=compact?26:34,amountWidth=compact?188:215,unitWidth=compact?210:228;
+ const amountX=right-inset,unitX=amountX-amountWidth;
+ const thumb=featured?0:cards?Math.min(310,available/count*.69):count>20?0:Math.min(132,Math.max(0,available/count-13));
+ const nameX=left+inset+(thumb?thumb+30:0);
  const nameWidth=(cards?amountX:unitX-unitWidth)-nameX;
  function measureRows(size){
   const leading=size*1.14;
@@ -766,7 +767,7 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
   });
   return {size,leading,rows,height:rows.reduce((sum,r)=>sum+r.height,0)};
  }
- let low=0,high=cards?46:compact?34:41,fit=measureRows(high);
+ let low=0,high=cards?43:compact?34:41,fit=measureRows(high);
  if(fit.height>available){
   for(let i=0;i<12;i++){
    const size=(low+high)/2,trial=measureRows(size);
@@ -776,13 +777,18 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
  }
  const gap=(available-fit.height)/Math.max(1,count);
  c.fillStyle='#eef3f8';c.fillRect(0,0,1080,1920);
- c.fillStyle=ink;c.fillRect(0,0,1080,top-20);
- if(logo){roundBox(c,left,22,top-64,top-64,20,'#fff');picture(c,logo,left+6,28,top-76,top-76);}
- const x=logo?left+top-38:left;
- write('Gamer Comayagua',x,top*.30,49,true,'white',520);
- write('COTIZACIÓN',right,top*.30,30,true,'#facbd6',234,'right');
- write(quote.reference,x,top*.63,31,true,'white',350);
- write(quote.date,right,top*.63,29,false,'#dce8f7',460,'right');
+ const headY=compact?34:44,headH=top-headY-22,mid=headY+headH/2;
+ roundBox(c,left,headY,w,headH,26,ink);
+ const icon=compact?90:104;
+ if(logo){
+  roundBox(c,left+30,mid-icon/2,icon,icon,18,'#fff');
+  picture(c,logo,left+36,mid-icon/2+6,icon-12,icon-12);
+ }
+ const x=logo?left+icon+54:left+34;
+ write('Gamer Comayagua',x,mid-26,43,true,'white',480);
+ write('COTIZACIÓN',right-32,mid-26,28,true,'#facbd6',212,'right');
+ write(quote.reference,x,mid+29,26,true,'white',358);
+ write(quote.date,right-32,mid+29,25,false,'#dce8f7',376,'right');
  if(!cards){
   roundBox(c,left,top,w,header+available,22,'white');
   roundBox(c,left,top,w,header,14,'#dbe5f1');
@@ -795,7 +801,18 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
   const h=row.height+gap,cy=y+h/2;
   if(cards){
    roundBox(c,left,y,w,h-14,24,'white');
-   picture(c,row.photo||logo,left+inset,cy-thumb/2-7,thumb,thumb);
+   if(featured){
+    const labelY=y+h-104-row.title.length*fit.leading;
+    picture(c,row.photo,left+inset,y+30,w-2*inset,labelY-y-55);
+    row.title.forEach((part,i)=>write(part,540,labelY+(i+.5)*fit.leading,fit.size,true,ink,nameWidth,'center'));
+    write(row.unit,nameX,y+h-60,36,false,grey,nameWidth*.46);
+    write(row.amount,amountX,y+h-60,50,true,wine,nameWidth*.51,'right');
+    y+=h;continue;
+   }
+   if(thumb){
+    c.save();c.beginPath();c.roundRect(left+inset,cy-thumb/2-7,thumb,thumb,16);c.clip();
+    picture(c,row.photo||logo,left+inset,cy-thumb/2-7,thumb,thumb);c.restore();
+   }
    const start=cy-(row.title.length*fit.leading+68)/2-7;
    row.title.forEach((part,i)=>write(part,nameX,start+(i+.5)*fit.leading,fit.size,true,ink,nameWidth));
    const priceY=start+row.title.length*fit.leading+40;
@@ -812,12 +829,12 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
  }
  if(details.length){
   roundBox(c,left,deliveryY,w,deliveryHeight-18,20,'white');
-  write('ENTREGA Y CONTACTO',left+26,deliveryY+29,23,true,grey);
-  details.forEach((line,i)=>write(line,left+26,deliveryY+49+(i+.5)*1.23*infoSize,infoSize,false,ink,w-52));
+  write('ENTREGA Y CONTACTO',left+36,deliveryY+36,23,true,grey);
+  details.forEach((line,i)=>write(line,left+36,deliveryY+58+(i+.5)*1.23*infoSize,infoSize,false,ink,w-72));
  }
  roundBox(c,left,summaryY,w,summaryHeight,22,'#fff');
  if(logo){c.save();c.globalAlpha=.035;picture(c,logo,430,summaryY+10,220,summaryHeight-20);c.restore();}
- let at=summaryY+16;
+ let at=summaryY+26;
  const duo=['Productos','Envío'].map(key=>totals.find(r=>r[0]===key)).filter(Boolean);
  if(duo.length===2){
   duo.forEach((r,i)=>{
@@ -829,21 +846,21 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
  }
  for(const [label,value] of totals){
   if(duo.length===2&&duo.some(r=>r[0]===label))continue;
-  write(label,left+26,at+summaryLine/2,compact?28:34,false,grey,545);
-  write(value,right-26,at+summaryLine/2,compact?32:38,true,ink,394,'right');
+  write(label,left+34,at+summaryLine/2,compact?28:34,false,grey,475);
+  write(value,right-34,at+summaryLine/2,compact?32:38,true,ink,394,'right');
   at+=summaryLine;
  }
  at+=10;
  if(!payments.length){
-  roundBox(c,left+16,at,w-32,payHeight,16,ink);
+  roundBox(c,left+26,at,w-52,payHeight,16,ink);
   write('TOTAL',left+42,at+payHeight/2,35,true,'#fff');
   write(quote.total,right-42,at+payHeight/2,55,true,'#fff',675,'right');
  }else{
-  const col=(w-24)/payments.length;
+  const col=(w-42)/payments.length;
   payments.forEach(([label,value,note,status],i)=>{
    const disabled=status==='NO DISPONIBLE'||value==='NO DISPONIBLE';
    const [fill,color]=disabled?['#edf0f4',grey]:colors[label];
-   const cx=left+12+(i+.5)*col;
+   const cx=left+21+(i+.5)*col;
    roundBox(c,cx-col/2+5,at,col-10,payHeight,16,fill);
    write(label==='Transferencia'?'Depósito / Transferencia':label,cx,at+payHeight*.2,label.includes('Transferencia')?24:27,true,color,col-30,'center');
    write(value==='NO DISPONIBLE'?'—':value,cx,at+payHeight*.51,44,true,color,col-28,'center');
@@ -851,14 +868,12 @@ function fitMobileList(quote,photos,colors,totals,payments,wrap,logo){
    write(disabled?'NO DISPONIBLE':note||'Sin recargo',cx,at+payHeight*.81,22,disabled,disabled?'#ad1c3b':color,col-30,'center');
   });
  }
- write('WhatsApp  +504 3151-7755',left,1870,29,true,ink,406);
- write('Precios y existencias sujetos a confirmación',right,1870,25,false,grey,555,'right');
+ write('WhatsApp  +504 3151-7755',540,1823,31,true,ink,w,'center');
+ write('Precios y existencias sujetos a confirmación',540,1864,25,false,grey,w,'center');
  return [canvas];
 }
 function mobileQuotePages(quote,logo,photos){
 
- const width=450,left=17,right=433,inner=416,top=110,footer=56;
- const ink='#122541',grey='#465c76',accent='#a61940';
  const measure=document.createElement('canvas').getContext('2d');
  function wrap(value,font,width){
   measure.font=font;
@@ -871,98 +886,10 @@ function mobileQuotePages(quote,logo,photos){
    return pieces.concat(part);
   });
  }
- const blocks=[];
- quote.items.forEach(([name,unit,amount],i)=>{
-  const title=wrap(name,'bold 19px Arial',285);
-  blocks.push({type:'item',title,unit,amount,photo:photos[i],h:Math.max(120,76+title.length*23)});
- });
- const details=quote.details.filter(row=>row[1]).flatMap(([key,value])=>wrap(key+' · '+value,'17px Arial',382));
- if(details.length)blocks.push({type:'delivery',details,h:60+details.length*23});
  const colors={'Transferencia':['#e6effc','#132f53'],'Depósito / Transferencia':['#e6effc','#132f53'],'Tigo Money':['#f0f4fb','#17365d'],'Pagar al recibir':['#dceaff','#143c75']};
  const payments=quote.totals.filter(r=>quote.paymentOptions&&colors[r[0]]);
  const totals=quote.totals.filter(r=>!payments.includes(r));
- blocks.push({type:'total',totals,payments,h:55+totals.length*28+(payments.length?payments.length*70:69)});
- const compact=blocks.reduce((sum,b)=>sum+b.h,0)>800-top-footer;
- if(compact){
-  blocks.at(-1).h-=payments.length*14+totals.length*3;
-  if(details.length)blocks.at(-2).h-=details.length*3;
- }
- const limit=800-top-footer;
- const used=blocks.reduce((sum,block)=>sum+block.h,0);
- if(used>limit||quote.items.length>1)return fitMobileList(quote,photos,colors,totals,payments,wrap,logo);
-  const canvas=document.createElement('canvas'),height=800;
-  canvas.width=1080;canvas.height=1920;
-  const c=canvas.getContext('2d');c.scale(2.4,2.4);
-  function text(value,x,y,font,color=ink,align='left',max=inner){
-   c.fillStyle=color;c.font=font;c.textAlign=align;c.textBaseline='middle';c.fillText(String(value),x,y,max);
-  }
-  c.fillStyle='#eef3f8';c.fillRect(0,0,width,height);
-  c.fillStyle=ink;c.fillRect(0,0,width,98);
-  if(logo){roundBox(c,left,16,64,64,14,'#fff');picture(c,logo,left+3,19,58,58);}
-  const x=logo?94:left;
-  text('Gamer Comayagua',x,32,'bold 23px Arial','#fff','left',225);
-  text('COTIZACIÓN',right,32,'bold 13px Arial','#f3c3cd','right',104);
-  text(quote.reference,x,66,'bold 15px Arial','#fff','left',153);
-  text(quote.date,right,66,'14px Arial','#d3e3f4','right',180);
-  const extra=limit-used;
-  const featured=quote.items.length===1&&extra>=110&&blocks[0].photo;
-  if(!featured&&quote.items.length){
-   for(const block of blocks)if(block.type==='item')block.h+=extra/quote.items.length;
-  }
-  let y=top;
-  for(const block of blocks){
-   if(featured&&block.type==='item'){
-    roundBox(c,left,y,inner,block.h+extra-12,16,'#fff','#dfe7f0');
-    picture(c,block.photo,33,y+8,384,extra-8);
-    block.title.forEach((v,i)=>text(v,225,y+extra+22+i*23,'bold 19px Arial',ink,'center',382));
-    text(block.unit,35,y+extra+block.h-39,'18px Arial',grey,'left',170);
-    text(block.amount,413,y+extra+block.h-39,'bold 27px Arial',accent,'right',195);
-    y+=block.h+extra;
-    continue;
-   }
-   roundBox(c,left,y,inner,block.h-12,16,'#fff','#dfe7f0');
-   if(block.type==='item'){
-    const thumb=y+(block.h-12-84)/2;
-    const space=Math.max(0,block.h-76-block.title.length*23);
-    roundBox(c,29,thumb,84,84,10,'#f3f6fb');
-    if(block.photo)picture(c,block.photo,31,thumb+2,80,80);
-    else if(logo)picture(c,logo,39,thumb+10,64,64);
-    block.title.forEach((v,i)=>text(v,126,y+25+space*.45+i*23,'bold 19px Arial',ink,'left',285));
-    text(block.unit,126,y+block.h-39-space*.45,'17px Arial',grey,'left',138);
-    text(block.amount,413,y+block.h-39-space*.45,'bold 24px Arial',accent,'right',140);
-   }else if(block.type==='delivery'){
-    text('ENTREGA Y CONTACTO',33,y+23,'bold 14px Arial',grey);
-    block.details.forEach((v,i)=>text(v,33,y+49+i*(compact?20:23),'17px Arial',ink,'left',382));
-   }else{
-    if(logo){c.save();c.globalAlpha=.03;picture(c,logo,155,y+6,140,120);c.restore();}
-    text('RESUMEN',33,y+23,'bold 14px Arial',grey);
-    let at=y+54;
-    for(const [label,value] of block.totals){
-     text(label,33,at,'17px Arial',grey,'left',225);
-     text(value,417,at,'bold 19px Arial',ink,'right',150);at+=compact?25:28;
-    }
-    if(!block.payments.length){
-     roundBox(c,26,at-8,398,59,12,ink);
-     text('TOTAL',42,at+22,'bold 18px Arial','#fff');
-     text(quote.total,408,at+22,'bold 31px Arial','#fff','right',244);
-    }
-    for(const [label,value,note,status] of block.payments){
-     const disabled=status==='NO DISPONIBLE'||value==='NO DISPONIBLE';
-     const [fill,color]=disabled?['#eef0f4','#465568']:colors[label];
-     roundBox(c,26,at-9,398,compact?51:63,12,fill);
-     text(label==='Transferencia'?'Depósito / Transferencia':label,40,at+(compact?6:12),'bold 16px Arial',color,'left',190);
-     text(value==='NO DISPONIBLE'?'—':value,410,at+13,'bold 25px Arial',color,'right',175);
-     if(disabled){const span=Math.min(166,c.measureText(String(value)).width+14);crossAmount(c,414-span/2,at+13,span,20)}
-     text(disabled?'NO DISPONIBLE':note||'Sin recargo',40,at+(compact?27:37),disabled?'bold 14px Arial':'14px Arial',disabled?'#ad1c3b':color,'left',compact?200:365);
-     at+=compact?56:70;
-    }
-   }
-   y+=block.h;
-  }
-  y=height-footer;
-  text('WhatsApp  +504 3151-7755',left,y+14,'bold 16px Arial');
-  text('Precios y existencias sujetos a confirmación',left,y+40,'14px Arial',grey);
-  return [canvas];
+ return fitMobileList(quote,photos,colors,totals,payments,wrap,logo);
 }
 function quotePages(quote,paginated,logo,marks,mobile,photos){
  if(mobile)return mobileQuotePages(quote,logo,photos||[]);
