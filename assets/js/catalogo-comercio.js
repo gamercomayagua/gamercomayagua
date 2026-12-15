@@ -128,7 +128,7 @@ function add(p){
  p=all.find(function(item){return item.id===p.id;});
  if(!p||p.soldOut||p.price===null){toast('Este artículo debe consultarse antes de cotizar.');return;}
  if((cart[p.id]||0)>=maxQty(p)){toast('Ya agregaste la cantidad máxima disponible.');return;}
- cart[p.id]=(cart[p.id]||0)+1;saveCart();toast('Agregado a tu carrito');
+ cart[p.id]=(cart[p.id]||0)+1;saveCart();showPhoneNav();toast('Agregado a tu carrito');
 }
 var savedCombos=window.GC_COMBOS||[],comboGroup=$('comboGroup'),comboSize=$('comboSize'),comboOrder=$('comboOrder');
 var comboPrices='loading',comboPage=0,combosPerPage=6;
@@ -561,7 +561,33 @@ window.addEventListener('pageshow',function(event){if(event.persisted)location.r
 var photoOnly=false;
 var photoToggle=document.createElement('button');
 photoToggle.type='button';photoToggle.className='gc-photo-toggle';photoToggle.textContent='Solo con foto';photoToggle.setAttribute('aria-pressed','false');
-$('products').before(photoToggle);
+var quickFilters=document.createElement('div');
+quickFilters.className='gc-quick-filters';
+var stockToggle=document.querySelector('.gc-stock-toggle'),catalogTools=document.querySelector('.gc-catalog-options');
+if(stockToggle&&catalogTools){
+ quickFilters.append(stockToggle,photoToggle);
+ catalogTools.before(quickFilters);
+}else $('products').before(photoToggle);
+
+// Dejar libre el catálogo al bajar y recuperar el menú al subir o añadir.
+var phoneNav=document.querySelector('.gc-mobile-app-nav');
+var phoneWidth=matchMedia('(max-width:650px)');
+var scrollAnchor=window.scrollY;
+function showPhoneNav(){
+ scrollAnchor=window.scrollY;
+ if(phoneNav)phoneNav.classList.remove('gc-nav-away');
+}
+if(phoneNav)phoneNav.addEventListener('focusin',showPhoneNav);
+if(phoneWidth.addEventListener)phoneWidth.addEventListener('change',showPhoneNav);
+window.addEventListener('scroll',function(){
+ if(!phoneNav||!phoneWidth.matches)return;
+ var y=Math.max(0,window.scrollY);
+ if(y<40||y<scrollAnchor-8){showPhoneNav();return;}
+ if(y>scrollAnchor+18){
+  scrollAnchor=y;
+  phoneNav.classList.add('gc-nav-away');
+ }
+},{passive:true});
 photoToggle.onclick=function(){photoOnly=!photoOnly;filter();};
 function filter(reset){
  photoToggle.setAttribute('aria-pressed',String(photoOnly));
@@ -637,7 +663,7 @@ function render(){
  }
  var shown=Math.min(offset,listed.length);
  if(catalogReady||all.length)$('resultCount').textContent=(shown<listed.length?'Mostrando '+shown+' de ':'')+listed.length.toLocaleString('es-HN')+(listed.length===1?' producto':' productos');
- if(!catalogReady&&listed.length)$('resultCount').textContent='Precios preliminares · actualizando existencias…';
+ if(!catalogReady&&listed.length)$('resultCount').textContent='Verificando precios y stock…';
  if(!listed.length&&catalogReady)root.innerHTML='<div class="empty" style="grid-column:1/-1"><h3>'+(onlyCombos?'Próximamente nuevos combos':onlyNew?'No hay novedades para estos filtros':onlyPromos?'No hay promociones para estos filtros':'No hay coincidencias')+'</h3><p>Probá otra búsqueda o cambiá los filtros.</p><button type="button" class="btn outline">Restablecer búsqueda y filtros</button></div>';
  if(!listed.length&&catalogReady&&ownOffline&&!onlyCombos){
   root.querySelector('h3').textContent='Búsqueda parcial';
