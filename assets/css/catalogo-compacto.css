@@ -350,13 +350,12 @@ dialog.gc-bank-panel.gc-bank-pending header::after{content:"";position:absolute;
 
 /* Identidad y navegación móvil */
 @media(max-width:650px){
- body .top.gc-header .gc-header-layout{display:flex;justify-content:center;align-items:center;padding:8px 12px;min-height:60px}
- body .top.gc-header .brand{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;margin:0 auto}
- body .top.gc-header .brand .logo,body .top.gc-header .brand .logo img{width:44px;height:44px;border-radius:0;background:none;box-shadow:none;object-fit:contain}
- body .top.gc-header .brand .gc-brand-copy strong{font:700 clamp(17px,4.8vw,20px)/1.22 Inter,system-ui,sans-serif;letter-spacing:-.035em;color:#122441;white-space:nowrap}
- body .top.gc-header .brand .gc-brand-copy{display:grid;justify-items:start;gap:3px}
- body .top.gc-header .brand .gc-brand-copy small::before{content:"";width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ad2041' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17H2V5h12v12H8m6-9h4l4 5v4h-1m-7 0h2'/%3E%3Ccircle cx='5.5' cy='17.5' r='2.4'/%3E%3Ccircle cx='18.5' cy='17.5' r='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
- body .top.gc-header .brand .gc-brand-copy small{display:flex;align-items:center;gap:5px;font:500 11.5px/1.35 Inter,system-ui,sans-serif;color:#52657d;letter-spacing:0}
+ body .top.gc-header .gc-header-layout{display:flex;align-items:center;padding:6px 14px;min-height:56px}
+ body .top.gc-header .brand{display:flex;align-items:center;gap:9px;width:100%;max-width:none;margin:0}
+ body .top.gc-header .brand .logo,body .top.gc-header .brand .logo img{width:40px;height:40px;flex:none;border-radius:0;background:none;box-shadow:none;object-fit:contain}
+ body .top.gc-header .brand .gc-brand-copy{display:flex;flex:1;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:4px 8px;min-width:0}
+ body .top.gc-header .brand .gc-brand-copy strong{font:700 clamp(16px,4.65vw,20px)/1.2 Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#122441;white-space:normal}
+ body .top.gc-header .brand .gc-brand-copy small{display:block;flex:none;width:90px;padding-left:12px;border-left:1px solid #d8e0eb;font:500 11.5px/1.3 Inter,system-ui,sans-serif;text-align:left;white-space:normal;letter-spacing:0;color:#516580}
  body{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
  body .gc-mobile-app-nav{inset-inline:10px;bottom:calc(9px + env(safe-area-inset-bottom));margin:auto;max-width:500px;gap:0;padding:0 5px;border:1px solid #243857;border-radius:21px;background:#122441;box-shadow:0 5px 17px #081a3630;backdrop-filter:none}
  body .gc-mobile-app-nav .gc-app-tab,body .gc-mobile-app-nav #cartFloat.gc-app-quote{
@@ -369,4 +368,9 @@ dialog.gc-bank-panel.gc-bank-pending header::after{content:"";position:absolute;
  body .gc-mobile-app-nav .gc-app-tab[aria-current=page] svg{stroke:#ff8297;stroke-width:2.1}
  body .gc-mobile-app-nav .gc-app-tab:focus-visible{outline:2px solid white;outline-offset:-4px}
  body .gc-mobile-app-nav #cartFloat.gc-app-quote #countFloat{background:#ce2349;top:3px;right:auto;left:calc(50% + 4px);height:19px;min-width:19px;border-color:#122441;font-size:10px;padding-inline:4px}
+}
+@media(max-width:350px){
+ body .top.gc-header .gc-header-layout{padding-inline:10px}
+ body .top.gc-header .brand{gap:6px}
+ body .top.gc-header .brand .gc-brand-copy small{width:83px;padding-left:9px;font-size:11px}
 }
