@@ -624,15 +624,27 @@ function open(options){
   const soldOut=product.soldOut||product.stock===0;
   const confirmed=!soldOut&&units>0&&/^Disponible:\s*\d+$/.test(stockLabel(product,options.stockText));
   const stock=confirmed?(units===1?'1 unidad disponible':units+' unidades disponibles'):'Consultá disponibilidad';
-  const price=product.price>0?'Precio: L '+Math.ceil(product.price).toLocaleString('en-US'):'Consultá el precio';
   const bold=value=>facebook?value:'*'+value.replace(/\*/g,'')+'*';
-  const details=soldOut?'🚫 '+bold('Agotado'):[ $('Prices').checked?'💰 '+bold(price):'', '📦 '+stock ].filter(Boolean).join('\n');
-  const delivery=product.freeShipping?'🚚 Envío gratis a toda Honduras':'🚚 Envíos a toda Honduras';
+  const amount=value=>'L '+Math.ceil(value).toLocaleString('en-US');
+  const info=[];
+  if($('Prices').checked&&!soldOut){
+   info.push('💰 '+bold(product.price>0?'Precio: '+amount(product.price):'Consultá el precio'));
+   if(!product.freeShipping&&product.price>0){
+    const q=options.nationalQuote(product);
+    info.push('', '🚚 '+bold('Totales con envío nacional'),
+     '🏦 Transferencia/Depósito: '+bold(amount(q.prices.transfer)),
+     '📲 Tigo Money: '+bold(amount(q.prices.tigo)), '');
+   }
+  }
+  if(product.freeShipping)info.push('🚚 '+bold('ENVÍO GRATIS'));
+  info.push('📦 '+stock);
+  if(!product.freeShipping&&(!$('Prices').checked||!(product.price>0)))info.push('🚚 Envíos a toda Honduras');
+  const details=soldOut?'🚫 '+bold('Agotado'):info.join('\n');
   const action=confirmed?'Pedilo por WhatsApp':soldOut?'Preguntá por reposición':'Escribinos por WhatsApp';
   return [
    '🛍️ '+bold(name),
    facebook?$('Description').value.trim():'',
-   details+(soldOut?'':'\n'+delivery),
+   details,
    phone?'📲 '+action+'\n'+(facebook?phone:link):''
   ].filter(Boolean).join('\n\n');
  }

@@ -1977,6 +1977,7 @@ function openCatalog(source,product){
  var choices=Array.from($('category').options).filter(function(o){return o.value;}).map(function(o){return o.value;});
  var selected=source==='product'?[product]:source==='selected'?all.filter(function(p){return selectedCatalog.has(p.id);}):null;
  window.GC_EXPORT.open({
+  nationalQuote:function(p){return calc([{p:p,qty:1}],'national');},
   source:source,selected:selected,getSelected:function(){if(source==='product')return [all.find(function(p){return p.id===product.id;})||product];return all.filter(function(p){return selectedCatalog.has(p.id);});},categories:choices,category:category,subcategory:$('subcategory').value,query:query,
   categoryLabel:categoryName,allProducts:function(){return all;},results:function(){return listed;},
   publicLink:function(scope){
