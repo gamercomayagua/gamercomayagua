@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-inicio-76">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-interfaz-77">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -91,7 +91,7 @@ dialog.gc-bank-panel .gc-bank-whatsapp{background:#087356;color:white;border-rad
 #gcBankSender input,#gcBankSender select{font-size:16px;border-radius:12px}
 @media(max-height:460px){dialog.gc-bank-panel header p{display:none}dialog.gc-bank-panel header{padding:5px 12px}#gcBankDirectory .gc-pay-tabs{position:static}}
 </style>
-<link rel="stylesheet" href="assets/css/catalogo-compacto.css?v=76">
+<link rel="stylesheet" href="assets/css/catalogo-compacto.css?v=77">
 <style>
 #dialog .gc-checkout .gc-quote-steps{
  display:flex;align-items:center;gap:clamp(7px,2.3vw,16px);padding:10px clamp(12px,3vw,24px);
@@ -185,11 +185,11 @@ body.gc-picking #catalogo{padding-bottom:110px}
 .top.gc-header .gc-header-layout{min-height:64px;padding-block:7px;column-gap:14px}
 .top.gc-header .gc-brand-copy strong{font:780 17px/1.2 system-ui;letter-spacing:-.45px}
 .top.gc-header .gc-brand-copy small{font:500 12px/1.25 system-ui;color:#52667f}
-.top.gc-header .gc-primary-nav :is(a,button){min-height:40px;gap:6px;padding-inline:10px;font:600 14px/1.2 system-ui;color:#344761;border-radius:10px}
+.top.gc-header .gc-primary-nav :is(a,button){min-height:40px;gap:6px;padding-inline:10px;font:600 14px/1.2 system-ui;color:#344761;border-radius:0}
 .top.gc-header .gc-primary-nav [aria-current=page]{background:#fbeaf0;box-shadow:none;color:#a31639;font-weight:750}
-.top.gc-header #cartTop.navbtn{border:0;border-radius:12px;background:#162944;color:white;box-shadow:none;font:600 14px system-ui}
-.top.gc-header #cartTop.navbtn:hover{background:#253d60}
-.top.gc-header #cartTop.navbtn #countTop{background:#fff;color:#a51639}
+
+
+
 @media(min-width:1001px) and (max-width:1180px){.top.gc-header .gc-primary-nav svg{display:none}.top.gc-header .gc-primary-nav :is(a,button){padding-inline:8px}}
 @media(max-width:1000px){.top.gc-header .gc-primary-nav :is(a,button){padding-inline:2px;font-size:13px}}
 @media(max-width:650px){.top.gc-header .gc-header-layout{min-height:56px}.top.gc-header .gc-brand-copy strong{font-size:16px}.top.gc-header .gc-brand-copy small{font-size:11px}}
@@ -243,10 +243,11 @@ body.gc-picking #catalogo{padding-bottom:110px}
  <div class="container">
   <div class="gc-footer-brand"><img src="assets/logo-gamer-comayagua.webp" alt="" width="48" height="48"><div><strong>Gamer Comayagua</strong><p>Envíos a toda Honduras</p></div></div>
   <div class="gc-footer-actions">
-   <a class="gc-footer-link" href="https://script.google.com/macros/s/AKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ/exec" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Administrar tienda</a>
-   <a class="gc-account" href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ%2Fexec" target="_blank" rel="noopener">Elegir cuenta de Google para administrar</a>
+
    <button class="gc-footer-link" type="button" id="bankTop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20L12 3 2 9Zm3 3v6m7-6v6m7-6v6M2 21h20"/></svg>Bancos</button>
    <a class="gc-footer-link gc-footer-whatsapp" href="https://wa.me/50431517755" target="_blank" rel="noopener" aria-label="WhatsApp +504 3151-7755"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a9 9 0 1 1 4 4l-6 2 2-6Zm4-8c0 4 4 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>WhatsApp</a>
+   <details class="gc-admin-access"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Administrar</summary><div>   <a class="gc-footer-link" href="https://script.google.com/macros/s/AKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ/exec" target="_blank" rel="noopener">Abrir panel</a>
+   <a class="gc-account" href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ%2Fexec" target="_blank" rel="noopener">Elegir cuenta de Google</a></div></details>
   </div>
  </div>
 </footer>
@@ -271,7 +272,7 @@ body.gc-picking #catalogo{padding-bottom:110px}
 <script defer src="assets/js/marks.js?v=gc-firma-64"></script>
 <script defer src="assets/js/catalog-export-hd.js?v=gc-cotizacion-75"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-catalogo-72"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-interfaz-77"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-single-53"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
