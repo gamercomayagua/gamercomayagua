@@ -55,6 +55,7 @@ body.embedded header,body.embedded h1,body.embedded main>p{display:none}body.emb
 <button id="save" hidden>Descargar foto con marca</button>
 <small id="note" role="status">Los ajustes se recuerdan en este navegador. No modifican la tienda.</small>
 </aside></section></main>
+<script src="../assets/js/catalog-export-hd.js?v=gc-hd-67"></script>
 <script src="../assets/js/marks.js?v=gc-firma-64"></script>
 <script>
 const el=id=>document.getElementById(id);
@@ -134,28 +135,10 @@ el('save').onclick=async()=>{
  try{
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   const w=canvas.width=img.naturalWidth,h=canvas.height=img.naturalHeight;
-  const ratio=Math.min(w,h)/Math.min(el('overlay').clientWidth,el('overlay').clientHeight);
-  for(const mark of el('overlay').querySelectorAll('.gc-mark')){
-   ctx.save();
-   ctx.translate(w*parseFloat(mark.style.left)/100,h*parseFloat(mark.style.top)/100);
-   ctx.rotate(parseFloat(mark.style.getPropertyValue('--mark-turn'))*Math.PI/180);
-   const lines=[...mark.querySelectorAll('.gc-mark-line')].map(line=>({line,style:getComputedStyle(line)}));
-   let y=-lines.reduce((total,{style})=>total+parseFloat(style.lineHeight)+parseFloat(style.marginTop),0)/2;
-   for(const {line,style} of lines){
-    const size=parseFloat(style.fontSize)*ratio,lh=parseFloat(style.lineHeight);
-    y+=parseFloat(style.marginTop);
-    ctx.font=style.fontWeight+' '+size+'px '+style.fontFamily;
-    if('letterSpacing' in ctx)ctx.letterSpacing=(parseFloat(style.letterSpacing)||0)*ratio+'px';
-    ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='white';
-    ctx.strokeStyle='rgba(10,20,36,.6)';ctx.lineWidth=size*.055;ctx.lineJoin='round';
-    ctx.shadowColor='#081628';ctx.shadowBlur=size*.12;ctx.shadowOffsetY=size*.045;
-    ctx.strokeText(line.textContent,0,(y+lh/2)*ratio);ctx.fillText(line.textContent,0,(y+lh/2)*ratio);y+=lh;
-   }
-   ctx.restore();
-  }
-  ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=Number(el('strength').value)/100;
-  ctx.fillStyle='black';ctx.fillRect(0,0,w,h);
-  ctx.globalCompositeOperation='destination-over';ctx.globalAlpha=1;ctx.drawImage(img,0,0);
+  ctx.drawImage(img,0,0);
+  const root=el('overlay').querySelector('.gc-watermark');
+  if(!root)throw Error();
+  GC_EXPORT.markPhoto(ctx,{root,image:null},{x:0,y:0,w,h});
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob)throw Error();
   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Gamer-Comayagua.png';
