@@ -504,7 +504,18 @@ function searchCategoryIntent(words){
  });
  return groups.size===1?groups.values().next().value:'';
 }
+function displayedCodeScore(p,key){
+ if(!key)return 0;
+ var code=displayProductCode(p);
+ if(compact(code)===key)return 8;
+ if(!/^gc[0-9]{3,}/.test(key))return 0;
+ var parts=code.split(/\s+\/\s+/).map(compact);
+ if(parts.includes(key))return 8;
+ return parts.some(function(part){return part.startsWith(key);})?6:0;
+}
 function searchScore(p,words,key){
+ var match=displayedCodeScore(p,key);
+ if(match)return match;
  var entry=searchIndex.get(p);
  if(!entry){
   var name=norm(p.name),codes=[p.sku,p.code,p.ref].map(searchKey),taxonomy=norm([categoryName(p),subcategoryName(p),p.category,p.subcategory].join(' '));
@@ -597,7 +608,7 @@ var sub=syncSubcategories(cat),intent=searchSubcategory(words);
 if(intent){words=words.filter(function(word){return !intent[2].test(word);});key=words.join('');}
 listed=all.filter(function(p){
  if(photoOnly&&!p.photo)return false;
- if((!showSoldOut&&p.soldOut)||(onlyNew&&!recentProductIds.has(p.id))||(onlyCombos&&(!p.own||norm(p.category)!=='combos'||p.soldOut))||(onlyOwn&&!p.own)||(onlyPromos&&(!p.promotion||p.soldOut))||(onlyAvailable&&(p.soldOut||!confirmedStock(p)))||(cat&&!categoryMatches(p,cat)))return false;
+ if((!showSoldOut&&p.soldOut&&displayedCodeScore(p,key)!==8)||(onlyNew&&!recentProductIds.has(p.id))||(onlyCombos&&(!p.own||norm(p.category)!=='combos'||p.soldOut))||(onlyOwn&&!p.own)||(onlyPromos&&(!p.promotion||p.soldOut))||(onlyAvailable&&(p.soldOut||!confirmedStock(p)))||(cat&&!categoryMatches(p,cat)))return false;
  if((sub&&subcategoryName(p)!==sub)||(intent&&(categoryName(p)!==intent[0]||subcategoryName(p)!==intent[1])))return false;
  if(!key)return true;
  var score=searchScore(p,words,key);
@@ -914,7 +925,7 @@ function deliveryLabel(q){
 function adminQuoteTransfer(reference,items,quote,payment){
  return 'GC1:'+JSON.stringify({
   id:reference,delivery:deliveryLabel(quote),shipping:quote.shipping,discount:quote.discount,payment:payment,
-  items:items.map(function(item){return {name:item.p.name,qty:item.qty,price:item.p.price};})
+  items:items.map(function(item){return {name:item.p.name,qty:item.qty,price:item.p.price,code:displayProductCode(item.p).slice(0,120)};})
  });
 }
 var paymentNames={transfer:'Depósito / Transferencia',tigo:'Tigo Money',cod:'Pagar al recibir'};
@@ -1361,7 +1372,7 @@ function matchCart(){
   var button=document.createElement('button');
   button.type='button';
   button.disabled=(cart[p.id]||0)>=maxQty(p);
-  button.innerHTML=(p.photo?'<img alt="" src="'+esc(p.photo)+'">':'<i></i>')+'<span>'+esc(p.name)+'<small>'+money(p.price)+' · '+esc(p.ref)+'</small></span><b>'+(button.disabled?'Máx.':'＋')+'</b>';
+  button.innerHTML=(p.photo?'<img alt="" src="'+esc(p.photo)+'">':'<i></i>')+'<span>'+esc(p.name)+'<small>'+money(p.price)+' · '+esc(displayProductCode(p))+'</small></span><b>'+(button.disabled?'Máx.':'＋')+'</b>';
   button.onclick=function(){
    add(p);findInput.value='';matchCart();itemRender();totalsRender();
   };
