@@ -224,3 +224,9 @@ dialog.gc-bank-panel .gc-bank-footer .gc-copy-fallback{width:100%;height:90px;fo
 dialog.gc-bank-panel button.is-copied{box-shadow:inset 0 0 0 2px #5389cf!important}
 @media(min-width:660px){#gcBankDirectory .gc-bank-group dl{grid-template-columns:repeat(2,minmax(0,1fr))}#gcBankDirectory .gc-bank-group dl>div{grid-template-rows:auto auto 1fr auto}}
 @media(max-width:380px){dialog.gc-bank-panel footer .gc-bank-share-actions :is(button,a){font-size:12px}#gcBankDirectory .gc-bank-row-actions svg{display:none}#gcBankDirectory .gc-bank-row-actions button{font-size:11.5px}#gcBankDirectory .gc-bank-group dl>div{padding:10px}}
+
+dialog.gc-bank-panel #gcBankListActions:not([hidden]),dialog.gc-bank-panel #gcBankSendActions:not([hidden]){grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+dialog.gc-bank-panel.gc-bank-pending header{position:relative;overflow:hidden}
+dialog.gc-bank-panel.gc-bank-pending header::after{content:"";position:absolute;bottom:0;height:3px;left:0;width:38%;background:#b3ccef;animation:gc-bank-loading 1.3s ease-in-out infinite alternate}
+@keyframes gc-bank-loading{to{transform:translateX(165%)}}
+@media(prefers-reduced-motion:reduce){dialog.gc-bank-panel.gc-bank-pending header::after{animation:none}}
