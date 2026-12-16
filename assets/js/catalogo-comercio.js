@@ -508,6 +508,8 @@ function displayedCodeScore(p,key){
  if(!key)return 0;
  var code=displayProductCode(p);
  if(compact(code)===key)return 8;
+ const series=key.match(/^mobilador(?:v)?(\d+)$/);
+ if(series&&compact(code)==='mobilador'+String(Number(series[1])).padStart(3,'0'))return 8;
  if(!/^gc[0-9]{3,}/.test(key))return 0;
  var parts=code.split(/\s+\/\s+/).map(compact);
  if(parts.includes(key))return 8;
@@ -516,6 +518,7 @@ function displayedCodeScore(p,key){
 function searchScore(p,words,key){
  var match=displayedCodeScore(p,key);
  if(match)return match;
+ if(/^mobiladorv?\d+$/.test(key)&&/^MOBILADOR-\d+$/.test(displayProductCode(p)))return 0;
  var entry=searchIndex.get(p);
  if(!entry){
   var name=norm(p.name),codes=[p.sku,p.code,p.ref].map(searchKey),taxonomy=norm([categoryName(p),subcategoryName(p),p.category,p.subcategory].join(' '));
@@ -576,7 +579,9 @@ var quickFilters=document.createElement('div');
 quickFilters.className='gc-quick-filters';
 var stockToggle=document.querySelector('.gc-stock-toggle'),catalogTools=document.querySelector('.gc-catalog-options');
 if(stockToggle&&catalogTools){
- quickFilters.append(stockToggle,photoToggle);
+ const pickShortcut=wrap('<button type="button" id="gcQuickPick" aria-label="Seleccionar para descargar fichas"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Fichas</button>').firstElementChild;
+ pickShortcut.onclick=function(){catalogTools.open=false;$('gcSelectCatalog').click()};
+ quickFilters.append(stockToggle,photoToggle,pickShortcut);
  catalogTools.before(quickFilters);
 }else $('products').before(photoToggle);
 
@@ -601,12 +606,17 @@ window.addEventListener('scroll',function(){
 },{passive:true});
 photoToggle.onclick=function(){photoOnly=!photoOnly;filter();};
 function filter(reset){
+ const low=Math.max(0,Number($('gcMin').value)),high=$('gcMax').value===''?Infinity:Math.max(0,Number($('gcMax').value));
+ const freeOnly=$('gcFree').checked;
+ $('gcRangeError').hidden=low<=high;
  photoToggle.setAttribute('aria-pressed',String(photoOnly));
  if($('inStockOnly'))$('inStockOnly').checked=onlyAvailable;
 var q=$('search').value.trim(),words=searchWords(q),key=words.join(''),cat=$('category').value,sort=$('sort').value,scores=new Map();
 var sub=syncSubcategories(cat),intent=searchSubcategory(words);
 if(intent){words=words.filter(function(word){return !intent[2].test(word);});key=words.join('');}
 listed=all.filter(function(p){
+ if(freeOnly&&!p.freeShipping)return false;
+ if((low>0||isFinite(high))&&(!(p.price>0)||p.price<low||p.price>high))return false;
  if(photoOnly&&!p.photo)return false;
  if((!showSoldOut&&p.soldOut&&displayedCodeScore(p,key)!==8)||(onlyNew&&!recentProductIds.has(p.id))||(onlyCombos&&(!p.own||norm(p.category)!=='combos'||p.soldOut))||(onlyOwn&&!p.own)||(onlyPromos&&(!p.promotion||p.soldOut))||(onlyAvailable&&(p.soldOut||!confirmedStock(p)))||(cat&&!categoryMatches(p,cat)))return false;
  if((sub&&subcategoryName(p)!==sub)||(intent&&(categoryName(p)!==intent[0]||subcategoryName(p)!==intent[1])))return false;
@@ -627,6 +637,10 @@ if(sort==='pricedown')listed.sort(function(a,b){return(b.price===null?-1:b.price
 listed.sort(function(a,b){return Number(a.soldOut)-Number(b.soldOut);});
 $('categoryLabel').textContent=cat||'Todas las categorías';
 var filters=[
+ [low?'Desde '+money(low):'',function(){$('gcMin').value='';}],
+ [isFinite(high)?'Hasta '+money(high):'',function(){$('gcMax').value='';}],
+ [freeOnly?'Envío gratis':'',function(){$('gcFree').checked=false;}],
+ [photoOnly?'Solo con foto':'',function(){photoOnly=false;}],
  [cat,function(){$('category').value='';$('subcategory').value='';}],
  [sub,function(){$('subcategory').value='';}],
  [sort==='default'?'':$('sort').selectedOptions[0]?.textContent,function(){$('sort').value='default';}],
@@ -873,6 +887,15 @@ function detail(p,asPage){
  var box=wrap('<div class="gc-detail-compact" tabindex="0" role="region" aria-labelledby="gcProductDetailTitle">'+gallery+'<div class="gc-detail-head"><h2 id="gcProductDetailTitle">'+esc(p.name)+'</h2><div class="gc-detail-meta"><div class="gc-detail-amount"><div class="gc-detail-price">'+productPrice(p)+'</div>'+(displayCode?'<code class="gc-detail-code">'+esc(displayCode)+'</code>':'')+(p.vendorOffer?'':promoBadge(p))+'</div><div class="gc-detail-info">'+(p.freeShipping?'<div class="gc-detail-free">Envío gratis</div>':'')+'<p class="gc-stock-line '+(p.soldOut?'is-out':confirmedStock(p)?'is-in':'')+'">'+esc(stockText(p))+'</p></div></div></div><section class="gc-detail-more gc-product-payments"><h3>Pago</h3><p class="gc-payment-caption">Totales con envío nacional</p>'+paymentRows(q)+'</section><div class="gc-detail-actions gc-product-toolbar"><button type="button" class="btn red gc-add" '+(p.soldOut||p.price===null?'disabled':'')+'>Añadir al carrito</button><a class="btn outline gc-whatsapp" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a9 9 0 1 1 4 4l-6 2 2-6Zm4-8c0 4 4 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>Consultar por WhatsApp</a></div><footer class="gc-detail-footer">'+reference+description+'</footer></div><div class="gc-detail-menu" role="group" aria-label="Compartir o guardar producto"><button type="button" class="gc-share-ficha">Ficha <small>PNG o PDF</small></button></div>');
 
  handlePhotoError(box.querySelector('.gc-gallery-main .gc-product-image')||box.querySelector('.gc-product-image'),Object.assign({},p,{photo:photos[0]||p.photo,photoFallback:''}));
+ const codeEl=box.querySelector('.gc-detail-code');
+ if(codeEl){
+  const copy=wrap('<button type="button" class="gc-copy-ref" aria-label="Copiar código"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>Copiar</button>').firstElementChild;
+  codeEl.append(copy);
+  copy.onclick=async function(){
+   try{await navigator.clipboard.writeText(displayCode);toast('Código copiado · '+displayCode)}
+   catch(e){const range=document.createRange();range.selectNodeContents(codeEl.firstChild);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);toast('Código seleccionado para copiar')}
+  };
+ }
  initProductGallery(box,p,photos);
  if(p.soldOut)box.classList.add('gc-soldout-detail');
  box.querySelector('.gc-add').onclick=function(){add(p);};
@@ -952,7 +975,7 @@ function detail(p,asPage){
   primaryActions.append(price,buy);
  }
  primaryActions.append(moreToggle);
- var cards=wrap('<button type="button" class="gc-card-download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3"/></svg><span>Descargar con envío</span><small>Vertical, horizontal o cuadrada</small></button>').firstElementChild;
+ var cards=wrap('<button type="button" class="gc-card-download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3"/></svg><span>Descargar con envío</span><small>Vertical o cuadrada</small></button>').firstElementChild;
  cards.onclick=function(){openCards([all.find(item=>item.id===p.id)||p]);};
  secondaryActions.appendChild(cards);
  secondaryButtons.forEach(function(button){secondaryActions.appendChild(button);});
@@ -2152,7 +2175,14 @@ $('clearSearch').onclick=function(){
  applySearch();
  $('search').focus({preventScroll:true});
 };
+let budgetTimer;
+for(const field of [$('gcMin'),$('gcMax')]){
+ field.oninput=function(){clearTimeout(budgetTimer);budgetTimer=setTimeout(()=>filter(),180)};
+ field.onkeydown=function(e){if(e.key==='Enter'){clearTimeout(budgetTimer);filter();if($('gcRangeError').hidden)field.closest('details').open=false}};
+}
+$('gcFree').onchange=()=>filter();
 function resetFilters(){photoOnly=false;
+ $('gcMin').value=$('gcMax').value='';$('gcFree').checked=false;
  $('category').value='';
  $('subcategory').value='';
  $('sort').value='default';

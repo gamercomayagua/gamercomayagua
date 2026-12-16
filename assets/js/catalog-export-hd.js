@@ -196,7 +196,7 @@ function stockLabel(product,stockText){
  return product.soldOut?'Agotado':stockText(product);
 }
 function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
- const side=canvas.width>=canvas.height,w=canvas.width>canvas.height?1440:1080;
+ const w=1080;
  const scale=canvas.width/w,h=canvas.height/scale,navy='#102541',white='#fff',muted='#c9d9ed';
  ctx.scale(scale,scale);ctx.imageSmoothingQuality='high';
  function print(value,x,y,size,weight,color,max,align='left'){
@@ -208,7 +208,7 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
  const methods=quote?[['Transferencia / Depósito',quote.prices.transfer,'#a6f3dc'],['Tigo Money',quote.prices.tigo,'#ffe296']]:[];
  if(quote?.codAllowed)methods.push(['Pagar al recibir',quote.prices.cod,white]);
  // Square and portrait cards share a full-width payment strip.
- if(w===1080){
+ {
   const square=h===w,ink='#142940',red='#b41640',gray='#445b73';
   const footer=h-74,base=footer-(quote?194:0);
   ctx.fillStyle=white;ctx.fillRect(0,0,w,footer);
@@ -289,61 +289,7 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
   ctx.fillStyle='#edf3f8';ctx.fillRect(0,footer,w,74);
   print(stockLabel(product,options.stockText),32,footer+37,28,700,ink,426);
   print('WhatsApp  '+contact,w-32,footer+37,32,800,'#00694f',570,'right');
-  return;
  }
- ctx.fillStyle=navy;ctx.fillRect(0,0,w,h);
- if(logo){roundBox(ctx,32,16,60,60,14,white);picture(ctx,logo,35,19,54,54)}
- print('Gamer Comayagua',logo?108:32,46,32,800,white,470);
- print(product.freeShipping?'ENVÍO GRATIS':'Envíos a toda Honduras',w-36,46,25,700,product.freeShipping?'#a6f3dc':muted,440,'right');
- const raw=String(options.title||product.name).replace(/\s+/g,' ').trim();
- const split=raw.match(/^(.{3,65}?)\s+\(([^()]+)\)$/);
- const x=side?Math.round(w*.585):36,width=w-x-36;
- const tw=width-(!side&&priced?285:0);
- const font=side?(w>1080?48:40):42;
- ctx.font='800 '+font+'px system-ui';
- const heading=split?split[1]:raw;
- const title=side&&/^Kit Gamer Mobilador V\d+$/i.test(heading)
-  ?[heading.slice(0,9),heading.slice(10)]:lines(ctx,heading,tw,side?4:3);
- ctx.font='500 27px system-ui';
- const sub=split?lines(ctx,split[2],tw,side?5:3):[];
- const step=font+7,info=title.length*step+(sub.length?10+sub.length*35:0);
- const block=info+(side&&priced?125:0)+(quote?(side?80+methods.length*94:160):0);
- const bottom=h-80,end=side?bottom:bottom-block-48;
- const pw=side?x-58:w-36;
- const frameH=side&&photo?Math.min(end-92,Math.max(pw,(pw-20)*photo.naturalHeight/photo.naturalWidth+20)):end-92;
- const frameY=(92+end-frameH)/2;
- roundBox(ctx,18,frameY,pw,frameH,22,white);
- if(product.soldOut)ctx.filter='grayscale(100%)';
- const area=picture(ctx,photo,28,frameY+10,pw-20,frameH-20);
- ctx.filter='none';
- if(area){if(!product.watermarked)markPhoto(ctx,marks,area)}
- else print('Foto por consultar',18+pw/2,(92+end)/2,30,600,'#536780',pw-40,'center');
- let y=side?(92+bottom-block)/2:end+24;
- const mid=y+info/2;
- title.forEach(line=>{print(line,x,y+step/2,font,800,white,tw);y+=step});
- if(sub.length)y+=10;
- sub.forEach(line=>{print(line,x,y+17,27,500,muted,tw);y+=35});
- if(priced){
-  const px=side?x:w-294,py=side?y+66:mid;
-  roundBox(ctx,px,py-44,258,88,17,'#b91d43');
-  print(options.money(product.price),px+129,py,53,850,white,230,'center');
-  if(side)y+=125;
- }
- if(quote){
-  print(quote.free?'TOTAL CON ENVÍO GRATIS':'TOTALES  ·  ENVÍO '+options.money(quote.shipping),x,y+40,25,750,muted,width);
-  const col=side?width:(width+12)/methods.length-12;
-  methods.forEach(([label,value,color],i)=>{
-   const left=x+(side?0:i*(col+12)),top=y+66+(side?i*94:0);
-   roundBox(ctx,left,top,col,side?84:94,14,'#203d60');
-   print(label,left+17,top+23,25,600,white,col-34);
-   print(options.money(value),left+17,top+(side?59:65),38,800,color,col-34);
-  });
- }
- ctx.fillStyle='#f0f5fa';ctx.fillRect(0,h-64,w,64);
- print(stockLabel(product,options.stockText),36,h-32,25,700,navy,450);
- const phone=String(options.phone||'').replace(/\D/g,'');
- const number=phone.length===11?'+'+phone.slice(0,3)+' '+phone.slice(3,7)+'-'+phone.slice(7):phone;
- print('WhatsApp   '+number,w-36,h-32,27,750,'#086549',510,'right');
 }
 async function drawVerticalProduct(options,product){
  const [logo,photo,marks]=await Promise.all([
@@ -351,8 +297,8 @@ async function drawVerticalProduct(options,product){
   productImage(product.photo).then(img=>img||productImage(product.photoFallback)),
   (product.watermarked?null:markAssets(options.watermark,options.logo))
  ]);
- const canvas=document.createElement('canvas');canvas.width=options.format==='Horizontal'?2880:2160;
- canvas.height=['Horizontal','Cuadrada'].includes(options.format)?2160:2880;
+ const canvas=document.createElement('canvas');canvas.width=2160;
+ canvas.height=options.format==='Cuadrada'?2160:2880;
  drawProductCard(canvas.getContext('2d',{alpha:false}),canvas,options,product,logo,photo,marks);
  return {canvas,missing:!photo&&product.photo?1:0};
 }
@@ -1230,7 +1176,7 @@ function openCards(products,options){
  dialog.className='gc-cards';dialog.setAttribute('aria-labelledby','gcCardsTitle');
  dialog.innerHTML='<header><h2 id="gcCardsTitle">Descargar fichas</h2><button aria-label="Cerrar fichas">×</button></header>'+
   '<div class="gc-cards-body"><div class="gc-sample"></div><section><strong></strong>'+
-  '<label>Formato<select><option>Vertical</option><option>Horizontal</option><option>Cuadrada</option></select></label>'+
+  '<label>Formato<select><option>Vertical</option><option>Cuadrada</option></select></label>'+
   '<p>Totales por producto con envío nacional</p><ul></ul>'+
   '<button class="gc-with">Descargar con envío</button><button class="gc-base">Descargar solo precio</button>'+
   '<small role="status"></small></section></div>';
