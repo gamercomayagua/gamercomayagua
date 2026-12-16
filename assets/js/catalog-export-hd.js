@@ -217,16 +217,20 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
  const tw=width-(!side&&priced?285:0);
  const font=side?(w>1080?48:40):42;
  ctx.font='800 '+font+'px system-ui';
- const title=lines(ctx,split?split[1]:raw,tw,side?4:3);
+ const heading=split?split[1]:raw;
+ const title=side&&/^Kit Gamer Mobilador V\d+$/i.test(heading)
+  ?[heading.slice(0,9),heading.slice(10)]:lines(ctx,heading,tw,side?4:3);
  ctx.font='500 27px system-ui';
  const sub=split?lines(ctx,split[2],tw,side?5:3):[];
  const step=font+7,info=title.length*step+(sub.length?10+sub.length*35:0);
  const block=info+(side&&priced?125:0)+(quote?(side?80+methods.length*94:160):0);
  const bottom=h-80,end=side?bottom:bottom-block-48;
  const pw=side?x-58:w-36;
- roundBox(ctx,18,92,pw,end-92,22,white);
+ const frameH=side&&photo?Math.min(end-92,Math.max(pw,(pw-20)*photo.naturalHeight/photo.naturalWidth+20)):end-92;
+ const frameY=(92+end-frameH)/2;
+ roundBox(ctx,18,frameY,pw,frameH,22,white);
  if(product.soldOut)ctx.filter='grayscale(100%)';
- const area=picture(ctx,photo,28,102,pw-20,end-112);
+ const area=picture(ctx,photo,28,frameY+10,pw-20,frameH-20);
  ctx.filter='none';
  if(area){if(!product.watermarked)markPhoto(ctx,marks,area)}
  else print('Foto por consultar',18+pw/2,(92+end)/2,30,600,'#536780',pw-40,'center');
@@ -242,13 +246,13 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
   if(side)y+=125;
  }
  if(quote){
-  print(quote.free?'TOTAL CON ENVÍO GRATIS':'TOTALES CON ENVÍO  ·  Envío '+options.money(quote.shipping),x,y+40,22,750,muted,width);
+  print(quote.free?'TOTAL CON ENVÍO GRATIS':'TOTALES  ·  ENVÍO '+options.money(quote.shipping),x,y+40,25,750,muted,width);
   const col=side?width:(width+12)/methods.length-12;
   methods.forEach(([label,value,color],i)=>{
    const left=x+(side?0:i*(col+12)),top=y+66+(side?i*94:0);
    roundBox(ctx,left,top,col,side?84:94,14,'#203d60');
-   print(label,left+17,top+23,22,600,white,col-34);
-   print(options.money(value),left+17,top+(side?59:65),35,800,color,col-34);
+   print(label,left+17,top+23,25,600,white,col-34);
+   print(options.money(value),left+17,top+(side?59:65),38,800,color,col-34);
   });
  }
  ctx.fillStyle='#f0f5fa';ctx.fillRect(0,h-64,w,64);
@@ -1172,7 +1176,7 @@ function openCards(products,options){
    sample.replaceChildren(canvas);
   }catch(e){sample.textContent='Vista previa no disponible'}
  }
- select.onchange=preview;preview();
+ select.onchange=()=>{status.textContent='';preview()};preview();
  async function download(shipping){
   controls.forEach(el=>el.disabled=true);
   const files=[],failed=[],tag=select.value+(shipping?'-con-envio':'');
