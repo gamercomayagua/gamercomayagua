@@ -319,18 +319,11 @@ async function drawMarketplaceProduct(options,product,photoOnly){
   canvas.width=canvas.height=2160;
  }
  const ctx=canvas.getContext('2d');
- if(photoOnly&&photo){
+ if(photoOnly){
+  if(!photo)throw Error('No se pudo cargar la foto del producto.');
+  if(!product.watermarked&&(!marks?.root.childElementCount||(!marks.image&&!marks.root.querySelector('.gc-mark-line')?.textContent.trim())))throw Error('No se pudo cargar la marca de agua.');
   markPhoto(ctx,marks,picture(ctx,photo,0,0,canvas.width,canvas.height));
   return {canvas,missing:0};
- }
- if(photoOnly){
-  ctx.fillStyle='#f2f5f9';ctx.fillRect(0,0,canvas.width,canvas.height);
-  roundBox(ctx,48,48,canvas.width-96,canvas.height-96,28,'#fff','#dce5ef');
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#52647a';
-  ctx.font='800 44px system-ui';ctx.fillText('FOTO NO DISPONIBLE',canvas.width/2,canvas.height*.43,canvas.width-120);
-  ctx.font='700 38px system-ui';label(ctx,product.name,canvas.width/2,canvas.height*.51,canvas.width-150,3,48);
-  markPhoto(ctx,marks,{x:48,y:48,w:canvas.width-96,h:canvas.height-96});
-  return {canvas,missing:1};
  }
  drawProductCard(ctx,canvas,{...options,prices:true},product,logo,photo,marks);
  return {canvas,missing:photo?0:1};
@@ -719,6 +712,22 @@ function open(options){
  }
  buttons.after(more);
  buttons.append(png,pdf,pdfLink,full,share,$('Copy'),cancel);
+ if(single){
+  const photo=document.createElement('button');
+  photo.type='button';photo.className='btn gc-photo-save';
+  photo.textContent='Descargar foto con marca de agua';
+  share.before(photo);
+  photo.onclick=async()=>{
+   if(!options.canExport()){status.textContent='Esperá a que se cargue el catálogo.';return}
+   photo.disabled=true;
+   status.textContent='Preparando foto…';
+   try{
+    await downloadProduct(sourceProducts()[0],{format:'foto',logo:options.logo,watermark:options.getWatermark(),productCode:options.productCode});
+    status.textContent='Foto con marca de agua lista.';
+   }catch(e){status.textContent=e.message||'No se pudo descargar la foto.'}
+   finally{photo.disabled=false}
+  };
+ }
  $('Size').parentElement.hidden=single;
  if(!single&&sourceProducts().length<=6)$('Cover').checked=false;
  title.value=titleFor();options.show(root);refresh();
@@ -1178,10 +1187,12 @@ function openCards(products,options){
   '<div class="gc-cards-body"><div class="gc-sample"></div><section><strong></strong>'+
   '<label>Formato<select><option>Vertical</option><option>Cuadrada</option></select></label>'+
   '<p>Totales por producto con envío nacional</p><ul></ul>'+
-  '<button class="gc-with">Descargar con envío</button><button class="gc-base">Descargar solo precio</button>'+
+  '<button class="gc-with">Descargar con envío</button><button class="gc-base">Descargar solo precio</button><button class="gc-photo-save">Descargar foto con marca de agua</button>'+
   '<small role="status"></small></section></div>';
  const find=s=>dialog.querySelector(s),status=find('small'),select=find('select'),withShip=find('.gc-with'),base=find('.gc-base');
- const controls=[withShip,base,select];
+ const photoButton=find('.gc-photo-save');
+ if(batch)photoButton.textContent='Descargar fotos con marca de agua';
+ const controls=[withShip,base,select,photoButton];
  find('strong').textContent=batch?products.length+' productos · ZIP con un PNG por producto':'1 producto · PNG';
  const payable=p=>!p.soldOut&&p.price>0;
  const eligible=products.filter(payable);
@@ -1207,16 +1218,16 @@ function openCards(products,options){
   }catch(e){sample.textContent='Vista previa no disponible'}
  }
  select.onchange=()=>{status.textContent='';preview()};preview();
- async function download(shipping){
+ async function download(shipping,photoOnly=false){
   controls.forEach(el=>el.disabled=true);
-  const files=[],failed=[],tag=select.value+(shipping?'-con-envio':'');
+  const files=[],failed=[],tag=photoOnly?'Foto-con-marca':select.value+(shipping?'-con-envio':'');
   try{
    for(const [index,p] of products.entries()){
     if(!dialog.open)return;
     status.textContent='Preparando '+(index+1)+' de '+products.length+'…';
     let canvas;
     try{
-     const result=await renderCard(p,shipping);
+     const result=photoOnly?await drawMarketplaceProduct(options,p,true):await renderCard(p,shipping);
      canvas=result.canvas;
      if(result.missing)throw Error('Foto no disponible');
      const image=await blob(canvas,'image/png');
@@ -1228,11 +1239,13 @@ function openCards(products,options){
     finally{if(canvas)canvas.width=canvas.height=1}
    }
    if(!dialog.open)return;
-   if(batch&&files.length)saveFile(new File([zipStored(files)],'GC-Fichas-'+tag+'.zip',{type:'application/zip'}));
-   status.textContent=failed.length?'No se pudieron generar '+failed.length+' fichas ('+failed.slice(0,4).join(', ')+').':batch?'ZIP listo · '+files.length+' fichas':'Ficha lista';
+   if(batch&&files.length)saveFile(new File([zipStored(files)],(photoOnly?'GC-Fotos-con-marca':'GC-Fichas-'+tag)+'.zip',{type:'application/zip'}));
+   const noun=photoOnly?'fotos':'fichas';
+   status.textContent=failed.length?'No se pudieron generar '+failed.length+' '+noun+' ('+failed.slice(0,4).join(', ')+').':batch?'ZIP listo · '+files.length+' '+noun:photoOnly?'Foto con marca de agua lista.':'Ficha lista';
   }catch(e){status.textContent='No se pudo crear el ZIP. Probá con menos productos.'}
   finally{controls.forEach(el=>el.disabled=false)}
  }
+ photoButton.onclick=()=>download(false,true);
  withShip.onclick=()=>download(true);base.onclick=()=>download(false);
 }
 window.GC_EXPORT={openCards,markPhoto,open,downloadProduct,downloadProductImages,exportPhotoUrl,quoteFile,quotePreview,saveFile};

@@ -116,3 +116,6 @@ body.gc-picking #gcQuickPick{display:none}
  #catalogo .gc-results-bar .resultshead{grid-area:1/1;width:auto}
  #catalogo .gc-results-bar .resultshead>div:first-child{justify-content:start}
 }
+
+#dialog .gc-single-export button.gc-photo-save,dialog.gc-cards button.gc-photo-save{grid-column:1/-1;background:#def5ee;color:#075d49;border:1px solid #bde6da;line-height:1.3;white-space:normal;padding:11px 10px;min-height:46px;font-size:15px}
+#dialog .gc-single-export button.gc-photo-save:hover,dialog.gc-cards button.gc-photo-save:hover{background:#c9eee3}
