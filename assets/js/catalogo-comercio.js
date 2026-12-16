@@ -653,6 +653,9 @@ function updateCatalogControls(){
  $('gcPickBar').hidden=!selectingCatalog;
  $('gcPickCount').textContent=selectedCatalog.size?selectedCatalog.size+(selectedCatalog.size===1?' seleccionado':' seleccionados'):'Tocá una tarjeta';
  $('gcPickGo').disabled=!selectedCatalog.size;
+ $('gcPickCards').disabled=!selectedCatalog.size;
+ $('gcPickAll').disabled=!listed.length;
+ $('gcPickAll').textContent=listed.length&&listed.every(p=>selectedCatalog.has(p.id))?'Desmarcar':'Todos ('+listed.length+')';
  }
  $('gcCreateCatalog').hidden=selectingCatalog&&!!$('gcPickBar');
  $('gcCategoryCatalog').hidden=selectingCatalog;
@@ -949,6 +952,9 @@ function detail(p,asPage){
   primaryActions.append(price,buy);
  }
  primaryActions.append(moreToggle);
+ var cards=wrap('<button type="button" class="gc-card-download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3"/></svg><span>Descargar con envío</span><small>Vertical, horizontal o cuadrada</small></button>').firstElementChild;
+ cards.onclick=function(){openCards([all.find(item=>item.id===p.id)||p]);};
+ secondaryActions.appendChild(cards);
  secondaryButtons.forEach(function(button){secondaryActions.appendChild(button);});
  moreToggle.onclick=function(){
   var expanded=moreToggle.getAttribute('aria-expanded')==='true';
@@ -2048,6 +2054,17 @@ function openCatalog(source,product){
 }
 $('gcSelectCatalog').onclick=function(){selectingCatalog=!selectingCatalog;updateCatalogControls();render();};
 if($('gcPickExit'))$('gcPickExit').onclick=function(){if(selectingCatalog)$('gcSelectCatalog').click();};
+function openCards(items){
+ if(!catalogReady||!window.GC_EXPORT?.openCards){toast('Esperá a que se cargue el catálogo.');return}
+ window.GC_EXPORT.openCards(items,{logo:logoUrl(),watermark:store.watermark,phone:PHONE,money:money,stockText:stockText,
+  code:displayProductCode,nationalQuote:p=>calc([{p:p,qty:1}],'national')});
+}
+$('gcPickAll').onclick=function(){
+ const remove=listed.every(p=>selectedCatalog.has(p.id));
+ listed.forEach(p=>remove?selectedCatalog.delete(p.id):selectedCatalog.add(p.id));
+ updateCatalogControls();render();
+};
+$('gcPickCards').onclick=function(){openCards(all.filter(p=>selectedCatalog.has(p.id)));};
 if($('gcPickGo'))$('gcPickGo').onclick=function(){if(selectedCatalog.size)openCatalog('selected');};
 $('gcCreateCatalog').onclick=function(){openCatalog('selected');};
 $('gcCategoryCatalog').onclick=function(){openCatalog('category');};

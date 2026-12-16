@@ -196,61 +196,66 @@ function stockLabel(product,stockText){
  return product.soldOut?'Agotado':stockText(product);
 }
 function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
- const w=1080,scale=canvas.width/w,h=canvas.height/scale,compact=h<1200;
- const navy='#102541',white='#ffffff',accent='#bd2048',pad=42;
- const top=compact?84:100,foot=compact?74:86;
- ctx.scale(scale,scale);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- function print(value,x,y,font,color,max,align='left'){
-  ctx.textBaseline='middle';ctx.textAlign=align;ctx.font=font;ctx.fillStyle=color;
+ const side=canvas.width>=canvas.height,w=canvas.width>canvas.height?1440:1080;
+ const scale=canvas.width/w,h=canvas.height/scale,navy='#102541',white='#fff',muted='#c9d9ed';
+ ctx.scale(scale,scale);ctx.imageSmoothingQuality='high';
+ function print(value,x,y,size,weight,color,max,align='left'){
+  ctx.textBaseline='middle';ctx.textAlign=align;ctx.font=weight+' '+size+'px system-ui';ctx.fillStyle=color;
   ctx.fillText(value,x,y,max);
  }
+ const priced=options.prices!==false&&!product.soldOut&&product.price>0;
+ const quote=priced&&options.shipping?options.nationalQuote(product):null;
+ const methods=quote?[['Transferencia / Depósito',quote.prices.transfer,'#a6f3dc'],['Tigo Money',quote.prices.tigo,'#ffe296']]:[];
+ if(quote?.codAllowed)methods.push(['Pagar al recibir',quote.prices.cod,white]);
  ctx.fillStyle=navy;ctx.fillRect(0,0,w,h);
- const cy=top/2,sz=compact?58:70;
- if(logo){
-  roundBox(ctx,pad,cy-sz/2,sz,sz,15,white);
-  picture(ctx,logo,pad+3,cy-sz/2+3,sz-6,sz-6);
- }
- print('Gamer Comayagua',logo?pad+sz+18:pad,cy,'800 36px system-ui',white,515);
- const ship=product.freeShipping?'ENVÍO GRATIS':'Envíos a toda Honduras';
- const pill=product.freeShipping?260:366;
- roundBox(ctx,w-pad-pill,cy-24,pill,48,24,product.freeShipping?'#b7f3d6':'#233e5e');
- print(ship,w-pad-pill/2,cy,'700 24px system-ui',product.freeShipping?'#075238':'#eff6ff',pill-32,'center');
- const price=options.prices!==false&&!product.soldOut&&product.price>0?options.money(product.price):'';
+ if(logo){roundBox(ctx,32,16,60,60,14,white);picture(ctx,logo,35,19,54,54)}
+ print('Gamer Comayagua',logo?108:32,46,32,800,white,470);
+ print(product.freeShipping?'ENVÍO GRATIS':'Envíos a toda Honduras',w-36,46,25,700,product.freeShipping?'#a6f3dc':muted,440,'right');
  const raw=String(options.title||product.name).replace(/\s+/g,' ').trim();
  const split=raw.match(/^(.{3,65}?)\s+\(([^()]+)\)$/);
- const titleWidth=w-2*pad-(price?326:0);
- const headline='800 '+(compact?38:44)+'px system-ui',sub='500 '+(compact?26:29)+'px system-ui';
- ctx.font=headline;
- const title=lines(ctx,split?split[1]:raw,titleWidth,split?2:3);
- ctx.font=sub;
- const subtitle=split?lines(ctx,split[2],titleWidth,2):[];
- const step=compact?44:51,smallStep=compact?31:35;
- const textH=title.length*step+(subtitle.length?8+subtitle.length*smallStep:0);
- const band=Math.max(compact?140:166,textH+(compact?38:54)),end=h-foot-band;
- ctx.save();
- roundBox(ctx,18,top,w-36,end-top,26,white);ctx.clip();
- const box={x:29,y:top+10,w:w-58,h:end-top-20};
+ const x=side?Math.round(w*.585):36,width=w-x-36;
+ const tw=width-(!side&&priced?285:0);
+ const font=side?(w>1080?48:40):42;
+ ctx.font='800 '+font+'px system-ui';
+ const title=lines(ctx,split?split[1]:raw,tw,side?4:3);
+ ctx.font='500 27px system-ui';
+ const sub=split?lines(ctx,split[2],tw,side?5:3):[];
+ const step=font+7,info=title.length*step+(sub.length?10+sub.length*35:0);
+ const block=info+(side&&priced?125:0)+(quote?(side?80+methods.length*94:160):0);
+ const bottom=h-80,end=side?bottom:bottom-block-48;
+ const pw=side?x-58:w-36;
+ roundBox(ctx,18,92,pw,end-92,22,white);
  if(product.soldOut)ctx.filter='grayscale(100%)';
- const area=picture(ctx,photo,box.x,box.y,box.w,box.h);
+ const area=picture(ctx,photo,28,102,pw-20,end-112);
  ctx.filter='none';
- if(area){if(!product.watermarked)markPhoto(ctx,marks,area);}
- else print('Foto por consultar',540,(top+end)/2,'600 36px system-ui','#536780',960,'center');
- ctx.restore();
- const mid=end+band/2;
- let y=mid-textH/2;
- title.forEach(line=>{print(line,pad,y+step/2,headline,white,titleWidth);y+=step});
- subtitle.forEach(line=>{print(line,pad,y+8+smallStep/2,sub,'#d4e2f3',titleWidth);y+=smallStep});
- if(price){
-  roundBox(ctx,w-pad-296,mid-52,296,104,24,accent);
-  print(price,w-pad-148,mid,'800 61px system-ui',white,256,'center');
+ if(area){if(!product.watermarked)markPhoto(ctx,marks,area)}
+ else print('Foto por consultar',18+pw/2,(92+end)/2,30,600,'#536780',pw-40,'center');
+ let y=side?(92+bottom-block)/2:end+24;
+ const mid=y+info/2;
+ title.forEach(line=>{print(line,x,y+step/2,font,800,white,tw);y+=step});
+ if(sub.length)y+=10;
+ sub.forEach(line=>{print(line,x,y+17,27,500,muted,tw);y+=35});
+ if(priced){
+  const px=side?x:w-294,py=side?y+66:mid;
+  roundBox(ctx,px,py-44,258,88,17,'#b91d43');
+  print(options.money(product.price),px+129,py,53,850,white,230,'center');
+  if(side)y+=125;
  }
- ctx.fillStyle='#f0f4f9';ctx.fillRect(0,h-foot,w,foot);
- const base=h-foot/2,stock=stockLabel(product,options.stockText);
- ctx.fillStyle=product.soldOut?accent:product.stock>0?'#12845b':'#65778e';ctx.beginPath();ctx.arc(pad+7,base,7,0,Math.PI*2);ctx.fill();
- print(stock,pad+28,base,'700 27px system-ui',navy,435);
+ if(quote){
+  print(quote.free?'TOTAL CON ENVÍO GRATIS':'TOTALES CON ENVÍO  ·  Envío '+options.money(quote.shipping),x,y+40,22,750,muted,width);
+  const col=side?width:(width+12)/methods.length-12;
+  methods.forEach(([label,value,color],i)=>{
+   const left=x+(side?0:i*(col+12)),top=y+66+(side?i*94:0);
+   roundBox(ctx,left,top,col,side?84:94,14,'#203d60');
+   print(label,left+17,top+23,22,600,white,col-34);
+   print(options.money(value),left+17,top+(side?59:65),35,800,color,col-34);
+  });
+ }
+ ctx.fillStyle='#f0f5fa';ctx.fillRect(0,h-64,w,64);
+ print(stockLabel(product,options.stockText),36,h-32,25,700,navy,450);
  const phone=String(options.phone||'').replace(/\D/g,'');
  const number=phone.length===11?'+'+phone.slice(0,3)+' '+phone.slice(3,7)+'-'+phone.slice(7):phone;
- print('WhatsApp   '+number,w-pad,base,'750 29px system-ui','#086549',510,'right');
+ print('WhatsApp   '+number,w-36,h-32,27,750,'#086549',510,'right');
 }
 async function drawVerticalProduct(options,product){
  const [logo,photo,marks]=await Promise.all([
@@ -258,7 +263,8 @@ async function drawVerticalProduct(options,product){
   productImage(product.photo).then(img=>img||productImage(product.photoFallback)),
   (product.watermarked?null:markAssets(options.watermark,options.logo))
  ]);
- const canvas=document.createElement('canvas');canvas.width=2160;canvas.height=2880;
+ const canvas=document.createElement('canvas');canvas.width=options.format==='Horizontal'?2880:2160;
+ canvas.height=['Horizontal','Cuadrada'].includes(options.format)?2160:2880;
  drawProductCard(canvas.getContext('2d',{alpha:false}),canvas,options,product,logo,photo,marks);
  return {canvas,missing:!photo&&product.photo?1:0};
 }
@@ -1130,5 +1136,70 @@ function saveFile(file){
  link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-window.GC_EXPORT={markPhoto,open,downloadProduct,downloadProductImages,exportPhotoUrl,quoteFile,quotePreview,saveFile};
+function openCards(products,options){
+ if(!products.length)return;
+ const dialog=document.createElement('dialog'),batch=products.length>1;
+ dialog.className='gc-cards';dialog.setAttribute('aria-labelledby','gcCardsTitle');
+ dialog.innerHTML='<header><h2 id="gcCardsTitle">Descargar fichas</h2><button aria-label="Cerrar fichas">×</button></header>'+
+  '<div class="gc-cards-body"><div class="gc-sample"></div><section><strong></strong>'+
+  '<label>Formato<select><option>Vertical</option><option>Horizontal</option><option>Cuadrada</option></select></label>'+
+  '<p>Totales por producto con envío nacional</p><ul></ul>'+
+  '<button class="gc-with">Descargar con envío</button><button class="gc-base">Descargar solo precio</button>'+
+  '<small role="status"></small></section></div>';
+ const find=s=>dialog.querySelector(s),status=find('small'),select=find('select'),withShip=find('.gc-with'),base=find('.gc-base');
+ const controls=[withShip,base,select];
+ find('strong').textContent=batch?products.length+' productos · ZIP con un PNG por producto':'1 producto · PNG';
+ const payable=p=>!p.soldOut&&p.price>0;
+ const eligible=products.filter(payable);
+ const labels=['Transferencia / Depósito','Tigo Money'];
+ if(eligible.some(p=>options.nationalQuote(p).codAllowed))labels.push('Pagar al recibir'+(batch?' donde esté disponible':''));
+ for(const label of labels){const li=document.createElement('li');li.textContent=label;find('ul').append(li)}
+ if(!eligible.length){withShip.hidden=true;find('ul').hidden=true;find('p').textContent='Sin precios disponibles';base.textContent='Descargar ficha'}
+ else if(eligible.length<products.length)find('p').textContent='Solo se muestran totales en productos disponibles con precio.';
+ document.body.append(dialog);dialog.showModal();
+ dialog.onkeydown=e=>e.stopPropagation();
+ find('header button').onclick=()=>dialog.close();
+ dialog.onclose=()=>dialog.remove();
+ const renderCard=(product,shipping)=>drawVerticalProduct({...options,format:select.value,title:product.name,prices:true,shipping},product);
+ let revision=0;
+ async function preview(){
+  const token=++revision,sample=find('.gc-sample');
+  sample.textContent='Preparando vista previa…';
+  try{
+   const {canvas}=await renderCard(eligible[0]||products[0],true);
+   if(token!==revision||!dialog.open)return;
+   canvas.setAttribute('aria-label','Vista previa de '+(eligible[0]||products[0]).name);
+   sample.replaceChildren(canvas);
+  }catch(e){sample.textContent='Vista previa no disponible'}
+ }
+ select.onchange=preview;preview();
+ async function download(shipping){
+  controls.forEach(el=>el.disabled=true);
+  const files=[],failed=[],tag=select.value+(shipping?'-con-envio':'');
+  try{
+   for(const [index,p] of products.entries()){
+    if(!dialog.open)return;
+    status.textContent='Preparando '+(index+1)+' de '+products.length+'…';
+    let canvas;
+    try{
+     const result=await renderCard(p,shipping);
+     canvas=result.canvas;
+     if(result.missing)throw Error('Foto no disponible');
+     const image=await blob(canvas,'image/png');
+     const name='GC-'+clean(options.code(p)||p.name)+'-'+tag+'.png';
+     if(!dialog.open)return;
+     if(batch)files.push({name:String(index+1).padStart(3,'0')+'-'+name,data:new Uint8Array(await image.arrayBuffer())});
+     else saveFile(new File([image],name,{type:'image/png'}));
+    }catch(e){failed.push(options.code(p)||p.name)}
+    finally{if(canvas)canvas.width=canvas.height=1}
+   }
+   if(!dialog.open)return;
+   if(batch&&files.length)saveFile(new File([zipStored(files)],'GC-Fichas-'+tag+'.zip',{type:'application/zip'}));
+   status.textContent=failed.length?'No se pudieron generar '+failed.length+' fichas ('+failed.slice(0,4).join(', ')+').':batch?'ZIP listo · '+files.length+' fichas':'Ficha lista';
+  }catch(e){status.textContent='No se pudo crear el ZIP. Probá con menos productos.'}
+  finally{controls.forEach(el=>el.disabled=false)}
+ }
+ withShip.onclick=()=>download(true);base.onclick=()=>download(false);
+}
+window.GC_EXPORT={openCards,markPhoto,open,downloadProduct,downloadProductImages,exportPhotoUrl,quoteFile,quotePreview,saveFile};
 })();
