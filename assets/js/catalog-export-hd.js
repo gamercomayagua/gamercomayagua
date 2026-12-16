@@ -207,6 +207,90 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
  const quote=priced&&options.shipping?options.nationalQuote(product):null;
  const methods=quote?[['Transferencia / Depósito',quote.prices.transfer,'#a6f3dc'],['Tigo Money',quote.prices.tigo,'#ffe296']]:[];
  if(quote?.codAllowed)methods.push(['Pagar al recibir',quote.prices.cod,white]);
+ // Square and portrait cards share a full-width payment strip.
+ if(w===1080){
+  const square=h===w,ink='#142940',red='#b41640',gray='#445b73';
+  const footer=h-74,base=footer-(quote?194:0);
+  ctx.fillStyle=white;ctx.fillRect(0,0,w,footer);
+  if(logo)picture(ctx,logo,28,10,68,68);
+  print('Gamer Comayagua',logo?110:32,44,34,800,ink,490);
+  print(product.freeShipping?'ENVÍO GRATIS':'Envíos a toda Honduras',w-32,44,28,700,product.freeShipping?'#007356':gray,420,'right');
+  ctx.fillStyle='#e3eaf1';ctx.fillRect(28,87,w-56,2);
+  const raw=String(options.title||product.name).replace(/\s+/g,' ').trim();
+  const split=raw.match(/^(.{3,65}?)\s+\(([^()]+)\)$/);
+  const heading=split?split[1]:raw;
+  const kit=heading.match(/^(Kit Gamer)\s+(Mobilador)\s+(V\d+)$/i);
+  const textW=square?366:(priced?714:1012);
+  const titleSize=square?44:46;
+  ctx.font='800 '+titleSize+'px system-ui';
+  const title=square&&kit?kit.slice(1):lines(ctx,heading,textW,square?5:3);
+  const features=split&&square&&/\s\+\s/.test(split[2])&&split[2].split(/\s+\+\s+/).length<=6?split[2].split(/\s+\+\s+/).filter(Boolean):[];
+  ctx.font='500 30px system-ui';
+  const desc=features.length?features.map(f=>lines(ctx,f,textW-38,3)):
+   split?[lines(ctx,split[2],textW,square?6:3)]:[];
+  const rows=desc.reduce((n,group)=>n+group.length,0);
+  const titleH=square&&kit?153:title.length*(titleSize+7);
+  const detailH=rows?18+rows*38+Math.max(0,desc.length-1)*12:0;
+  const contentH=titleH+detailH+(square&&priced?146:0);
+  const ratio=Math.min(1,(base-170)/contentH);
+  const photoEnd=square?base-12:base-Math.max(116,contentH)-44;
+  const photoW=square?618:1040;
+  if(product.soldOut)ctx.filter='grayscale(100%)';
+  const area=picture(ctx,photo,16,102,photoW,photoEnd-102);
+  ctx.filter='none';
+  if(area){if(!product.watermarked)markPhoto(ctx,marks,area)}
+  else print('Foto por consultar',16+photoW/2,(102+photoEnd)/2,30,600,gray,photoW,'center');
+  const x=square?682:34;
+  if(square)roundBox(ctx,650,114,410,base-140,28,'#f1f5fa');
+  ctx.save();
+  ctx.translate(x,square?(base+88-contentH*ratio)/2:photoEnd+20);
+  ctx.scale(1,ratio);
+  let y=0;
+  if(square&&kit){
+   print(title[0].toUpperCase(),0,30,30,800,gray,225);
+   roundBox(ctx,244,0,108,60,14,ink);
+   print(title[2],298,30,34,800,white,92,'center');
+   print(title[1],-2,111,64,900,ink,textW-10);
+   y=titleH;
+  }else{
+   title.forEach(line=>{print(line,0,y+titleSize/2,titleSize,800,ink,textW);y+=titleSize+7});
+  }
+  if(rows)y+=18;
+  desc.forEach(group=>{
+   if(features.length){
+    ctx.beginPath();ctx.moveTo(1,y+19);ctx.lineTo(9,y+27);ctx.lineTo(24,y+10);
+    ctx.strokeStyle='#008264';ctx.lineWidth=5;ctx.lineJoin='round';ctx.stroke();
+   }
+   group.forEach(line=>{print(line,features.length?38:0,y+18,30,500,gray,textW-(features.length?38:0));y+=38});
+   y+=12;
+  });
+  if(priced){
+   if(square){
+    ctx.fillStyle='#cedae6';ctx.fillRect(0,contentH-120,textW-14,2);
+    print('Precio',0,contentH-84,28,700,gray,textW);
+    print(options.money(product.price),-2,contentH-32,74,900,red,textW-8);
+   }else print(options.money(product.price),1012,Math.max(116,contentH)/2,66,900,red,274,'right');
+  }
+  ctx.restore();
+  if(quote){
+   ctx.fillStyle=navy;ctx.fillRect(0,base,w,194);
+   print(quote.free?'Totales con envío gratis':'Totales con envío nacional',32,base+39,31,800,white,620);
+   if(!quote.free)print('Envío incluido  '+options.money(quote.shipping),w-32,base+39,27,600,muted,375,'right');
+   const col=(w-48)/methods.length;
+   methods.forEach(([label,value,color],i)=>{
+    const left=24+i*col;
+    if(i){ctx.fillStyle='#415975';ctx.fillRect(left,base+76,2,94)}
+    print(label,left+col/2,base+94,30,600,white,col-26,'center');
+    print(options.money(value),left+col/2,base+146,53,800,color,col-26,'center');
+   });
+  }
+  const digits=String(options.phone||'').replace(/\D/g,'');
+  const contact=digits.length===11?'+'+digits.slice(0,3)+' '+digits.slice(3,7)+'-'+digits.slice(7):digits;
+  ctx.fillStyle='#edf3f8';ctx.fillRect(0,footer,w,74);
+  print(stockLabel(product,options.stockText),32,footer+37,28,700,ink,426);
+  print('WhatsApp  '+contact,w-32,footer+37,32,800,'#00694f',570,'right');
+  return;
+ }
  ctx.fillStyle=navy;ctx.fillRect(0,0,w,h);
  if(logo){roundBox(ctx,32,16,60,60,14,white);picture(ctx,logo,35,19,54,54)}
  print('Gamer Comayagua',logo?108:32,46,32,800,white,470);
