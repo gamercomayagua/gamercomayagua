@@ -806,6 +806,53 @@ function paymentRows(q){var quoteAmount=function(amount){return amount===null?'P
 function displayProductCode(product){
  return [productCodes[product.id],product.code,product.sku,product.ref,product.id].map(function(code){return String(code||'').trim();}).find(Boolean)?.toUpperCase()||'';
 }
+function productDescriptionHtml(raw){
+ // Accept both multiline descriptions and text flattened by the catalog feed.
+ const text=String(raw||'').replace(/\r\n?/g,'\n').trim();
+ const groups=[];
+ let current={label:'',kind:'intro',rows:[]};
+ groups.push(current);
+ const seen=new Set();
+ const sections=text.replace(/(^|[.!?]\s+|\n[ \t]*|[ \t]+(?=(?:nota|compatibilidad)\s*:))((?:qué\s+)?incluye|contenido del (?:kit|paquete)|características(?: principales)?|especificaciones(?: técnicas)?|compatibilidad|nota(?: importante)?|importante|beneficios|recomendaciones|medidas|materiales)(?:[ \t]*:[ \t]*|[ \t]*(?=[•●▪\n]))/gim,
+  (_,before,title)=>before+'\n'+title+':\n');
+ for(const line of sections.split('\n')){
+  const value=line.trim();
+  if(!value)continue;
+  const heading=value.match(/^((?:qué\s+)?incluye|contenido del (?:kit|paquete)|características(?: principales)?|especificaciones(?: técnicas)?|compatibilidad|nota(?: importante)?|importante|beneficios|recomendaciones|medidas|materiales)\s*:$/i);
+  if(heading){
+   const key=norm(heading[1]);
+   const kind=/incluye|^contenido/.test(key)?'parts':/^(nota|importante|compatibilidad)/.test(key)?'note':'info';
+   current={label:kind==='parts'?'Incluye':heading[1][0].toUpperCase()+heading[1].slice(1).toLowerCase(),kind,rows:[]};
+   groups.push(current);continue;
+  }
+  value.split(/(?=[•●▪])/).forEach(chunk=>{
+   const item=chunk.trim(),bullet=/^(?:[•●▪]|[-–*]\s+)/.test(item);
+   const body=item.replace(/^(?:[•●▪]|[-–*]\s+)\s*/,'').trim();
+   if(!body)return;
+   if(current.kind==='parts'){
+    const id=body.toLowerCase().replace(/^1\s*[×x]\s*/,'').replace(/\s+/g,' ').trim();
+    if(seen.has(id))return;
+    seen.add(id);
+   }
+   current.rows.push({body,bullet});
+  });
+ }
+ let partsShown=false;
+ const html=groups.filter(g=>g.rows.length).map(g=>{
+  let content='',list=false;
+  g.rows.forEach(row=>{
+   if(row.bullet!==list){list=row.bullet;content+=list?'<ul>':'</ul>';}
+   content+=list?'<li>'+esc(row.body)+'</li>':'<p>'+esc(row.body)+'</p>';
+  });
+  if(list)content+='</ul>';
+  if(g.kind==='parts'){
+   if(partsShown)return '<details class="gc-desc-extra"><summary>Ver desglose de piezas</summary>'+content+'</details>';
+   partsShown=true;
+  }
+  return '<section class="gc-desc-'+g.kind+'">'+(g.label?'<h4>'+esc(g.label)+'</h4>':'')+content+'</section>';
+ }).join('');
+ return html?'<article class="gc-description"><h3>Descripción</h3>'+html+'</article>':'';
+}
 function detail(p,asPage){
  detail.lastId=p.id;
  detail.pendingId=catalogReady?null:p.id;
@@ -813,7 +860,7 @@ function detail(p,asPage){
  var q=calc([{p:p,qty:1}],'national');
  var photos=productPhotos(p);
  var gallery=productGalleryMarkup(p,photos);
- var description=p.description&&norm(p.description)!==norm(p.name)?'<p>'+esc(p.description)+'</p>':'';
+ var description=p.description&&norm(p.description)!==norm(p.name)?productDescriptionHtml(p.description):'';
  var identifiers=[['Referencia',p.ref],['Código',p.code]].filter(function(entry,i){
   return entry[1]&&norm(entry[1])!==norm(displayCode)&&(!i||norm(entry[1])!==norm(p.ref));
  });
