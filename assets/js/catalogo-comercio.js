@@ -1973,6 +1973,8 @@ async function init(){
   if(!supplier.length&&!own.length&&!catalogReady)return;
   var ownKeys=new Set(own.map(catalogKey).filter(Boolean));
   all=own.concat(supplier.filter(function(p){return !withdrawn.has(p.id)&&!ownKeys.has(catalogKey(p));}));
+  if(catalogReady && supplier.length && navigator.onLine && window.gcSnapshot)
+   window.gcSnapshot({supplier,own,codes:productCodes,at:Date.now()});
   var retained=all.some(function(p){return p.own;});
   renderCounts();
   $('ownOnly').hidden=!retained;
@@ -2012,6 +2014,21 @@ async function init(){
    if(updated)detail(updated,false);
    else {close();toast('Este producto ya no está disponible.');}
   }
+ }
+ window.gcBasket=()=>cartItems().map(({p,qty})=>({id:p.id,name:p.name,price:p.price,qty}));
+ if(!navigator.onLine && window.caches){
+  try{
+   const copy=await (await caches.open('gc-public-data')).match('./ultima');
+   if(copy){
+    const saved=await copy.json();
+    supplier=saved.supplier;own=saved.own;
+    Object.assign(productCodes,saved.codes);
+    inventoryReady=catalogReady=true;
+    updateCatalog();
+    $('syncStatus').textContent='Copia local · Confirmá precios y existencias al reconectar';
+    return;
+   }
+  }catch(e){console.warn(e)}
  }
  if(supplier.length&&!requestedProduct&&!requestedCategory&&!$('search').value)updateCatalog();
  var url=catalogUrl(window.GC_LIVE_ENDPOINT),first=url?jsonp(url,{offset:'0',limit:'400'}):null;

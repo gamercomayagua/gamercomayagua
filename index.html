@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-catalogo-94">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-catalogo-95">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -20,7 +20,9 @@ window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async resp
  return {meta,chunks};
 }).catch(()=>null);
 </script>
-<link rel="manifest" href="manifest.webmanifest">
+<link id="appManifest" rel="manifest" href="manifest.webmanifest">
+<script>window.gcSales=new URLSearchParams(location.search).get('ventas')==='1';if(window.gcSales)document.querySelector('#appManifest').href='ventas.webmanifest'</script>
+<script defer src="app-gc.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;600;700;800&family=Open+Sans:wght@400;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Lato:wght@400;700;900&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="apple-touch-icon" href="assets/logo-compartir.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -219,6 +221,8 @@ body.gc-picking #catalogo{padding-bottom:110px}
   <button type="button" class="navbtn" id="cartTop" aria-label="Abrir mi cotización" title="Mi cotización"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12h12L22 6H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="gc-header-cart-label">Mi cotización</span><span id="countTop" aria-live="polite">0</span></button>
  </div>
 </header>
+<div id="gcAppBar" style="background:#112443;color:white;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px;font:600 13px system-ui">
+<span id="appSignal" role="status"></span><button id="appOpen" style="flex:none;background:white;color:#102444;border:0;border-radius:10px;padding:10px 15px;font:inherit">Mi app</button></div>
 <section class="container gc-product-page" id="productPage" hidden aria-label="Ficha de producto"><a class="btn outline" href="./">← Volver al catálogo</a><div id="productPageBody" role="region" aria-label="Producto"><p role="status">Cargando ficha…</p></div></section>
 <main class="container" id="catalogo" aria-label="Catálogo de productos">
 <div class="searchpanel" id="buscar-productos">
@@ -284,7 +288,7 @@ body.gc-picking #catalogo{padding-bottom:110px}
 <script defer src="assets/js/marks.js?v=gc-firma-64"></script>
 <script defer src="assets/js/catalog-export-hd.js?v=gc-foto-93"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-catalogo-94"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-catalogo-95"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-single-53"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
