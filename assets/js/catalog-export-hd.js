@@ -30,6 +30,16 @@ function productImageProxies(src){
 }
 async function productImage(src){
  if(!src)return null;
+ if(window.gcLocalImage){
+  try{
+   const blob=await window.gcLocalImage(src);
+   if(blob){
+    const local=URL.createObjectURL(blob);
+    try{const image=await loadImage(local);if(image)return image}
+    finally{URL.revokeObjectURL(local)}
+   }
+  }catch{}
+ }
  if(!imageCache.has(src)){
   if(imageCache.size>=18)imageCache.delete(imageCache.keys().next().value);
   const candidates=productImageProxies(src).concat(src);

@@ -12,6 +12,10 @@
  #gcInstall pre{white-space:pre-wrap;font:14px/1.55 system-ui;border-top:1px solid #ddd;padding-top:10px}
  </style><h2>${gcSales?'GC Ventas':'Gamer Comayagua'}</h2>
  <p id="copyInfo"></p><button class="main" id="installGC">Instalar aplicación</button>
+ <h3>Fotos sin conexión</h3>
+ <p role="status" id="photoReport">Leyendo catálogo…</p>
+ <button id="downloadPhotos" disabled>Descargar fotos pendientes</button>
+ <small id="photoHint">Las fotos principales de productos propios se guardan automáticamente. Para descargar el resto, usá wifi.</small>
  <p id="how" hidden>En iPhone, abrí esta página en Safari y elegí Compartir → Agregar a inicio. En Android o PC, buscá Instalar aplicación en el menú de Chrome o Edge.</p>
  <section id="salesGC" hidden>
  <a href="admin.html" target="_blank" rel="noopener">Abrir administrador en línea ↗</a>
@@ -28,21 +32,114 @@
  let install,ready=false,at=0,writing=Promise.resolve();
  function status(){
   const date=at?new Date(at).toLocaleString('es-HN',{dateStyle:'short',timeStyle:'short'}):'';
-  signal.textContent=!navigator.onLine?'Sin conexión · '+(date?'Copia '+date:'Sin copia'):ready&&at?'Copia disponible sin internet':'En línea';
-  el('copyInfo').textContent=(ready&&date?'Copia del catálogo · '+date:'Aún no se confirmó la copia sin conexión.')+' Confirmá precios y stock antes de vender. Se conservan algunas fotos recientes.';
+  signal.textContent=!navigator.onLine?'Sin conexión · '+(date?'Copia '+date:'Sin copia'):ready&&at?'Catálogo guardado':'En línea';
+  el('copyInfo').textContent=(ready&&date?'Copia del catálogo · '+date:'Aún no se confirmó la copia sin conexión.')+' Confirmá precios y stock antes de vender.';
  }
+ const photoStore='gc-catalog-images-v1';
+ const download=el('downloadPhotos'),report=el('photoReport');
+ const waiting=new Set(),complete=new Set(),busy=new Set(),tried=new Set();
+ let own=[],all=[],bulk=false,paused=false;
+ window.gcLocalImage=async src=>{
+  if(!src||!window.caches)return null;
+  const hit=await (await caches.open(photoStore)).match(src);
+  return hit?hit.blob():null;
+ };
+ function progress(){
+  const n=own.filter(x=>complete.has(x)).length;
+  const total=all.filter(x=>complete.has(x)).length;
+  report.textContent=all.length?'Propias '+n+' de '+own.length+' · Total '+total+' de '+all.length+
+   (!navigator.onLine?' · Sin conexión':busy.size||waiting.size&&!paused?' · Guardando…':total===all.length?' · Listas':' · '+(all.length-total)+' pendientes'):'Leyendo catálogo…';
+  download.disabled=!navigator.onLine||!all.length||total===all.length;
+  download.textContent=bulk?'Pausar descarga':'Descargar fotos pendientes';
+ }
+ function enqueue(src,retry=false){
+  if(src&&!complete.has(src)&&!busy.has(src)&&(retry||!tried.has(src)))waiting.add(src);
+ }
+ function decode(src){
+  return new Promise((resolve,reject)=>{
+   const img=new Image(),timer=setTimeout(()=>{img.src='';reject()},10000);
+   img.crossOrigin='anonymous';
+   img.onload=()=>{clearTimeout(timer);resolve(img)};
+   img.onerror=()=>{clearTimeout(timer);reject()};
+   img.src=src;
+  });
+ }
+ async function saveImage(src){
+  const cache=await caches.open(photoStore);
+  if(await cache.match(src))return;
+  const proxy=window.GC_EXPORT?.exportPhotoUrl(src);
+  const candidates=[src];
+  const u=new URL(src);
+  if(u.hostname==='drive.google.com'&&u.searchParams.has('id')){
+   candidates.unshift('https://lh3.googleusercontent.com/d/'+encodeURIComponent(u.searchParams.get('id'))+'=w800');
+  }
+  if(proxy)candidates.push(proxy,proxy.replace('wsrv.nl','images.weserv.nl'));
+  for(const url of candidates){
+   if(!navigator.onLine)return false;
+   try{
+    const img=await decode(url);
+    if(Math.min(img.naturalWidth,img.naturalHeight)<16)continue;
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.round(img.naturalWidth*scale);
+    canvas.height=Math.round(img.naturalHeight*scale);
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const bytes=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.87));
+    if(!bytes?.size)continue;
+    await cache.put(src,new Response(bytes,{headers:{'Content-Type':bytes.type,'Access-Control-Allow-Origin':'*'}}));
+    return true;
+   }catch(err){if(err?.name==='QuotaExceededError'){paused=true;el('photoHint').textContent='No queda espacio. Liberá espacio y reintentá.';return false}}
+  }
+  return false;
+ }
+ function pump(){
+  while(navigator.onLine&&!paused&&waiting.size&&busy.size<3){
+   const src=waiting.values().next().value;
+   waiting.delete(src);busy.add(src);tried.add(src);
+   saveImage(src).then(ok=>{if(ok!==false)complete.add(src)}).catch(()=>{}).finally(()=>{busy.delete(src);pump()});
+  }
+  if(!navigator.onLine||paused||!waiting.size&&!busy.size)bulk=false;
+  progress();
+ }
+ async function photos(data){
+  const main=rows=>rows.map(p=>p.photo).filter(s=>/^https:\/\//i.test(s));
+  own=[...new Set(main(data.own))];
+  all=[...new Set([...own,...main(data.supplier)])];
+  const keys=await (await caches.open(photoStore)).keys();
+  keys.forEach(r=>complete.add(r.url));
+  if(navigator.onLine){
+   const basket=new Set((window.gcBasket?.()||[]).map(i=>i.id));
+   for(const p of [...data.own,...data.supplier])if(basket.has(p.id))enqueue(p.photo);
+   own.forEach(s=>enqueue(s));
+   document.querySelectorAll('img.gc-product-image').forEach(img=>{if(img.complete&&all.includes(img.src))enqueue(img.src)});
+   if(bulk)all.forEach(s=>enqueue(s));
+  }
+  pump();
+ }
+ document.addEventListener('load',e=>{
+  const img=e.target;
+  if(navigator.onLine&&img.classList?.contains('gc-product-image')&&all.includes(img.src)){enqueue(img.src);pump()}
+ },true);
+ download.onclick=()=>{
+  if(bulk){paused=true;bulk=false;progress();return}
+  if(!confirm('Se descargarán las fotos principales que faltan. Usá wifi y mantené la app abierta. ¿Continuar?'))return;
+  paused=false;bulk=true;
+  all.forEach(s=>enqueue(s,true));pump();
+ };
+ addEventListener('online',()=>{own.forEach(s=>enqueue(s,true));pump()});
+ addEventListener('offline',progress);
  window.gcSnapshot=data=>{
   writing=writing.then(async()=>{
    const cache=await caches.open('gc-public-data');
    await cache.put('./ultima',new Response(JSON.stringify(data)));
-   at=data.at;status();
+   at=data.at;status();photos(data).catch(()=>progress());
   }).catch(()=>{signal.textContent='No se pudo actualizar la copia'});
  };
  if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./gc-worker.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
    ready=true;
    const copy=await (await caches.open('gc-public-data')).match('./ultima');
-   if(copy)at=Math.max(at,(await copy.json()).at);
+   if(copy){const data=await copy.json();if(data.at>=at){at=data.at;await photos(data)}}
    status();
   }).catch(()=>{signal.textContent='Copia sin conexión no disponible'});
  }
