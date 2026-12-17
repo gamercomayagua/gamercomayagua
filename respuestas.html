@@ -56,7 +56,7 @@ const zones=window.GC_LOCAL_DELIVERIES||[]
 function clean(t){return norm(t).replace(/[^a-z0-9]+/g,' ').trim().replace(/^(barrio|colonia|bo|col|lotificacion|residencial) /,'')}
 function findAreas(t){
  const words=clean(t).split(' ')
- return zones.filter(z=>{let key=clean(z.name+' '+z.aliases+' '+z.municipality);return words.every(w=>key.includes(w))})
+ return zones.filter(z=>{let key=clean(z.name+' '+z.aliases+' '+(z.municipality==='Comayagua'?'':z.municipality));return words.every(w=>key.includes(w))})
 }
 function choose(z){
  area=z;el('area').value=z.name;el('areas').replaceChildren();el('manual').open=false
