@@ -2,12 +2,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3f9;color:#142641;font:15px system-ui}header{background:#101e36;color:white;padding:15px}header div,main{max-width:980px;margin:auto}header div,.row,.item{display:flex;align-items:center;gap:10px}header img{border-radius:13px}header button{margin-left:auto}small{display:block;color:#566883;font-size:13px;margin-top:4px}header small{color:#add6ff}main{display:grid;grid-template-columns:1fr 1.13fr;gap:16px;padding:16px}section{background:white;border:1px solid #dde4ee;border-radius:19px;padding:18px;min-width:0;align-self:start}h2{font-size:18px;margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #d6dfec;padding:11px;background:white;min-width:0}button{font-weight:600;cursor:pointer;background:#f1f5fb;border-color:transparent;color:#203958}button:hover{border-color:#3860ef}button.active,.primary{background:#284fe2;color:white}input,select,textarea{width:100%}textarea{resize:vertical;line-height:1.5;background:#f5f8ff}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}.row>*{flex:1}.item{text-align:left;width:100%;margin:5px 0;background:white;border-color:#e3eaf3;overflow-wrap:anywhere}.item img{object-fit:contain;border-radius:8px}.item b{color:#224ec4}#results{max-height:380px;overflow:auto}#topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#topics button{font-size:14px;padding:9px}#wa{background:#087458;color:white}#notice{color:#126044;min-height:22px;margin:6px 0}#chosen .item{background:#edf4ff}#parts button{text-align:left;width:100%;margin:4px 0;font-weight:400}summary{cursor:pointer;margin:10px 0}button:disabled{opacity:.5}iframe{position:absolute;width:1px;height:1px;border:none;left:-100px}@media(max-width:710px){main{display:block;padding:10px}section{padding:14px;margin-bottom:10px}#results{max-height:220px}input,textarea,select{font-size:16px}}
 main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-columns:1fr 1fr;gap:9px}#topics button,#extra button{padding:12px 5px;font-size:14px}#reply{background:#f0f9f5;border:1px solid #c7e5da;line-height:1.55;font-size:16px;padding:15px}details{border-top:1px solid #e5eaf1;margin-top:15px;padding:4px 0}summary{font-weight:600;color:#34578a}#notice:empty{display:none}#notice+.row{margin:16px 0 10px}label{margin-top:18px}#results:empty,#chosen:empty{display:none}#localBox #areas{margin-top:10px}#hint:empty{display:none}#more{margin:0}#status{margin:8px 0} @media(max-width:710px){section{padding:16px;margin-bottom:16px}main{padding:12px}#topics button{font-size:14px}}
-</style>
+#chosen article{padding:13px 0;border-bottom:1px solid #dce3ef;overflow-wrap:anywhere}#chosen .step{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}#chosen .step input{width:54px;padding:9px 2px;text-align:center}#chosen .step button{padding:10px;min-width:39px}#chosen .step b{margin-left:auto}#chosen .remove{color:#a02c40;background:white;font-size:13px}#addMore{width:100%;color:#254bc2;margin:10px 0}#sum{display:flex;justify-content:space-between;gap:8px}#results .item:after{content:'+';font-size:22px;margin-left:auto;color:#254bc2}</style>
 <header><div><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
-<main><section><h2>1 · Elegí el producto</h2>
+<main><section><h2>1 · Armá el pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Buscar por nombre o código" autocomplete="off">
 <small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
-<div class="row"><div><label for="client">Nombre opcional</label><input id="client" placeholder="Amigo" autocomplete="off"></div><div style="flex:0 0 98px"><label for="qty">Cantidad</label><input type="number" id="qty" min="1" max="99" value="1"></div></div>
+<label for="client">Nombre opcional</label><input id="client" placeholder="Amigo" autocomplete="off">
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
 <div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
 <div id="localBox" hidden>
@@ -21,7 +21,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
 <section><h2>2 · Tu respuesta</h2><div id="topics"></div><details id="more"><summary>Más respuestas</summary><div id="extra"></div></details>
-<label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlace del producto</label>
+<label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlaces de productos</label>
 <textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
 <small>Podés editar el mensaje antes de copiarlo.</small><div id="notice" role="status"></div>
 <div class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
@@ -31,7 +31,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./?respuestas=1"></iframe>
 <script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
-let api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
+let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
 const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo']
 function button(box,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;el(box).append(b);return b}
 topics.forEach((t,i)=>button(i<4?'topics':'extra',t,()=>{topic=i;el('more').open=false;render()}))
@@ -40,15 +40,53 @@ function item(box,x,fn){
  if(x.photo){let img=new Image(50,50);img.alt='';img.src=x.photo;b.append(img)}
  let span=document.createElement('span');span.textContent=x.name;let sub=document.createElement('small');sub.textContent=(x.price>0?money(x.price):'Sin precio')+' · '+(x.own&&api.ownOffline?'Por confirmar':api.stockText(x));span.append(sub);b.append(span)
 }
+const pairs=x=>/dedal|\bpar\b/i.test(x.name)
+const subtotal=()=>order.reduce((sum,r)=>sum+Math.round(r.p.price*100)*r.qty,0)/100
+const valid=()=>order.every(r=>Number.isInteger(r.qty)&&r.qty>=1&&r.qty<=99)
+function changeOrder(){
+ p=order[0]?.p
+ snapshot=JSON.stringify([api.ownOffline,order.map(r=>r.p)])
+ list();render()
+}
+function add(x){
+ let r=order.find(r=>r.p.id===x.id)
+ if(r&&r.qty>=99){el('status').textContent='Máximo 99 por producto.';return}
+ if(r)r.qty++
+ else order.push({p:x,qty:1})
+ topic=0;el('search').value='';changeOrder()
+}
+function drawOrder(){
+ let box=el('chosen')
+ el('search').placeholder=order.length?'Buscar otro producto…':'Buscar por nombre o código'
+ if(!order.length)return
+ for(let r of order){
+  let x=r.p,card=document.createElement('article'),name=document.createElement('strong'),sub=document.createElement('small'),step=document.createElement('div')
+  name.textContent=x.name
+  sub.textContent=r.missing?'Ya no aparece en el catálogo':(x.price>0?money(x.price)+' por '+(pairs(x)?'par':'unidad'):'Sin precio')+' · '+(x.own&&api.ownOffline?'Por confirmar':api.stockText(x))
+  step.className='step'
+  function control(label,title,fn){let b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',title+' '+x.name);b.onclick=fn;step.append(b);return b}
+  let minus=control('−','Restar',()=>{r.qty--;changeOrder()})
+  let input=document.createElement('input');input.type='number';input.min=1;input.max=99;input.inputMode='numeric';input.value=r.qty;input.setAttribute('aria-label','Cantidad de '+x.name);step.append(input)
+  let plus=control('+','Sumar',()=>{r.qty++;changeOrder()})
+  control('Quitar','Quitar',()=>{order=order.filter(i=>i!==r);changeOrder()}).className='remove'
+  let amount=document.createElement('b');step.append(amount)
+  function update(){minus.disabled=r.qty<=1;plus.disabled=r.qty>=99;amount.textContent=x.price>0&&r.qty>0&&r.qty<=99&&Number.isInteger(r.qty)?money(x.price*r.qty):'—'}
+  input.oninput=()=>{r.qty=Number(input.value);update();sumOrder();render()}
+  update();card.append(name,sub,step);box.append(card)
+ }
+ button('chosen','＋ Agregar otro producto',()=>{el('search').focus();el('search').scrollIntoView({block:'center'})}).id='addMore'
+ let sum=document.createElement('strong');sum.id='sum';box.append(sum);sumOrder()
+}
+function sumOrder(){el('sum').textContent=valid()&&order.every(r=>r.p.price>0&&!r.missing)?'Subtotal sin envío · '+money(subtotal()):'Revisá el pedido'}
 function list(){
  if(!api)return
  let words=norm(val('search')).split(/\s+/),box=el('results');box.replaceChildren();el('chosen').replaceChildren()
  el('status').textContent=api.all.length+' productos'+(api.ownOffline?' · Propios sin confirmar':'')
- if(p)item('chosen',p,()=>{p=null;list();render()})
+ drawOrder()
  if(!val('search'))return
  let found=api.all.filter(x=>{let s=norm(x.name+' '+api.displayProductCode(x));return words.every(w=>s.includes(w))})
  if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra.'
- found.slice(0,30).forEach(x=>item('results',x,()=>{p=x;topic=0;snapshot=JSON.stringify([api.ownOffline,p]);el('search').value='';list();render()}))
+ found.slice(0,30).forEach(x=>item('results',x,()=>add(x)))
  if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
 }
 let area=null
@@ -94,7 +132,7 @@ function destination(){
 el('zone').onchange=destination
 function message(){
  let h=Number(new Date().toLocaleString('en-US',{timeZone:'America/Tegucigalpa',hour:'numeric',hourCycle:'h23'})),hi='¡Hola, '+(val('client')||'amigo')+'! '+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+' 👋\n'
- let n=+val('qty'),mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
+ let n=order[0]?.qty,mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
  const ask='📍 ¿Vive aquí en Comayagua o en otro municipio?'
  const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':'🛵 ¿En qué barrio o colonia vive para calcularle el domicilio?'
  const national='📦 Envío nacional: L 110\nPor FORZA, C807 o Cargo Expreso.'
@@ -103,19 +141,29 @@ function message(){
  if(!mode&&[2,3,4,7].includes(topic))return hi+ask
  if((!p&&mode==='local'&&topic===0)||(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area))))return hi+info
  if(topic===5)return hi+'Estamos en Comayagua. 📍\nHacemos envíos a toda Honduras. ¿En qué municipio se encuentra?'
+ if(topic===6&&order.length>1)return '¿Cuántos de cada modelo le gustaría pedir?'
  if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan, amigo? Así le calculo el total con envío. 📦'
  if(topic===7)return hi+'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
  if(topic===8)return hi+'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
  if(!p&&topic===0)return mode?hi+'\n'+info:''
- if(!p||!Number.isInteger(n)||n<1||n>99)return ''
- if(p.soldOut&&!(p.own&&api.ownOffline))return hi+'Por el momento no tengo disponible '+p.name+'. ¿Le muestro otras opciones?'
- let ok=api.confirmedStock(p)&&!(p.own&&api.ownOffline)
- if(ok&&n>p.stock)return hi+'No tengo la cantidad solicitada de '+p.name+'. Disponible ahora: '+p.stock+'. ¿Le muestro otras opciones?'
- let text=hi+(!ok?'Voy a confirmar las existencias.':topic===0?'Sí, tenemos disponible. ✅':'')
- text=text.trim()+'\n\n'+p.name+'\n'
- if(!(p.price>0))return text+'Le confirmo el precio en un momento.'
- let q=api.quote({...p,freeShipping:false},n,mode==='national'?'national':area?'local':'pickup',area)
- text+='💰 '+money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')
+ if(!p||!valid())return ''
+ let ok=true
+ for(let r of order){
+  const x=r.p,offline=x.own&&api.ownOffline
+  if(r.missing||!(x.price>0))return hi+'Voy a confirmar el precio y la disponibilidad de '+x.name+' antes de darle el total.'
+  if(x.soldOut&&!offline)return hi+'Por el momento no tengo disponible '+x.name+'. ¿Le muestro otras opciones?'
+  if(!api.confirmedStock(x)||offline)ok=false
+  else if(r.qty>x.stock)return hi+'No tengo la cantidad solicitada de '+x.name+'. Disponible ahora: '+x.stock+'. ¿Ajustamos el pedido?'
+ }
+ let mixed=order.length>1
+ let text=hi+(!ok?'Voy a confirmar las existencias.':topic===0?(mixed?'Sí, tenemos disponibles estos productos. ✅':'Sí, tenemos disponible. ✅'):'')
+ const combined={price:subtotal(),freeShipping:false,cod:order.every(r=>r.p.cod!==false)}
+ let q=api.quote(combined,1,mode==='national'?'national':area?'local':'pickup',area)
+ text=text.trim()+'\n\n'
+ if(mixed){
+  text+=order.map(({p:x,qty:k})=>x.name+'\n'+k+(pairs(x)?(k===1?' par':' pares'):(k===1?' unidad':' unidades'))+' × '+money(x.price)+' = '+money(k*x.price)).join('\n\n')
+  text+='\n\n💰 Subtotal: '+money(q.subtotal)
+ }else text+=p.name+'\n💰 '+money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')
  if(topic===1)return text
  text+='\n\n'+info
  if(area&&q.shipping!==area.price)return text+'\n\nTotal con domicilio: '+money(q.subtotal+area.price)
@@ -133,7 +181,7 @@ function render(){
  dirty=false;[...el('topics').children,...el('extra').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
  el('more').querySelector('summary').textContent=topic>3?topics[topic]+' · Cambiar respuesta':'Más respuestas'
  let t=message()
- if(t&&p&&el('link').checked&&topic!==8)t+='\n\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href)
+ if(t&&p&&el('link').checked&&topic!==8)t+='\n\n'+order.map(r=>new URL('./?producto='+encodeURIComponent(r.p.id),location.href)).join('\n')
  el('reply').value=t;el('notice').textContent=t?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
  refresh()
 }
@@ -141,20 +189,21 @@ async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').t
 el('copy').onclick=()=>copy(val('reply'))
 el('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener')
 el('reply').oninput=()=>{dirty=true;refresh()}
-el('search').oninput=()=>{if(p){p=null;render()}list()}
-for(let id of ['client','qty','link'])el(id).oninput=render
+el('search').oninput=list
+for(let id of ['client','link'])el(id).oninput=render
 el('mode').onchange=clearArea
-el('reset').onclick=()=>{for(let id of ['client','search'])el(id).value='';el('qty').value=1;el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
+el('reset').onclick=()=>{for(let id of ['client','search'])el(id).value='';order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra, amigo! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
 setInterval(()=>{
  let a=el('source').contentWindow.gcRespuestas?.()
  if(!a||!a.all.length){if(Date.now()-start>20000)el('status').textContent='No se pudo cargar el catálogo. Tocá Actualizar catálogo.';return}
- let sig=JSON.stringify([a.ownOffline,p&&a.all.find(x=>x.id===p.id)])
+ let latest=order.map(r=>a.all.find(x=>x.id===r.p.id))
+ let sig=JSON.stringify([a.ownOffline,latest])
  if(api&&api.all===a.all&&sig===snapshot)return
  api=a;snapshot=sig
- if(p){p=a.all.find(x=>x.id===p.id);if(!dirty)render();else el('notice').textContent='Catálogo actualizado. Revisá tu mensaje.'}
+ if(p){order.forEach((r,i)=>{r.missing=!latest[i];if(latest[i])r.p=latest[i]});p=order[0].p;if(!dirty)render();else el('notice').textContent='Catálogo actualizado. Revisá tu mensaje.'}
  list()
 },1000)
 </script></html>
