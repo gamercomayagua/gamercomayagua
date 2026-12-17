@@ -1,0 +1,101 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f9;color:#142641;font:15px system-ui}header{background:#101e36;color:white;padding:15px}header div,main{max-width:980px;margin:auto}header div,.row,.item{display:flex;align-items:center;gap:10px}header img{border-radius:13px}header button{margin-left:auto}small{display:block;color:#566883;font-size:13px;margin-top:4px}header small{color:#add6ff}main{display:grid;grid-template-columns:1fr 1.13fr;gap:16px;padding:16px}section{background:white;border:1px solid #dde4ee;border-radius:19px;padding:18px;min-width:0;align-self:start}h2{font-size:18px;margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #d6dfec;padding:11px;background:white;min-width:0}button{font-weight:600;cursor:pointer;background:#f1f5fb;border-color:transparent;color:#203958}button:hover{border-color:#3860ef}button.active,.primary{background:#284fe2;color:white}input,select,textarea{width:100%}textarea{resize:vertical;line-height:1.5;background:#f5f8ff}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}.row>*{flex:1}.item{text-align:left;width:100%;margin:5px 0;background:white;border-color:#e3eaf3;overflow-wrap:anywhere}.item img{object-fit:contain;border-radius:8px}.item b{color:#224ec4}#results{max-height:380px;overflow:auto}#topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#topics button{font-size:14px;padding:9px}#wa{background:#087458;color:white}#notice{color:#126044;min-height:22px;margin:6px 0}#chosen .item{background:#edf4ff}#parts button{text-align:left;width:100%;margin:4px 0;font-weight:400}summary{cursor:pointer;margin:10px 0}button:disabled{opacity:.5}iframe{position:absolute;width:1px;height:1px;border:none;left:-100px}@media(max-width:710px){main{display:block;padding:10px}section{padding:14px;margin-bottom:10px}#results{max-height:220px}input,textarea,select{font-size:16px}}
+</style>
+<header><div><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
+<main><section><h2>1 · Consulta del cliente</h2>
+<input id="question" placeholder="Pegá la pregunta del chat…" aria-label="Pregunta del cliente">
+<label for="search">Producto o código</label><input type="search" id="search" placeholder="Ej. dedales V2" autocomplete="off">
+<small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
+<div class="row"><div><label for="client">Nombre opcional</label><input id="client" placeholder="Amigo" autocomplete="off"></div><div style="flex:0 0 98px"><label for="qty">Cantidad</label><input type="number" id="qty" min="1" max="99" value="1"></div></div>
+<label for="mode">Entrega</label><select id="mode"><option value="pickup">Retiro en Comayagua</option><option value="local">Domicilio en Comayagua</option><option value="national">Envío nacional</option></select>
+<button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
+<section><h2>2 · Tu respuesta</h2><div id="topics"></div>
+<label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlace del producto</label>
+<textarea id="reply" rows="8" aria-label="Respuesta editable"></textarea>
+<small>Podés editar el mensaje antes de copiarlo.</small><div id="notice" role="status"></div>
+<div class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
+<small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
+<details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
+<details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./?respuestas=1"></iframe>
+<script>
+const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
+let api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
+const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo']
+function button(box,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;el(box).append(b);return b}
+topics.forEach((t,i)=>button('topics',t,()=>{topic=i;if(i===2)el('mode').value='national';render()}))
+function item(box,x,fn){
+ let b=button(box,'',fn);b.className='item'
+ if(x.photo){let img=new Image(50,50);img.alt='';img.src=x.photo;b.append(img)}
+ let span=document.createElement('span');span.textContent=x.name;let sub=document.createElement('small');sub.textContent=(x.price>0?money(x.price):'Sin precio')+' · '+(x.own&&api.ownOffline?'Por confirmar':api.stockText(x));span.append(sub);b.append(span)
+}
+function list(){
+ if(!api)return
+ let words=norm(val('search')).split(/\s+/),box=el('results');box.replaceChildren();el('chosen').replaceChildren()
+ el('status').textContent=api.all.length+' productos'+(api.ownOffline?' · Propios sin confirmar':'')
+ if(p)item('chosen',p,()=>{p=null;list();render()})
+ if(!val('search'))return
+ let found=api.all.filter(x=>{let s=norm(x.name+' '+api.displayProductCode(x));return words.every(w=>s.includes(w))})
+ if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra.'
+ found.slice(0,30).forEach(x=>item('results',x,()=>{p=x;snapshot=JSON.stringify([api.ownOffline,p]);el('search').value='';list();render()}))
+ if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
+}
+function message(){
+ let h=Number(new Date().toLocaleString('en-US',{timeZone:'America/Tegucigalpa',hour:'numeric',hourCycle:'h23'})),hi='¡Hola, '+(val('client')||'amigo')+'! '+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+' 👋\n'
+ let n=+val('qty'),mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
+ if(topic===5)return hi+'Estamos en Comayagua. 📍\nHacemos envíos a toda Honduras. ¿En qué municipio se encuentra?'
+ if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan, amigo? Así le calculo el total con envío. 📦'
+ if(topic===7)return hi+'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
+ if(topic===8)return hi+'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
+ if(!p||!Number.isInteger(n)||n<1||n>99)return ''
+ if(p.soldOut&&!(p.own&&api.ownOffline))return hi+'Por el momento no tengo disponible '+p.name+'. ¿Le muestro otras opciones?'
+ let ok=api.confirmedStock(p)&&!(p.own&&api.ownOffline)
+ if(ok&&n>p.stock)return hi+'No tengo la cantidad solicitada de '+p.name+'. Disponible ahora: '+p.stock+'. ¿Le muestro otras opciones?'
+ let text=hi+(!ok?'Déjeme confirmar las existencias de ':topic===0?'Sí, tenemos disponible ✅\n':'')+p.name+'\n'
+ if(!(p.price>0))return text+'Le confirmo el precio en un momento.'
+ let q=api.quote(p,n,mode==='local'?'national':mode)
+ text+=money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')+'\n'
+ if(mode==='local'&&q.free)return text+'El envío es gratis. ¿En qué barrio o colonia sería la entrega?'
+ if(mode==='local')return text+'El domicilio en Comayagua depende de la zona. ¿En qué barrio o colonia sería la entrega?'
+ if(mode==='pickup')text+='Retiro en Comayagua.'
+ else text+=(mode==='local'?'🛵 Domicilio':'📦 Envío nacional')+(q.free?' gratis.':': '+money(q.shipping))
+ if(topic===3||topic===4||mode!=='pickup')text+='\nDepósito o transferencia: '+money(q.prices.transfer)+'\nTigo Money: '+money(q.prices.tigo)+'\nPago al recibir: '+(q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.')
+ else if(topic===0)text+='\n¿Está en Comayagua o sería con envío?'
+ return text
+}
+function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
+function refresh(){parts();el('copy').disabled=el('wa').disabled=!val('reply')}
+function render(){
+ dirty=false;[...el('topics').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
+ let t=message()
+ if(t&&p&&el('link').checked&&topic!==8)t+='\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href)
+ el('reply').value=t;el('notice').textContent=t?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
+ refresh()
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').textContent='✓ Copiado. Pegalo en el chat.'}catch{let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();el('notice').textContent=ok?'✓ Copiado':'Seleccioná y copiá el texto manualmente.'}}
+el('copy').onclick=()=>copy(val('reply'))
+el('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener')
+el('reply').oninput=()=>{dirty=true;refresh()}
+el('search').oninput=()=>{if(p){p=null;render()}list()}
+for(let id of ['client','qty','mode','link'])el(id).oninput=render
+el('question').oninput=()=>{
+ let s=norm(val('question'))
+ topic=/contra entrega|al recibir/.test(s)?4:/ubic|donde estan|direccion/.test(s)?5:/domicilio|envio|cuanto sale|mandan/.test(s)?2:/pago|tigo|deposito/.test(s)?3:/precio|cuanto cuesta/.test(s)?1:/catalogo/.test(s)?8:0
+ if(topic===2)el('mode').value=s.includes('domicilio')?'local':'national'
+ render()
+}
+el('reset').onclick=()=>{for(let id of ['client','search','question'])el(id).value='';el('qty').value=1;el('mode').value='pickup';el('link').checked=false;p=null;topic=0;list();render();el('question').focus()}
+function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
+try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra, amigo! 🎮'}catch{}
+el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
+setInterval(()=>{
+ let a=el('source').contentWindow.gcRespuestas?.()
+ if(!a||!a.all.length){if(Date.now()-start>20000)el('status').textContent='No se pudo cargar el catálogo. Tocá Actualizar catálogo.';return}
+ let sig=JSON.stringify([a.ownOffline,p&&a.all.find(x=>x.id===p.id)])
+ if(api&&api.all===a.all&&sig===snapshot)return
+ api=a;snapshot=sig
+ if(p){p=a.all.find(x=>x.id===p.id);if(!dirty)render();else el('notice').textContent='Catálogo actualizado. Revisá tu mensaje.'}
+ list()
+},1000)
+</script></html>
