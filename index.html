@@ -261,17 +261,26 @@ body.gc-picking #catalogo{padding-bottom:110px}
 
    <button class="gc-footer-link" type="button" id="bankTop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h20L12 3 2 9Zm3 3v6m7-6v6m7-6v6M2 21h20"/></svg>Bancos</button>
    <a class="gc-footer-link gc-footer-whatsapp" href="https://wa.me/50431517755" target="_blank" rel="noopener" aria-label="WhatsApp +504 3151-7755"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a9 9 0 1 1 4 4l-6 2 2-6Zm4-8c0 4 4 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>WhatsApp</a>
+   <button type="button" class="gc-footer-link" id="appOpen" aria-haspopup="dialog" aria-controls="gcInstall">Mi app</button>
    <details class="gc-admin-access"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Administrar</summary><div>   <a class="gc-footer-link" href="https://script.google.com/macros/s/AKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ/exec" target="_blank" rel="noopener">Abrir panel</a>
    <a class="gc-account" href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ%2Fexec" target="_blank" rel="noopener">Elegir cuenta de Google</a></div></details>
   </div>
  </div>
- <div id="gcAppBar" style="display:flex;justify-content:center;padding:5px 0 12px">
-  <button type="button" id="appOpen" aria-haspopup="dialog" style="display:inline-flex;align-items:center;gap:8px;background:#f2f5fa;color:#132742;border:1px solid #dbe3ed;border-radius:22px;padding:10px 20px;min-height:44px;font:600 14px system-ui;cursor:pointer">Mi app</button>
-  <span id="appSignal" role="status" hidden></span>
- </div>
+ <span id="appSignal" role="status" hidden></span>
 </footer>
 <style>
-#appOpen:before{content:"";width:12px;height:18px;box-sizing:border-box;border:1.6px solid currentColor;border-radius:3px;background:linear-gradient(currentColor,currentColor) center bottom 2px/4px 1.5px no-repeat}
+#pie .gc-footer-actions {flex-wrap:nowrap;gap:6px;margin:0}
+#pie .gc-footer-actions :is(.gc-footer-link,summary){border-radius:12px;transition:color .15s,background-color .15s}
+#pie .gc-footer-actions :is(.gc-footer-link,summary):is(:hover,:focus-visible){background:#edf2fa!important;color:#102444}
+#pie #appOpen::before{content:"";display:block;width:18px;height:18px;flex:none;background:radial-gradient(circle at center,currentColor 35%,transparent 39%) 0 0/50% 50%}
+#pie .gc-footer-brand strong{color:#102444}
+@media(max-width:820px){
+ #pie.gc-store-footer .gc-footer-brand{display:none}
+ #pie.gc-store-footer .gc-footer-actions{display:grid;grid-template-columns:1fr 1.18fr 1fr 1.2fr;width:100%;gap:0;padding:4px 0}
+ #pie.gc-store-footer .gc-footer-actions>:is(button,a),#pie.gc-store-footer .gc-admin-access>summary{display:flex;flex-direction:column;gap:5px;min-height:60px;width:100%;padding:4px 0;font:600 clamp(10px,2.9vw,12px)/1.2 system-ui;white-space:nowrap}
+ #pie .gc-footer-actions>:is(button,a) svg,#pie #appOpen::before{width:20px;height:20px}
+ #pie .gc-footer-actions .gc-admin-access{min-width:0}
+}
 #gcInstall #appSignal{display:block;margin-top:8px;font-weight:650;color:#265478;font-size:14px}
 </style>
 <script>
