@@ -10,6 +10,14 @@
 <div class="row"><div><label for="client">Nombre opcional</label><input id="client" placeholder="Amigo" autocomplete="off"></div><div style="flex:0 0 98px"><label for="qty">Cantidad</label><input type="number" id="qty" min="1" max="99" value="1"></div></div>
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
 <div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
+<div id="localBox" hidden>
+<label for="area">Barrio, colonia o destino</label>
+<input id="area" type="search" placeholder="Ej. lour, piedras, san seb…" autocomplete="off">
+<small id="matches" role="status"></small>
+<div id="areas" style="max-height:215px;overflow:auto"></div>
+<details id="manual"><summary>¿Falta una zona? Ingresar tarifa</summary>
+<small>Escribí el nombre completo arriba y usá solo un precio confirmado para este chat.</small>
+<div class="row"><input id="cost" type="number" min="0" step="1" placeholder="Lempiras" aria-label="Tarifa manual"><button id="useCost">Aplicar</button></div></details></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
 <section><h2>2 · Tu respuesta</h2><div id="topics"></div>
@@ -21,7 +29,7 @@
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
 <iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./?respuestas=1"></iframe>
-<script>
+<script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
 const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo']
@@ -43,23 +51,57 @@ function list(){
  found.slice(0,30).forEach(x=>item('results',x,()=>{p=x;snapshot=JSON.stringify([api.ownOffline,p]);el('search').value='';list();render()}))
  if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
 }
+let area=null
+const zones=window.GC_LOCAL_DELIVERIES||[]
+function clean(t){return norm(t).replace(/[^a-z0-9]+/g,' ').trim().replace(/^(barrio|colonia|bo|col|lotificacion|residencial) /,'')}
+function findAreas(t){
+ const words=clean(t).split(' ')
+ return zones.filter(z=>{let key=clean(z.name+' '+z.aliases+' '+z.municipality);return words.every(w=>key.includes(w))})
+}
+function choose(z){
+ area=z;el('area').value=z.name;el('areas').replaceChildren();el('manual').open=false
+ el('matches').textContent=z.name+' · '+money(z.price)
+ topic=2;render()
+}
+function suggest(){
+ area=null;el('cost').value='';let box=el('areas');box.replaceChildren();box.scrollTop=0
+ let found=findAreas(val('area'))
+ el('matches').textContent=found.length?found.length+' destinos · Tocá uno para cotizar':'Sin coincidencias. Verificá la zona o ingresá una tarifa confirmada.'
+ for(let z of found){
+ let b=button('areas',z.name,()=>choose(z));b.className='item';let price=document.createElement('b');price.style.cssText='margin-left:auto;white-space:nowrap';price.textContent=money(z.price);b.append(price)
+ }
+ render()
+}
+el('area').oninput=suggest
+el('area').onfocus=()=>{if(area)el('area').select()}
+el('useCost').onclick=()=>{
+ let name=val('area'),price=Number(val('cost'))
+ if(!name||!val('cost')||!Number.isSafeInteger(price)||price<0){el('matches').textContent='Ingresá el destino y una tarifa entera válida.';return}
+ choose({name,price})
+}
+function clearArea(){
+ area=null;el('area').value='';el('cost').value='';el('manual').open=false
+ el('localBox').hidden=val('mode')!=='local'
+ if(!el('localBox').hidden)suggest()
+ else render()
+}
 function destination(){
  let z=val('zone'),city=z==='city'
  el('delivery').hidden=!z
  el('mode').replaceChildren(...(!z?[['','']]:city?[['local','Domicilio según la zona'],['pickup','Retiro en tienda']]:[['national','Nacional · L 110'],['bus','Bus · Encomienda por cotizar']]).map(([v,t])=>new Option(t,v)))
- render()
+ clearArea()
 }
 el('zone').onchange=destination
 function message(){
  let h=Number(new Date().toLocaleString('en-US',{timeZone:'America/Tegucigalpa',hour:'numeric',hourCycle:'h23'})),hi='¡Hola, '+(val('client')||'amigo')+'! '+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+' 👋\n'
  let n=+val('qty'),mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
  const ask='📍 ¿Vive en la ciudad de Comayagua o en otro lugar? Si vive fuera, ¿me indica su municipio y departamento?'
- const local='🛵 En Comayagua el costo del domicilio depende de la zona. ¿En qué barrio o colonia sería la entrega?'
+ const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':'🛵 En Comayagua el costo del domicilio depende de la zona. ¿En qué barrio o colonia sería la entrega?'
  const national='📦 El envío nacional cuesta L 110 a toda Honduras por FORZA, C807 o Cargo Expreso.'
  const bus='🚌 También podemos enviar por bus como encomienda. La tarifa depende de la ruta y suele ser más alta. A veces cuesta más que el producto.\nSi hace su pedido por la mañana, podría recibirlo ese mismo día, según las salidas y la disponibilidad. ¿A qué destino sería para confirmar el costo y el horario?'
  const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
  if(!mode&&[2,3,4,7].includes(topic))return hi+ask
- if(topic===2&&(!p||mode==='bus'||mode==='local'))return hi+info
+ if((!p&&mode==='local'&&topic===0)||(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area))))return hi+info
  if(topic===5)return hi+'Estamos en Comayagua. 📍\nHacemos envíos a toda Honduras. ¿En qué municipio se encuentra?'
  if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan, amigo? Así le calculo el total con envío. 📦'
  if(topic===7)return hi+'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
@@ -71,9 +113,10 @@ function message(){
  if(ok&&n>p.stock)return hi+'No tengo la cantidad solicitada de '+p.name+'. Disponible ahora: '+p.stock+'. ¿Le muestro otras opciones?'
  let text=hi+(!ok?'Déjeme confirmar las existencias de ':topic===0?'Sí, tenemos disponible ✅\n':'')+p.name+'\n'
  if(!(p.price>0))return text+'Le confirmo el precio en un momento.'
- let q=api.quote({...p,freeShipping:false},n,mode==='national'?'national':'pickup')
+ let q=api.quote({...p,freeShipping:false},n,mode==='national'?'national':area?'local':'pickup',area)
  text+=money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')+'\n'
- if(mode!=='national'&&mode!=='pickup')return text+info
+ if(area&&q.shipping!==area.price)return text+info+'\nTotal con domicilio: '+money(q.subtotal+area.price)
+ if(!area&&mode!=='national'&&mode!=='pickup')return text+info
  text+=info
  if(topic===3||topic===4||mode!=='pickup')text+='\nDepósito o transferencia: '+money(q.prices.transfer)+'\nTigo Money: '+money(q.prices.tigo)+'\nPago al recibir: '+(q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.')
 
@@ -82,7 +125,7 @@ function message(){
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
 function refresh(){parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 function render(){
- el('hint').textContent=({local:'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||'Confirmá la ubicación antes de cotizar el envío.'
+ el('hint').textContent=({local:area?'Tarifa seleccionada para este chat.':'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||'Confirmá la ubicación antes de cotizar el envío.'
  dirty=false;[...el('topics').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
  let t=message()
  if(t&&p&&el('link').checked&&topic!==8)t+='\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href)
@@ -94,7 +137,8 @@ el('copy').onclick=()=>copy(val('reply'))
 el('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener')
 el('reply').oninput=()=>{dirty=true;refresh()}
 el('search').oninput=()=>{if(p){p=null;render()}list()}
-for(let id of ['client','qty','mode','link'])el(id).oninput=render
+for(let id of ['client','qty','link'])el(id).oninput=render
+el('mode').onchange=clearArea
 el('question').oninput=()=>{
  let s=norm(val('question'))
  topic=/contra entrega|al recibir/.test(s)?4:/ubic|donde estan|direccion/.test(s)?5:/domicilio|envio|cuanto sale|mandan|encomienda|\bbus\b/.test(s)?2:/pago|tigo|deposito/.test(s)?3:/precio|cuanto cuesta/.test(s)?1:/catalogo/.test(s)?8:0
