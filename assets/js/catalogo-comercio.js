@@ -2292,5 +2292,8 @@ $('cartFloat').onclick=cartView;$('cartTop').onclick=cartView;$('closeDialog').o
   if(document.activeElement===edge){event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();}
  }});
 if(window.GC_MARKS)window.GC_MARKS.applyStyles();
+if(window.parent!==window && location.search==='?respuestas=1'){
+ window.gcRespuestas=()=>catalogReady?{all,ownOffline,stockText,confirmedStock,displayProductCode,quote:(p,qty,mode)=>calc([{p,qty}],mode)}:null;
+}
 readCart();renderCounts();renderStoreView();renderCombos();init();
 })();
