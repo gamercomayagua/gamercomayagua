@@ -407,3 +407,21 @@ dialog.gc-bank-panel.gc-bank-pending header::after{content:"";position:absolute;
  #catalogo .gc-results-bar .gc-catalog-options[open] .gc-catalog-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  #catalogo .gc-results-bar .gc-catalog-tools button.btn{min-width:0;white-space:normal;font-size:12px;padding:6px;line-height:1.25}
 }
+#catalogo #gcSaved,#products .gc-heart{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #dbe2ec;border-radius:22px;background:#fff;color:#243957;font:650 13px system-ui;cursor:pointer;min-height:38px;padding:0 12px}
+#catalogo #gcSaved{margin:0 8px}
+#catalogo #resultsTitle{display:inline-block;vertical-align:middle}
+#products .product{position:relative}
+#products .gc-heart{position:absolute;right:7px;top:7px;width:38px;padding:0;box-shadow:0 2px 7px #12284a1f;z-index:4}
+#catalogo #gcSaved[aria-pressed=true],#products .gc-heart[aria-pressed=true]{color:#af1639;background:#fff3f6;border-color:#efb8c5}
+#catalogo #gcSaved[aria-pressed=true] svg,#products .gc-heart[aria-pressed=true] svg{fill:currentColor}
+#dialog #gcReviewBreakdown .gc-payment-unavailable>dd:first-of-type::after,#dialog .gc-pay-disabled .gc-cod-amount{display:none}
+@media(max-width:650px){#catalogo #gcSaved span{display:none}#catalogo #gcSaved{padding:0 9px;margin:0;font-size:12px}}
+@media(max-width:650px){
+ #catalogo .gc-results-bar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important}
+ #catalogo .gc-results-bar .resultshead{grid-area:1/1!important}
+ #catalogo .gc-results-bar .resultshead>div:first-child{display:grid;grid-template-columns:auto 1fr;justify-items:start;gap:0 8px}
+ #catalogo #resultCount{grid-column:1/-1}
+ #catalogo .gc-results-bar details.gc-catalog-options{grid-area:1/2!important;align-self:start}
+ #catalogo .gc-results-bar .gc-quick-filters{grid-area:2/1/3/-1!important;flex-wrap:wrap}
+ #catalogo .gc-results-bar details.gc-catalog-options[open]{grid-area:3/1/4/-1!important}
+}
