@@ -221,8 +221,7 @@ body.gc-picking #catalogo{padding-bottom:110px}
   <button type="button" class="navbtn" id="cartTop" aria-label="Abrir mi cotización" title="Mi cotización"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12h12L22 6H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="gc-header-cart-label">Mi cotización</span><span id="countTop" aria-live="polite">0</span></button>
  </div>
 </header>
-<div id="gcAppBar" style="background:#112443;color:white;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px;font:600 13px system-ui">
-<span id="appSignal" role="status"></span><button id="appOpen" style="flex:none;background:white;color:#102444;border:0;border-radius:10px;padding:10px 15px;font:inherit">Mi app</button></div>
+
 <section class="container gc-product-page" id="productPage" hidden aria-label="Ficha de producto"><a class="btn outline" href="./">← Volver al catálogo</a><div id="productPageBody" role="region" aria-label="Producto"><p role="status">Cargando ficha…</p></div></section>
 <main class="container" id="catalogo" aria-label="Catálogo de productos">
 <div class="searchpanel" id="buscar-productos">
@@ -266,7 +265,21 @@ body.gc-picking #catalogo{padding-bottom:110px}
    <a class="gc-account" href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxUw8zvghIGOlkg-xcVEktgBdZ1NotTdsy1YkedWkbg42qxI7sps9RAXY67F9-YyCdcXQ%2Fexec" target="_blank" rel="noopener">Elegir cuenta de Google</a></div></details>
   </div>
  </div>
+ <div id="gcAppBar" style="display:flex;justify-content:center;padding:5px 0 12px">
+  <button type="button" id="appOpen" aria-haspopup="dialog" style="display:inline-flex;align-items:center;gap:8px;background:#f2f5fa;color:#132742;border:1px solid #dbe3ed;border-radius:22px;padding:10px 20px;min-height:44px;font:600 14px system-ui;cursor:pointer">Mi app</button>
+  <span id="appSignal" role="status" hidden></span>
+ </div>
 </footer>
+<style>
+#appOpen:before{content:"";width:12px;height:18px;box-sizing:border-box;border:1.6px solid currentColor;border-radius:3px;background:linear-gradient(currentColor,currentColor) center bottom 2px/4px 1.5px no-repeat}
+#gcInstall #appSignal{display:block;margin-top:8px;font-weight:650;color:#265478;font-size:14px}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const info=document.getElementById('copyInfo'),signal=document.getElementById('appSignal');
+ if(info&&signal){info.before(signal);signal.hidden=false;}
+});
+</script>
 <nav class="gc-mobile-app-nav" aria-label="Navegación de la tienda">
  <a class="gc-app-tab" data-store-view="todos" href="./" aria-label="Inicio, todos los productos"><span class="gc-app-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.2 12 3l9 7.2V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="gc-app-label">Inicio</span></a>
 
