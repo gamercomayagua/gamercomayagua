@@ -38,6 +38,11 @@ function wholePrice(value){
 function readCart(){try{var saved=JSON.parse(localStorage.getItem('gc-cart')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved)){Object.keys(saved).slice(0,100).forEach(function(id){if(/^[a-zA-Z0-9_-]{1,50}$/.test(id)){var q=Number(saved[id]);if(Number.isInteger(q)&&q>0&&q<=99)cart[id]=q;}});}}catch(e){}}
 function saveCart(){try{localStorage.setItem('gc-cart',JSON.stringify(cart));}catch(e){}renderCounts();}
 function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.qty;},0);$('countTop').textContent=n;$('countFloat').textContent=n;
+ const amount=money(calc(cartItems(),'national').grossSubtotal);
+ const mobile=$('cartFloat');
+ mobile.querySelector('.gc-app-label').textContent=n?amount:'Cotizar';
+ mobile.setAttribute('aria-label','Abrir mi cotización'+(n?', subtotal sin envío '+amount:''));
+ mobile.title=n?'Subtotal sin envío '+amount:'Mi cotización';
  $('products').querySelectorAll('.gc-quick-add').forEach(updateQuickAdd);
 }
 function toast(text){var t=$('toast');t.textContent=text;t.style.display='block';clearTimeout(toast.timeout);toast.timeout=setTimeout(function(){t.style.display='none';},2600);}
@@ -914,7 +919,31 @@ function productDescriptionHtml(raw){
  }).join('');
  return html?'<article class="gc-description"><h3>Descripción</h3>'+html+'</article>':'';
 }
+// Solo identificadores, separados por origen y limitados a esta sesión.
+let viewed=[];
+try{const entries=JSON.parse(sessionStorage.getItem('gc-viewed')||'[]');if(Array.isArray(entries))viewed=entries.slice(0,12);}catch{}
+function storeViews(){
+ try{sessionStorage.setItem('gc-viewed',JSON.stringify(viewed));}catch{}
+}
+$('gcViewed').onclick=function(){
+ const box=wrap('<section class="gc-history"><h2>Vistos recientemente</h2><p>Hasta 12 productos de esta pestaña.</p></section>').firstElementChild;
+ const rows=viewed.map(key=>all.find(p=>savedKey(p)===key)).filter(Boolean);
+ if(!rows.length)box.querySelector('p').textContent='Abrí un producto para volver a encontrarlo aquí.';
+ for(const item of rows){
+  const row=document.createElement('button');
+  row.type='button';
+  row.innerHTML='<span>'+esc(item.name)+'</span><strong>'+esc(item.soldOut?'Agotado':item.price===null?'Consultar':money(item.price))+'</strong>';
+  row.onclick=()=>detail(item);box.append(row);
+ }
+ if(viewed.length){
+  const clear=document.createElement('button');clear.type='button';clear.textContent='Borrar historial';clear.className='gc-clear-views';
+  clear.onclick=()=>{viewed=[];storeViews();close();};box.append(clear);
+ }
+ open(box,'history');
+};
 function detail(p,asPage){
+ const viewedKey=savedKey(p);
+ viewed=[viewedKey,...viewed.filter(key=>key!==viewedKey)].slice(0,12);storeViews();
  detail.lastId=p.id;
  detail.pendingId=catalogReady?null:p.id;
  var displayCode=displayProductCode(p);

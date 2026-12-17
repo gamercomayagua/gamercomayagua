@@ -425,3 +425,17 @@ dialog.gc-bank-panel.gc-bank-pending header::after{content:"";position:absolute;
  #catalogo .gc-results-bar .gc-quick-filters{grid-area:2/1/3/-1!important;flex-wrap:wrap}
  #catalogo .gc-results-bar details.gc-catalog-options[open]{grid-area:3/1/4/-1!important}
 }
+#catalogo #gcViewed{display:inline-flex;align-items:center;justify-content:center;gap:5px;vertical-align:middle;min-width:40px;min-height:40px;background:white;border:1px solid #dbe2ec;border-radius:22px;color:#243957;font:650 13px system-ui;padding:0 10px;cursor:pointer}
+#dialog .gc-history{padding:20px 15px;color:#122441}
+#dialog .gc-history h2{font:750 19px system-ui;margin:0 35px 6px 0}
+#dialog .gc-history p{font-size:14px;color:#516580;margin:0 0 14px}
+#dialog .gc-history button{display:flex;width:100%;gap:12px;align-items:center;justify-content:space-between;text-align:left;background:white;border:0;border-top:1px solid #dbe2ec;font:600 14px/1.4 system-ui;color:#122441;min-height:50px;padding:12px 4px;cursor:pointer;overflow-wrap:anywhere}
+#dialog .gc-history strong{white-space:nowrap;color:#ab183a}
+#dialog .gc-history .gc-clear-views{justify-content:center;color:#aa1839}
+@media(max-width:650px){
+ #catalogo .gc-results-bar .resultshead>div:first-child{grid-template-columns:auto auto 1fr;gap:2px 4px}
+ #catalogo #gcViewed span{display:none}
+ #catalogo #gcSaved{min-height:40px}
+ #cartFloat .gc-app-label{white-space:nowrap;color:#fff;font-size:clamp(10px,2.8vw,12px)}
+}
+#toast{pointer-events:none}
