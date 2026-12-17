@@ -823,12 +823,12 @@ function wrap(html){var el=document.createElement('div');el.innerHTML=html;retur
 function localDestination(){
  return (window.GC_LOCAL_DELIVERIES||[]).find(function(x){return x.id===localZone;})||null;
 }
-function calc(items,mode,discountCents=0){
+function calc(items,mode,discountCents=0,deliveryZone=null){
  var cents=function(value){return Math.round(value*100);};
  var grossSubtotal=items.reduce(function(sum,i){return sum+cents(i.p.price||0)*i.qty;},0);
  var subtotal=grossSubtotal-discountCents;
  var eligible=items.length>0&&items.every(function(i){return i.p.freeShipping;});
- var zone=mode==='local'?localDestination():null;
+ var zone=mode==='local'?(deliveryZone||localDestination()):null;
  var shipping=mode==='pickup'?0:mode==='local'?(zone?(eligible?0:zone.price):null):(eligible?0:CONFIG.shipping);
  var base=shipping===null?null:subtotal+cents(shipping);
  var codReason=store.cod===false?'Suspendido por la tienda':store.cod===null?'Por confirmar con la tienda':items.some(function(i){return i.p.cod===false;})?'Un producto del pedido no admite este pago':subtotal<cents(CONFIG.codMin)?'Compra mínima L 350 en productos':'';
@@ -2293,7 +2293,7 @@ $('cartFloat').onclick=cartView;$('cartTop').onclick=cartView;$('closeDialog').o
  }});
 if(window.GC_MARKS)window.GC_MARKS.applyStyles();
 if(window.parent!==window && location.search==='?respuestas=1'){
- window.gcRespuestas=()=>catalogReady?{all,ownOffline,stockText,confirmedStock,displayProductCode,quote:(p,qty,mode)=>calc([{p,qty}],mode)}:null;
+ window.gcRespuestas=()=>catalogReady?{all,ownOffline,stockText,confirmedStock,displayProductCode,quote:(p,qty,mode,zone)=>calc([{p,qty}],mode,0,zone)}:null;
 }
 readCart();renderCounts();renderStoreView();renderCombos();init();
 })();
