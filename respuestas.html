@@ -8,7 +8,9 @@
 <label for="search">Producto o código</label><input type="search" id="search" placeholder="Ej. dedales V2" autocomplete="off">
 <small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
 <div class="row"><div><label for="client">Nombre opcional</label><input id="client" placeholder="Amigo" autocomplete="off"></div><div style="flex:0 0 98px"><label for="qty">Cantidad</label><input type="number" id="qty" min="1" max="99" value="1"></div></div>
-<label for="mode">Entrega</label><select id="mode"><option value="pickup">Retiro en Comayagua</option><option value="local">Domicilio en Comayagua</option><option value="national">Envío nacional</option></select>
+<label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
+<div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
+<small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
 <section><h2>2 · Tu respuesta</h2><div id="topics"></div>
 <label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlace del producto</label>
@@ -24,7 +26,7 @@ const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>Str
 let api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
 const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo']
 function button(box,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;el(box).append(b);return b}
-topics.forEach((t,i)=>button('topics',t,()=>{topic=i;if(i===2)el('mode').value='national';render()}))
+topics.forEach((t,i)=>button('topics',t,()=>{topic=i;render()}))
 function item(box,x,fn){
  let b=button(box,'',fn);b.className='item'
  if(x.photo){let img=new Image(50,50);img.alt='';img.src=x.photo;b.append(img)}
@@ -41,32 +43,46 @@ function list(){
  found.slice(0,30).forEach(x=>item('results',x,()=>{p=x;snapshot=JSON.stringify([api.ownOffline,p]);el('search').value='';list();render()}))
  if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
 }
+function destination(){
+ let z=val('zone'),city=z==='city'
+ el('delivery').hidden=!z
+ el('mode').replaceChildren(...(!z?[['','']]:city?[['local','Domicilio según la zona'],['pickup','Retiro en tienda']]:[['national','Nacional · L 110'],['bus','Bus · Encomienda por cotizar']]).map(([v,t])=>new Option(t,v)))
+ render()
+}
+el('zone').onchange=destination
 function message(){
  let h=Number(new Date().toLocaleString('en-US',{timeZone:'America/Tegucigalpa',hour:'numeric',hourCycle:'h23'})),hi='¡Hola, '+(val('client')||'amigo')+'! '+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+' 👋\n'
  let n=+val('qty'),mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
+ const ask='📍 ¿Vive en la ciudad de Comayagua o en otro lugar? Si vive fuera, ¿me indica su municipio y departamento?'
+ const local='🛵 En Comayagua el costo del domicilio depende de la zona. ¿En qué barrio o colonia sería la entrega?'
+ const national='📦 El envío nacional cuesta L 110 a toda Honduras por FORZA, C807 o Cargo Expreso.'
+ const bus='🚌 También podemos enviar por bus como encomienda. La tarifa depende de la ruta y suele ser más alta. A veces cuesta más que el producto.\nSi hace su pedido por la mañana, podría recibirlo ese mismo día, según las salidas y la disponibilidad. ¿A qué destino sería para confirmar el costo y el horario?'
+ const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
+ if(!mode&&[2,3,4,7].includes(topic))return hi+ask
+ if(topic===2&&(!p||mode==='bus'||mode==='local'))return hi+info
  if(topic===5)return hi+'Estamos en Comayagua. 📍\nHacemos envíos a toda Honduras. ¿En qué municipio se encuentra?'
  if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan, amigo? Así le calculo el total con envío. 📦'
  if(topic===7)return hi+'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
  if(topic===8)return hi+'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
+ if(!p&&!mode&&topic===0)return hi+ask
  if(!p||!Number.isInteger(n)||n<1||n>99)return ''
  if(p.soldOut&&!(p.own&&api.ownOffline))return hi+'Por el momento no tengo disponible '+p.name+'. ¿Le muestro otras opciones?'
  let ok=api.confirmedStock(p)&&!(p.own&&api.ownOffline)
  if(ok&&n>p.stock)return hi+'No tengo la cantidad solicitada de '+p.name+'. Disponible ahora: '+p.stock+'. ¿Le muestro otras opciones?'
  let text=hi+(!ok?'Déjeme confirmar las existencias de ':topic===0?'Sí, tenemos disponible ✅\n':'')+p.name+'\n'
  if(!(p.price>0))return text+'Le confirmo el precio en un momento.'
- let q=api.quote(p,n,mode==='local'?'national':mode)
+ let q=api.quote({...p,freeShipping:false},n,mode==='national'?'national':'pickup')
  text+=money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')+'\n'
- if(mode==='local'&&q.free)return text+'El envío es gratis. ¿En qué barrio o colonia sería la entrega?'
- if(mode==='local')return text+'El domicilio en Comayagua depende de la zona. ¿En qué barrio o colonia sería la entrega?'
- if(mode==='pickup')text+='Retiro en Comayagua.'
- else text+=(mode==='local'?'🛵 Domicilio':'📦 Envío nacional')+(q.free?' gratis.':': '+money(q.shipping))
+ if(mode!=='national'&&mode!=='pickup')return text+info
+ text+=info
  if(topic===3||topic===4||mode!=='pickup')text+='\nDepósito o transferencia: '+money(q.prices.transfer)+'\nTigo Money: '+money(q.prices.tigo)+'\nPago al recibir: '+(q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.')
- else if(topic===0)text+='\n¿Está en Comayagua o sería con envío?'
+
  return text
 }
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
 function refresh(){parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 function render(){
+ el('hint').textContent=({local:'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||'Confirmá la ubicación antes de cotizar el envío.'
  dirty=false;[...el('topics').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
  let t=message()
  if(t&&p&&el('link').checked&&topic!==8)t+='\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href)
@@ -81,11 +97,11 @@ el('search').oninput=()=>{if(p){p=null;render()}list()}
 for(let id of ['client','qty','mode','link'])el(id).oninput=render
 el('question').oninput=()=>{
  let s=norm(val('question'))
- topic=/contra entrega|al recibir/.test(s)?4:/ubic|donde estan|direccion/.test(s)?5:/domicilio|envio|cuanto sale|mandan/.test(s)?2:/pago|tigo|deposito/.test(s)?3:/precio|cuanto cuesta/.test(s)?1:/catalogo/.test(s)?8:0
- if(topic===2)el('mode').value=s.includes('domicilio')?'local':'national'
+ topic=/contra entrega|al recibir/.test(s)?4:/ubic|donde estan|direccion/.test(s)?5:/domicilio|envio|cuanto sale|mandan|encomienda|\bbus\b/.test(s)?2:/pago|tigo|deposito/.test(s)?3:/precio|cuanto cuesta/.test(s)?1:/catalogo/.test(s)?8:0
+
  render()
 }
-el('reset').onclick=()=>{for(let id of ['client','search','question'])el(id).value='';el('qty').value=1;el('mode').value='pickup';el('link').checked=false;p=null;topic=0;list();render();el('question').focus()}
+el('reset').onclick=()=>{for(let id of ['client','search','question'])el(id).value='';el('qty').value=1;el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('question').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra, amigo! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
