@@ -1,11 +1,11 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3f9;color:#142641;font:15px system-ui}header{background:#101e36;color:white;padding:15px}header div,main{max-width:980px;margin:auto}header div,.row,.item{display:flex;align-items:center;gap:10px}header img{border-radius:13px}header button{margin-left:auto}small{display:block;color:#566883;font-size:13px;margin-top:4px}header small{color:#add6ff}main{display:grid;grid-template-columns:1fr 1.13fr;gap:16px;padding:16px}section{background:white;border:1px solid #dde4ee;border-radius:19px;padding:18px;min-width:0;align-self:start}h2{font-size:18px;margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #d6dfec;padding:11px;background:white;min-width:0}button{font-weight:600;cursor:pointer;background:#f1f5fb;border-color:transparent;color:#203958}button:hover{border-color:#3860ef}button.active,.primary{background:#284fe2;color:white}input,select,textarea{width:100%}textarea{resize:vertical;line-height:1.5;background:#f5f8ff}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}.row>*{flex:1}.item{text-align:left;width:100%;margin:5px 0;background:white;border-color:#e3eaf3;overflow-wrap:anywhere}.item img{object-fit:contain;border-radius:8px}.item b{color:#224ec4}#results{max-height:380px;overflow:auto}#topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#topics button{font-size:14px;padding:9px}#wa{background:#087458;color:white}#notice{color:#126044;min-height:22px;margin:6px 0}#chosen .item{background:#edf4ff}#parts button{text-align:left;width:100%;margin:4px 0;font-weight:400}summary{cursor:pointer;margin:10px 0}button:disabled{opacity:.5}iframe{position:absolute;width:1px;height:1px;border:none;left:-100px}@media(max-width:710px){main{display:block;padding:10px}section{padding:14px;margin-bottom:10px}#results{max-height:220px}input,textarea,select{font-size:16px}}
+main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-columns:1fr 1fr;gap:9px}#topics button,#extra button{padding:12px 5px;font-size:14px}#reply{background:#f0f9f5;border:1px solid #c7e5da;line-height:1.55;font-size:16px;padding:15px}details{border-top:1px solid #e5eaf1;margin-top:15px;padding:4px 0}summary{font-weight:600;color:#34578a}#notice:empty{display:none}#notice+.row{margin:16px 0 10px}label{margin-top:18px}#results:empty,#chosen:empty{display:none}#localBox #areas{margin-top:10px}#hint:empty{display:none}#more{margin:0}#status{margin:8px 0} @media(max-width:710px){section{padding:16px;margin-bottom:16px}main{padding:12px}#topics button{font-size:14px}}
 </style>
 <header><div><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
-<main><section><h2>1 · Consulta del cliente</h2>
-<input id="question" placeholder="Pegá la pregunta del chat…" aria-label="Pregunta del cliente">
-<label for="search">Producto o código</label><input type="search" id="search" placeholder="Ej. dedales V2" autocomplete="off">
+<main><section><h2>1 · Elegí el producto</h2>
+<input aria-label="Producto o código" type="search" id="search" placeholder="Buscar por nombre o código" autocomplete="off">
 <small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
 <div class="row"><div><label for="client">Nombre opcional</label><input id="client" placeholder="Amigo" autocomplete="off"></div><div style="flex:0 0 98px"><label for="qty">Cantidad</label><input type="number" id="qty" min="1" max="99" value="1"></div></div>
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
@@ -20,9 +20,9 @@
 <div class="row"><input id="cost" type="number" min="0" step="1" placeholder="Lempiras" aria-label="Tarifa manual"><button id="useCost">Aplicar</button></div></details></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
-<section><h2>2 · Tu respuesta</h2><div id="topics"></div>
+<section><h2>2 · Tu respuesta</h2><div id="topics"></div><details id="more"><summary>Más respuestas</summary><div id="extra"></div></details>
 <label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlace del producto</label>
-<textarea id="reply" rows="8" aria-label="Respuesta editable"></textarea>
+<textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
 <small>Podés editar el mensaje antes de copiarlo.</small><div id="notice" role="status"></div>
 <div class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
 <small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
@@ -34,7 +34,7 @@ const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>Str
 let api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
 const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo']
 function button(box,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;el(box).append(b);return b}
-topics.forEach((t,i)=>button('topics',t,()=>{topic=i;render()}))
+topics.forEach((t,i)=>button(i<4?'topics':'extra',t,()=>{topic=i;el('more').open=false;render()}))
 function item(box,x,fn){
  let b=button(box,'',fn);b.className='item'
  if(x.photo){let img=new Image(50,50);img.alt='';img.src=x.photo;b.append(img)}
@@ -48,7 +48,7 @@ function list(){
  if(!val('search'))return
  let found=api.all.filter(x=>{let s=norm(x.name+' '+api.displayProductCode(x));return words.every(w=>s.includes(w))})
  if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra.'
- found.slice(0,30).forEach(x=>item('results',x,()=>{p=x;snapshot=JSON.stringify([api.ownOffline,p]);el('search').value='';list();render()}))
+ found.slice(0,30).forEach(x=>item('results',x,()=>{p=x;topic=0;snapshot=JSON.stringify([api.ownOffline,p]);el('search').value='';list();render()}))
  if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
 }
 let area=null
@@ -61,7 +61,7 @@ function findAreas(t){
 function choose(z){
  area=z;el('area').value=z.name;el('areas').replaceChildren();el('manual').open=false
  el('matches').textContent=z.name+' · '+money(z.price)
- topic=2;render()
+ topic=p?0:2;render()
 }
 function suggest(){
  area=null;el('cost').value='';let box=el('areas');box.replaceChildren();box.scrollTop=0
@@ -95,9 +95,9 @@ el('zone').onchange=destination
 function message(){
  let h=Number(new Date().toLocaleString('en-US',{timeZone:'America/Tegucigalpa',hour:'numeric',hourCycle:'h23'})),hi='¡Hola, '+(val('client')||'amigo')+'! '+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+' 👋\n'
  let n=+val('qty'),mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
- const ask='📍 ¿Vive en la ciudad de Comayagua o en otro lugar? Si vive fuera, ¿me indica su municipio y departamento?'
- const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':'🛵 En Comayagua el costo del domicilio depende de la zona. ¿En qué barrio o colonia sería la entrega?'
- const national='📦 El envío nacional cuesta L 110 a toda Honduras por FORZA, C807 o Cargo Expreso.'
+ const ask='📍 ¿Vive aquí en Comayagua o en otro municipio?'
+ const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':'🛵 ¿En qué barrio o colonia vive para calcularle el domicilio?'
+ const national='📦 Envío nacional: L 110\nPor FORZA, C807 o Cargo Expreso.'
  const bus='🚌 También podemos enviar por bus como encomienda. La tarifa depende de la ruta y suele ser más alta. A veces cuesta más que el producto.\nSi hace su pedido por la mañana, podría recibirlo ese mismo día, según las salidas y la disponibilidad. ¿A qué destino sería para confirmar el costo y el horario?'
  const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
  if(!mode&&[2,3,4,7].includes(topic))return hi+ask
@@ -106,29 +106,34 @@ function message(){
  if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan, amigo? Así le calculo el total con envío. 📦'
  if(topic===7)return hi+'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
  if(topic===8)return hi+'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
- if(!p&&!mode&&topic===0)return hi+ask
+ if(!p&&topic===0)return mode?hi+'\n'+info:''
  if(!p||!Number.isInteger(n)||n<1||n>99)return ''
  if(p.soldOut&&!(p.own&&api.ownOffline))return hi+'Por el momento no tengo disponible '+p.name+'. ¿Le muestro otras opciones?'
  let ok=api.confirmedStock(p)&&!(p.own&&api.ownOffline)
  if(ok&&n>p.stock)return hi+'No tengo la cantidad solicitada de '+p.name+'. Disponible ahora: '+p.stock+'. ¿Le muestro otras opciones?'
- let text=hi+(!ok?'Déjeme confirmar las existencias de ':topic===0?'Sí, tenemos disponible ✅\n':'')+p.name+'\n'
+ let text=hi+(!ok?'Voy a confirmar las existencias.':topic===0?'Sí, tenemos disponible. ✅':'')
+ text=text.trim()+'\n\n'+p.name+'\n'
  if(!(p.price>0))return text+'Le confirmo el precio en un momento.'
  let q=api.quote({...p,freeShipping:false},n,mode==='national'?'national':area?'local':'pickup',area)
- text+=money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')+'\n'
- if(area&&q.shipping!==area.price)return text+info+'\nTotal con domicilio: '+money(q.subtotal+area.price)
- if(!area&&mode!=='national'&&mode!=='pickup')return text+info
- text+=info
- if(topic===3||topic===4||mode!=='pickup')text+='\nDepósito o transferencia: '+money(q.prices.transfer)+'\nTigo Money: '+money(q.prices.tigo)+'\nPago al recibir: '+(q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.')
-
+ text+='💰 '+money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')
+ if(topic===1)return text
+ text+='\n\n'+info
+ if(area&&q.shipping!==area.price)return text+'\n\nTotal con domicilio: '+money(q.subtotal+area.price)
+ if(!area&&mode!=='national'&&mode!=='pickup')return text
+ if(topic===3||topic===4){
+  const cod=q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.'
+  text+='\n\n'+(topic===3?'🏦 Depósito o transferencia: '+money(q.prices.transfer)+'\n🟡 Tigo Money: '+money(q.prices.tigo)+'\n':'')+'Pago al recibir: '+cod
+ }else if(mode!=='pickup')text+='\n\n🏦 Total por transferencia: '+money(q.prices.transfer)
  return text
 }
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
-function refresh(){parts();el('copy').disabled=el('wa').disabled=!val('reply')}
+function refresh(){let a=el('reply');a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 function render(){
- el('hint').textContent=({local:area?'Tarifa seleccionada para este chat.':'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||'Confirmá la ubicación antes de cotizar el envío.'
- dirty=false;[...el('topics').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
+ el('hint').textContent=({local:area?'Tarifa seleccionada para este chat.':'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||''
+ dirty=false;[...el('topics').children,...el('extra').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
+ el('more').querySelector('summary').textContent=topic>3?topics[topic]+' · Cambiar respuesta':'Más respuestas'
  let t=message()
- if(t&&p&&el('link').checked&&topic!==8)t+='\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href)
+ if(t&&p&&el('link').checked&&topic!==8)t+='\n\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href)
  el('reply').value=t;el('notice').textContent=t?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
  refresh()
 }
@@ -139,13 +144,7 @@ el('reply').oninput=()=>{dirty=true;refresh()}
 el('search').oninput=()=>{if(p){p=null;render()}list()}
 for(let id of ['client','qty','link'])el(id).oninput=render
 el('mode').onchange=clearArea
-el('question').oninput=()=>{
- let s=norm(val('question'))
- topic=/contra entrega|al recibir/.test(s)?4:/ubic|donde estan|direccion/.test(s)?5:/domicilio|envio|cuanto sale|mandan|encomienda|\bbus\b/.test(s)?2:/pago|tigo|deposito/.test(s)?3:/precio|cuanto cuesta/.test(s)?1:/catalogo/.test(s)?8:0
-
- render()
-}
-el('reset').onclick=()=>{for(let id of ['client','search','question'])el(id).value='';el('qty').value=1;el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('question').focus()}
+el('reset').onclick=()=>{for(let id of ['client','search'])el(id).value='';el('qty').value=1;el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra, amigo! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
