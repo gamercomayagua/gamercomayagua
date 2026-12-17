@@ -14,6 +14,7 @@
  <p id="copyInfo"></p><button class="main" id="installGC">Instalar aplicación</button>
  <h3>Fotos sin conexión</h3>
  <p role="status" id="photoReport">Leyendo catálogo…</p>
+ <progress id="photoBar" style="display:block;width:100%;height:9px;accent-color:#a9193b" aria-label="Fotos guardadas"></progress>
  <button id="downloadPhotos" disabled>Descargar fotos pendientes</button>
  <small id="photoHint">Las fotos principales de productos propios se guardan automáticamente. Para descargar el resto, usá wifi.</small>
  <p id="how" hidden>En iPhone, abrí esta página en Safari y elegí Compartir → Agregar a inicio. En Android o PC, buscá Instalar aplicación en el menú de Chrome o Edge.</p>
@@ -47,7 +48,9 @@
  function progress(){
   const n=own.filter(x=>complete.has(x)).length;
   const total=all.filter(x=>complete.has(x)).length;
-  report.textContent=all.length?'Propias '+n+' de '+own.length+' · Total '+total+' de '+all.length+
+  el('photoBar').max=all.length||1;
+  el('photoBar').value=total;
+  report.textContent=all.length?'Propias '+n+' de '+own.length+' · '+total+' de '+all.length+' ('+Math.floor(total*100/all.length)+'%)'+
    (!navigator.onLine?' · Sin conexión':busy.size||waiting.size&&!paused?' · Guardando…':total===all.length?' · Listas':' · '+(all.length-total)+' pendientes'):'Leyendo catálogo…';
   download.disabled=!navigator.onLine||!all.length||total===all.length;
   download.textContent=bulk?'Pausar descarga':'Descargar fotos pendientes';
@@ -64,12 +67,80 @@
    img.src=src;
   });
  }
+ // Avoid re-encoding compact supplier images on the phone.
+ let storePromise;
+ const imagesDB=()=>storePromise??=caches.open(photoStore).catch(e=>{storePromise=null;throw e});
+ const routes=new Map();
+ async function supplierImage(src,proxy,cache){
+  const variants=[src];
+  if(proxy){
+   const small=new URL(proxy);
+   small.searchParams.set('w','720');
+   small.searchParams.set('h','720');
+   variants.push(small.href,small.href.replace('wsrv.nl','images.weserv.nl'));
+  }
+  const now=Date.now();
+  const score=url=>routes.get(new URL(url).hostname)>now?1:0;
+  variants.sort((a,b)=>score(a)-score(b));
+  for(const url of variants){
+   if(!navigator.onLine||paused)return false;
+   const host=new URL(url).hostname,controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),8000);
+   let blob;
+   try{
+    const res=await fetch(url,{credentials:'omit',signal:controller.signal});
+    if(!res.ok||!/^image\/(webp|jpeg|png|avif|gif)/i.test(res.headers.get('Content-Type')||'')){
+     if([403,429,503].includes(res.status))routes.set(host,Date.now()+60000);
+     continue;
+    }
+    blob=await res.blob();
+    if(blob.size<100)continue;
+    if(blob.size>180000){
+     const local=URL.createObjectURL(blob);
+     try{blob=await compact(await decode(local))}finally{URL.revokeObjectURL(local)}
+     if(!blob?.size)continue;
+    }else if(window.createImageBitmap){
+     const check=await createImageBitmap(blob,{resizeWidth:16,resizeHeight:16});
+     check.close();
+    }
+    routes.delete(host);
+   }catch{
+    routes.set(host,Date.now()+45000);
+    continue;
+   }finally{clearTimeout(timer)}
+   await cache.put(src,new Response(blob,{headers:{'Content-Type':blob.type,'Access-Control-Allow-Origin':'*'}}));
+   return true;
+  }
+  return false;
+ }
+ async function compact(img){
+  const canvas=document.createElement('canvas');
+  const scale=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.round(img.naturalWidth*scale);
+  canvas.height=Math.round(img.naturalHeight*scale);
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  return new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.87));
+ }
+ function limit(){
+  const net=navigator.connection;
+  if(!bulk||net?.saveData||/2g/.test(net?.effectiveType||''))return 3;
+  if(net?.effectiveType==='3g'||navigator.deviceMemory<=2)return 5;
+  return navigator.hardwareConcurrency>=8?12:8;
+ }
+ let refreshTimer;
+ function refresh(){
+  if(refreshTimer)return;
+  refreshTimer=setTimeout(()=>{refreshTimer=null;progress()},250);
+ }
  async function saveImage(src){
-  const cache=await caches.open(photoStore);
-  if(await cache.match(src))return;
+  const cache=await imagesDB();
+  if(complete.has(src))return true;
   const proxy=window.GC_EXPORT?.exportPhotoUrl(src);
   const candidates=[src];
   const u=new URL(src);
+  if(u.hostname==='phone-depot-cdn.ingeniacode.com'){
+   return supplierImage(src,proxy,cache);
+  }
   if(u.hostname==='drive.google.com'&&u.searchParams.has('id')){
    candidates.unshift('https://lh3.googleusercontent.com/d/'+encodeURIComponent(u.searchParams.get('id'))+'=w800');
   }
@@ -79,12 +150,7 @@
    try{
     const img=await decode(url);
     if(Math.min(img.naturalWidth,img.naturalHeight)<16)continue;
-    const canvas=document.createElement('canvas');
-    const scale=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));
-    canvas.width=Math.round(img.naturalWidth*scale);
-    canvas.height=Math.round(img.naturalHeight*scale);
-    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    const bytes=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.87));
+    const bytes=await compact(img);
     if(!bytes?.size)continue;
     await cache.put(src,new Response(bytes,{headers:{'Content-Type':bytes.type,'Access-Control-Allow-Origin':'*'}}));
     return true;
@@ -93,13 +159,15 @@
   return false;
  }
  function pump(){
-  while(navigator.onLine&&!paused&&waiting.size&&busy.size<3){
+  while(navigator.onLine&&!paused&&waiting.size&&busy.size<limit()){
    const src=waiting.values().next().value;
    waiting.delete(src);busy.add(src);tried.add(src);
-   saveImage(src).then(ok=>{if(ok!==false)complete.add(src)}).catch(()=>{}).finally(()=>{busy.delete(src);pump()});
+   saveImage(src).then(ok=>{if(ok!==false)complete.add(src)}).catch(err=>{
+    if(err.name==='QuotaExceededError'){paused=true;el('photoHint').textContent='No queda espacio. Liberá espacio y reintentá.'}
+   }).finally(()=>{busy.delete(src);pump()});
   }
   if(!navigator.onLine||paused||!waiting.size&&!busy.size)bulk=false;
-  progress();
+  if(busy.size)refresh();else progress();
  }
  async function photos(data){
   const main=rows=>rows.map(p=>p.photo).filter(s=>/^https:\/\//i.test(s));
@@ -124,7 +192,7 @@
   if(bulk){paused=true;bulk=false;progress();return}
   if(!confirm('Se descargarán las fotos principales que faltan. Usá wifi y mantené la app abierta. ¿Continuar?'))return;
   paused=false;bulk=true;
-  all.forEach(s=>enqueue(s,true));pump();
+  all.forEach(s=>enqueue(s,true));pump();progress();
  };
  addEventListener('online',()=>{own.forEach(s=>enqueue(s,true));pump()});
  addEventListener('offline',progress);
