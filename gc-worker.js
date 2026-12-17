@@ -17,11 +17,11 @@ const files=[
   "index.html",
   "manifest.webmanifest",
   "ventas.webmanifest",
-  "app-gc.js?v=2",
+  "app-gc.js?v=3",
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-2';
+const version='gc-shell-3';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -41,7 +41,8 @@ self.addEventListener('fetch',e=>{
  const asset=files.some(f=>url(f)===r.url);
  if(r.destination==='image'&&!asset){
   e.respondWith((async()=>{
-   const cached=await caches.open('gc-catalog-images-v1').then(c=>c.match(r.url)).catch(()=>null);
+   const cached=await caches.open('gc-catalog-images-v1').then(c=>c.match(r.url)).catch(()=>null)
+    ||await caches.open('gc-catalog-lite-v1').then(c=>c.match(r.url)).catch(()=>null);
    if(cached&&!self.navigator.onLine)return cached;
    try{
     const response=await fetch(r);
