@@ -1981,7 +1981,7 @@ async function init(){
  applyLogo();
  var supplier=[],own=[],mirrors={},staticRows=[],pricingLoaded=false;
  // Solo datos públicos. Volver a calcular los precios a partir de las filas originales.
- var cacheKey='gc-preview-fixed-1';
+ var cacheKey='gc-preview-fixed-2';
  try{
   var cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
   if(cached&&Date.now()-cached.time<900000&&Array.isArray(cached.rows)){
@@ -2087,7 +2087,12 @@ async function init(){
  var codesSnapshot=fetch('data/codigos-productos.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Códigos no disponibles');
   return response.json();
- }).then(function(data){Object.assign(productCodes,data);comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
+ }).then(function(data){// Usar la opción verificada junto con las existencias. Conservar las demás en el archivo de códigos.
+  var selectedCodes={"540":"GC540C192V317","728":"GC728C343V520","1027":"GC1027C172V300","1133":"GC1133C37V55","1151":"GC1151C227V344.41","2571":"GC2571C80V120","2576":"GC2576C95V142","2607":"GC2607C28V42","2623":"GC2623C258V387","2868":"GC2868C33V47","2952":"GC2952C11V16","3122":"GC3122C48V150","3123":"GC3123C48V150","3395":"GC3395C772V1278","3418":"GC3418C123V185.47","3420":"GC3420C1377V2089","3452":"GC3452C148V222.86","3915":"GC3915C312V474","5384":"GC5384C1995V3059","5530":"GC5530C70V87","5704":"GC5704C295V442","5928":"GC5928C278V417","5982":"GC5982C48V72","5984":"GC5984C205V308","5987":"GC5987C346V518","6123":"GC6123C436V654","6411":"GC6411C115V172","6665":"GC6665C170V258","6671":"GC6671C1651V2531","6876":"GC6876C45V67","7198":"GC7198C149V226","7360":"GC7360C36V150","7427":"GC7427C42V62","7434":"GC7434C143V214","7472":"GC7472C74V111","8037":"GC8037C327V458","8075":"GC8075C434V639","8115":"GC8115C71V107","8116":"GC8116C76V114","8129":"GC8129C94V141","8291":"GC8291C148V222","8316":"GC8316C190V285","8851":"GC8851C46V150","8855":"GC8855C46V150","8857":"GC8857C46V150","8858":"GC8858C141V211","9064":"GC9064C39V58","9361":"GC9361C140V196","9494":"GC9494C115V181","10128":"GC10128C6248V9997","10292":"GC10292C47V150","10295":"GC10295C47V150","10506":"GC10506C308V456","11068":"GC11068C65V117","11181":"GC11181C934V1308"};
+  Object.keys(selectedCodes).forEach(function(id){
+   if(String(data[id]||'').split(' / ').includes(selectedCodes[id]))data[id]=selectedCodes[id];
+  });
+  Object.assign(productCodes,data);comboReference=prepare(window.GC_COMBO_REFERENCE||[]);}).catch(function(){});
  var ownSnapshot=fetch('data/productos-propios.json'+catalogRevision,{cache:'no-cache'}).then(function(response){
   if(!response.ok)throw Error('Copia de productos propios no disponible');
   return response.json();

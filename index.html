@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-stock-96">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-stock-97">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -208,7 +208,7 @@ body.gc-picking #catalogo{padding-bottom:110px}
 .gc-detail-footer .gc-description summary{cursor:pointer;color:#244a71;font-weight:650;padding:9px 0}
 .gc-detail-footer .gc-description .gc-desc-extra{border-top:1px solid #dbe4ee;font-size:14px}
 </style><style>
-#catalogo #products .gc-stock-line:is(.is-in,.is-low,.is-out),#dialog[data-view=product] .gc-detail-info .gc-stock-line:is(.is-in,.is-low,.is-out){display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;font-weight:700;border-radius:8px;line-height:1.35;padding:5px 8px!important;background:var(--qty-bg)!important;color:var(--qty-ink)!important}
+#catalogo #products .gc-stock-line:is(.is-in,.is-low,.is-out),#productPage .gc-detail-info .gc-stock-line:is(.is-in,.is-low,.is-out),#dialog[data-view=product] .gc-detail-info .gc-stock-line:is(.is-in,.is-low,.is-out){display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;font-weight:700;border-radius:8px;line-height:1.35;padding:5px 8px!important;background:var(--qty-bg)!important;color:var(--qty-ink)!important}
 .gc-stock-line.is-in{--qty-bg:#e6f7f1;--qty-ink:#09664c}.gc-stock-line.is-low{--qty-bg:#fff1d7;--qty-ink:#85450b}.gc-stock-line.is-out{--qty-bg:#fde8ed;--qty-ink:#a01940}
 #catalogo #products .gc-stock-line:is(.is-in,.is-low,.is-out)::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0;flex:none}
 .gc-stock-time{display:block;color:#53667f;font-size:12px;margin-top:5px;line-height:1.4}
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="assets/js/marks.js?v=gc-firma-64"></script>
 <script defer src="assets/js/catalog-export-hd.js?v=gc-foto-94"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-stock-96"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-stock-97"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-single-53"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
