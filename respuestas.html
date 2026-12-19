@@ -6,9 +6,12 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 #greetBox small{font-weight:400}#greetBox:has(:checked){background:#e5eeff;color:#1942bd}
 #greet{appearance:none;width:42px;height:24px;flex:none;padding:3px;border:0;border-radius:20px;background:#77869c;cursor:pointer}
 #greet:checked{background:#284fe2}#greet:before{content:"";display:block;width:18px;height:18px;background:white;border-radius:50%}#greet:checked:before{transform:translateX(18px)}
+#group{flex:0 0 41%;padding:10px 4px}#topics{max-height:216px;overflow:auto;grid-auto-rows:minmax(44px,auto)}#topics button{overflow-wrap:anywhere}#bankBox{background:#edf4ff;border-radius:14px;padding:12px;margin-top:10px}#bankBox label{margin-top:0}#reloadBanks{color:#284fe2;background:white;margin-top:8px}#current{color:#244db2;font-weight:650}
+@media(max-width:710px){#results{max-height:150px}header button{font-size:13px;padding:9px}header strong{font-size:14px}}
+.jump{display:none}@media(max-width:710px){.jump{display:block;text-decoration:none;text-align:center;color:#244db2;font-weight:650;padding:10px 0 16px}}
 </style>
 <header><div><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
-<main><section><h2>1 · Armá el pedido</h2>
+<main><a href="#answers" class="jump">Ir a respuestas y bancos ↓</a><section><h2>1 · Armá el pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Buscar por nombre o código" autocomplete="off">
 <small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
 <label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
@@ -24,7 +27,9 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <div class="row"><input id="cost" type="number" min="0" step="1" placeholder="Lempiras" aria-label="Tarifa manual"><button id="useCost">Aplicar</button></div></details></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
-<section><h2>2 · Tu respuesta</h2><div id="topics"></div><details id="more"><summary>Más respuestas</summary><div id="extra"></div></details>
+<section id="answers"><h2>2 · Tu respuesta</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
+<div id="topics"></div><small id="current"></small>
+<div id="bankBox" hidden><label for="account">Datos para compartir</label><select id="account"></select><small id="bankStatus" role="status"></small><button id="reloadBanks">Actualizar cuentas</button></div>
 <label id="greetBox"><span>Incluir saludos<small>Se desactiva al copiar el mensaje o abrir WhatsApp.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
 <label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlaces de productos</label>
 <textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
@@ -39,7 +44,60 @@ const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>Str
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
 const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo','Bienvenida','Seguimiento','Agradecimiento','Compatibilidad','Alternativas']
 function button(box,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;el(box).append(b);return b}
-topics.forEach((t,i)=>button(i<4?'topics':'extra',t,()=>{topic=i;el('more').open=false;render()}))
+const templates=[["Pagos","Bancos",""],["Pagos","Elegir banco","¿Desde qué banco le gustaría hacer la transferencia? Le comparto los datos de la cuenta."],["Pagos","Comprobante","Cuando haga el pago, ¿me envía el comprobante por aquí? Con el monto y la referencia puedo verificarlo."],["Pagos","Verificar pago","Gracias por enviarme el comprobante. Voy a revisar si el pago ya se acreditó y le confirmo por aquí."],["Pagos","Tigo Money","¿Prefiere pagar con Tigo Money? Tiene un recargo del 18 %. Le confirmo el total antes de que haga el pago."],["Pagos","Pago pendiente","¿Pudo realizar el pago o necesita que le reenvíe los datos de la cuenta?"],["Envíos","Ubicación GPS","📍 ¿Me puede enviar su ubicación por WhatsApp y una referencia de la entrada para coordinar la entrega?"],["Envíos","Envío nacional","📦 El envío nacional cuesta L 110. Trabajamos con FORZA, C807 y Cargo Expreso. ¿En qué municipio y departamento recibiría su pedido?"],["Envíos","Domicilio","🛵 En la ciudad de Comayagua, el costo del domicilio depende de la zona. ¿En qué barrio o colonia sería la entrega?"],["Envíos","Retiro en tienda","Puede retirar su pedido en Comayagua sin costo de envío. ¿Qué día y a qué hora le gustaría pasar?"],["Envíos","Tiempo de entrega","¿Para qué fecha lo necesita y en qué municipio? Así puedo consultar las opciones de entrega."],["Envíos","Guía de envío","¿Me comparte el nombre de quien recibe el pedido y el número de guía, si ya lo tiene? Así reviso el estado del envío."],["Ventas","Color o modelo","¿Qué color o modelo prefiere? Le reviso cuáles tenemos disponibles."],["Ventas","Fotos","¿Le gustaría ver el producto de cerca? Dígame qué detalle quiere revisar para buscarle una foto."],["Ventas","Descuento","¿Cuántas unidades necesita? Así puedo revisar si hay alguna oferta para esa cantidad."],["Ventas","Armar combo","¿Qué accesorios le gustaría incluir y cuál es su presupuesto para el combo?"],["Ventas","Confirmar pedido","¿Están correctos los productos, las cantidades y la forma de entrega? Si quiere cambiar algo, lo ajustamos antes de confirmar."],["Atención","Garantía","¿Qué modelo le interesa? Le confirmo el plazo y las condiciones de garantía de ese producto."],["Atención","Soporte técnico","¿Qué problema presenta el producto? Si puede, envíeme una foto o un video corto de la falla y la fecha de compra."],["Atención","Revisar pedido","¿Recibió su pedido en buen estado? Si le quedó alguna duda sobre cómo usarlo, con gusto le ayudo."],["Atención","Demora","Disculpe la demora y gracias por esperar. ¿Todavía necesita ayuda con su consulta?"],["Atención","Cambio de pedido","¿Qué le gustaría modificar? Voy a revisar el estado del pedido para confirmar si todavía podemos hacer el cambio."]]
+const groups=['Ventas','Ventas','Envíos','Pagos','Pagos','Envíos','Ventas','Envíos','Ventas','Atención','Atención','Atención','Ventas','Ventas']
+for(const [group,title] of templates){topics.push(title);groups.push(group)}
+let accounts=[],loading=false
+function menu(){
+ const term=norm(val('findText')),group=val('group'),box=el('topics')
+ box.replaceChildren()
+ const ids=term||group!=='Frecuentes'?topics.map((_,i)=>i):[0,1,2,3,14,8]
+ for(const i of ids){
+ if(term?!norm([topics[i],groups[i],templates[i-14]?.[2],i===14?'cuentas bancos billeteras transferencia depósito':''].join(' ')).includes(term):group!=='Frecuentes'&&groups[i]!==group)continue
+ let b=button('topics',topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
+ b.dataset.id=i
+ }
+ if(!box.children.length)box.textContent='Sin resultados. Probá otra palabra.'
+ highlight()
+}
+function highlight(){
+ for(const b of el('topics').children)b.classList.toggle('active',Number(b.dataset.id)===topic)
+ el('current').textContent='Respuesta · '+topics[topic]
+ el('bankBox').hidden=topic!==14
+}
+el('findText').oninput=()=>{menu();el('group').setAttribute('aria-label',val('findText')?'Buscando en todos los temas':'Tema')}
+el('group').onchange=()=>{el('findText').value='';menu()}
+menu()
+async function loadBanks(){
+ if(loading)return
+ loading=true
+ const select=el('account'),status=el('bankStatus')
+ accounts=[];select.replaceChildren();select.disabled=el('reloadBanks').disabled=true
+ status.textContent='Consultando cuentas de la tienda…'
+ if(topic===14)render()
+ try{
+ const res=await fetch('https://script.google.com/macros/s/AKfycbyXFSUVkTIstSCDjBxkignIdsqoiQKgV1_5Y68nMEMSmJ-2aTPjcgjgCBjIL6xokFs/exec?action=publicCatalog',{cache:'no-store',signal:AbortSignal.timeout(16000)})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ if(!data.ok)throw Error()
+ accounts=data.banks.filter(x=>x?.visible===true&&x.bank&&x.account)
+ if(!accounts.length)throw Error()
+ if(accounts.some(isBank))select.add(new Option('Todos los bancos','all'))
+ accounts.forEach((x,i)=>select.add(new Option(x.bank+' · '+String(x.account).slice(-4),i)))
+ status.textContent='Revisá el titular y el número antes de compartir.'
+ select.disabled=false
+ }catch{accounts=[];status.textContent='No se pudieron consultar las cuentas. Volvé a intentar.'}
+ finally{loading=false;el('reloadBanks').disabled=false;if(topic===14&&!dirty)render()}
+}
+function isBank(x){return !['tigo money','kash','tengo'].includes(norm(x.bank.trim()))}
+function bankMessage(){
+ const key=val('account')
+ if(!accounts.length||!key)return ''
+ const rows=key==='all'?accounts.filter(isBank):[accounts[Number(key)]]
+ return '🏦 *Datos de pago · Gamer Comayagua*\n\n'+rows.map(x=>'*'+x.bank+'*\n'+x.account+(x.owner?'\nTitular: '+x.owner:'')).join('\n\n')+'\n\nCuando haga el pago, por favor envíeme el comprobante por aquí.'
+}
+el('account').onchange=render
+el('reloadBanks').onclick=loadBanks
 function item(box,x,fn){
  let b=button(box,'',fn);b.className='item'
  if(x.photo){let img=new Image(50,50);img.alt='';img.src=x.photo;b.append(img)}
@@ -136,6 +194,8 @@ function destination(){
 }
 el('zone').onchange=destination
 function message(){
+ if(topic===14)return bankMessage()
+ if(topic>14)return templates[topic-14][2]
  let n=order[0]?.qty,mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
  if(topic===9)return '¡Gracias por escribir a Gamer Comayagua! 🎮 ¿Qué producto está buscando?'
  if(topic===10)return p?'¿Le quedó alguna duda sobre '+p.name+'? Con gusto le ayudo.':'¿Le gustaría que revisemos alguna otra opción?'
@@ -210,11 +270,10 @@ function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(B
 function refresh(){let a=el('reply');a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 function render(){
  el('hint').textContent=({local:area?'Tarifa seleccionada para este chat.':'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||''
- dirty=false;[...el('topics').children,...el('extra').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
- el('more').querySelector('summary').textContent=topic>3?topics[topic]+' · Cambiar respuesta':'Más respuestas'
+ dirty=false;highlight()
  let t=message()
  if(t&&p&&el('link').checked&&topic<8)t+='\n\n'+order.map(r=>new URL('./?producto='+encodeURIComponent(r.p.id),location.href)).join('\n')
- el('reply').value=withGreeting(t);el('notice').textContent=t?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
+ el('reply').value=withGreeting(t);el('notice').textContent=t||topic===14?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
  refresh()
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').textContent='✓ Copiado. Pegalo en el chat.';return true}catch{let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();el('notice').textContent=ok?'✓ Copiado':'Seleccioná y copiá el texto manualmente.';return ok}}
@@ -224,7 +283,7 @@ el('reply').oninput=()=>{dirty=true;refresh()}
 el('search').oninput=list
 el('link').oninput=render
 el('mode').onchange=clearArea
-el('reset').onclick=()=>{for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
+el('reset').onclick=()=>{el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
