@@ -597,6 +597,54 @@ function rotateHome(list,view){
  }
 }
 
+
+// Coincidencias rápidas reutilizan el mismo orden, reglas de inventario y filtros del catálogo.
+var quickQuery='',quickReady=false;
+function closeQuickResults(){
+ var box=$('gcMatches');if(!box)return;
+ box.hidden=true;$('search').setAttribute('aria-expanded','false');
+}
+function showQuickResults(){
+ var input=$('search'),box=$('gcMatches');
+ if(!input||!box||document.activeElement!==input||!quickReady||quickQuery!==input.value.trim()||quickQuery.length<2||selectingCatalog||currentDialog||!listed.length){closeQuickResults();return;}
+ box.replaceChildren();
+ var head=document.createElement('div');head.className='gc-match-head';
+ var label=document.createElement('b');label.textContent='Resultados rápidos';
+ var finish=document.createElement('button');finish.type='button';finish.textContent='Ver resultados ('+listed.length+')';
+ finish.onclick=function(){closeQuickResults();input.blur();$('products').scrollIntoView({block:'start'});$('products').querySelector('.gc-open-product')?.focus({preventScroll:true});};
+ head.append(label,finish);box.appendChild(head);
+ listed.slice(0,3).forEach(function(p){
+  var option=document.createElement('button');option.type='button';option.className='gc-match-item';
+  var photo=document.createElement('span');photo.className='gc-match-image';
+  if(p.photo){photo.innerHTML=photoMarkup(p);var img=photo.querySelector('img');img.alt='';handlePhotoError(img,p);}
+  else photo.textContent='GC';
+  var info=document.createElement('span'),name=document.createElement('strong'),state=document.createElement('small');
+  name.textContent=p.name;state.textContent=stockText(p);state.className=stockTone(p);info.append(name,state);
+  var price=document.createElement('b');price.textContent=p.price==null?'Consultar':money(p.price);
+  option.append(photo,info,price);option.onclick=function(){
+   closeQuickResults();input.blur();detail(all.find(item=>item.id===p.id)||p);
+  };box.append(option);
+ });
+ box.hidden=false;input.setAttribute('aria-expanded','true');
+}
+(function(){
+ var input=$('search'),box=$('gcMatches');if(!box)return;
+ input.addEventListener('focus',function(){if(input.value.trim().length>1)applySearch();});
+ input.addEventListener('input',function(){quickReady=false;closeQuickResults();});
+ input.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!box.hidden){e.preventDefault();closeQuickResults();}
+  if(e.key==='ArrowDown'&&!box.hidden){e.preventDefault();box.querySelector('.gc-match-item')?.focus({preventScroll:true});}
+ });
+ box.addEventListener('keydown',function(e){
+  var list=Array.from(box.querySelectorAll('.gc-match-item')),pos=list.indexOf(e.target);
+  if(e.key==='Escape'){e.preventDefault();input.focus({preventScroll:true});closeQuickResults();return;}
+  if(pos>=0&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();var i=pos+(e.key==='ArrowUp'?-1:1);(i<0?input:list[Math.min(i,list.length-1)]).focus({preventScroll:true});}
+ });
+ function outside(e){if(e.target!==input&&!box.contains(e.target))closeQuickResults();}
+ document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);
+ $('catalogSearchForm').addEventListener('submit',closeQuickResults);
+})();
+
 function applySearch(){
  clearTimeout(searchTimer);
  var url=new URL(location.href),query=$('search').value.trim();
@@ -726,7 +774,7 @@ $('activeFilterSummary').replaceChildren(...filters.map(function([label,remove])
  };
  return chip;
 }));
-if(reset!==false)offset=24;render();}
+if(reset!==false)offset=24;render();quickReady=true;quickQuery=q;showQuickResults();}
 function updateCatalogControls(){
  $('gcSelectCatalog').textContent=selectingCatalog?'Salir de selección':'Seleccionar productos';
  if($('gcPickBar')){
