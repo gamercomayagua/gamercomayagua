@@ -2,12 +2,16 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3f9;color:#142641;font:15px system-ui}header{background:#101e36;color:white;padding:15px}header div,main{max-width:980px;margin:auto}header div,.row,.item{display:flex;align-items:center;gap:10px}header img{border-radius:13px}header button{margin-left:auto}small{display:block;color:#566883;font-size:13px;margin-top:4px}header small{color:#add6ff}main{display:grid;grid-template-columns:1fr 1.13fr;gap:16px;padding:16px}section{background:white;border:1px solid #dde4ee;border-radius:19px;padding:18px;min-width:0;align-self:start}h2{font-size:18px;margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #d6dfec;padding:11px;background:white;min-width:0}button{font-weight:600;cursor:pointer;background:#f1f5fb;border-color:transparent;color:#203958}button:hover{border-color:#3860ef}button.active,.primary{background:#284fe2;color:white}input,select,textarea{width:100%}textarea{resize:vertical;line-height:1.5;background:#f5f8ff}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}.row>*{flex:1}.item{text-align:left;width:100%;margin:5px 0;background:white;border-color:#e3eaf3;overflow-wrap:anywhere}.item img{object-fit:contain;border-radius:8px}.item b{color:#224ec4}#results{max-height:380px;overflow:auto}#topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#topics button{font-size:14px;padding:9px}#wa{background:#087458;color:white}#notice{color:#126044;min-height:22px;margin:6px 0}#chosen .item{background:#edf4ff}#parts button{text-align:left;width:100%;margin:4px 0;font-weight:400}summary{cursor:pointer;margin:10px 0}button:disabled{opacity:.5}iframe{position:absolute;width:1px;height:1px;border:none;left:-100px}@media(max-width:710px){main{display:block;padding:10px}section{padding:14px;margin-bottom:10px}#results{max-height:220px}input,textarea,select{font-size:16px}}
 main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-columns:1fr 1fr;gap:9px}#topics button,#extra button{padding:12px 5px;font-size:14px}#reply{background:#f0f9f5;border:1px solid #c7e5da;line-height:1.55;font-size:16px;padding:15px}details{border-top:1px solid #e5eaf1;margin-top:15px;padding:4px 0}summary{font-weight:600;color:#34578a}#notice:empty{display:none}#notice+.row{margin:16px 0 10px}label{margin-top:18px}#results:empty,#chosen:empty{display:none}#localBox #areas{margin-top:10px}#hint:empty{display:none}#more{margin:0}#status{margin:8px 0} @media(max-width:710px){section{padding:16px;margin-bottom:16px}main{padding:12px}#topics button{font-size:14px}}
-#chosen article{padding:13px 0;border-bottom:1px solid #dce3ef;overflow-wrap:anywhere}#chosen .step{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}#chosen .step input{width:54px;padding:9px 2px;text-align:center}#chosen .step button{padding:10px;min-width:39px}#chosen .step b{margin-left:auto}#chosen .remove{color:#a02c40;background:white;font-size:13px}#addMore{width:100%;color:#254bc2;margin:10px 0}#sum{display:flex;justify-content:space-between;gap:8px}#results .item:after{content:'+';font-size:22px;margin-left:auto;color:#254bc2}</style>
+#chosen article{padding:13px 0;border-bottom:1px solid #dce3ef;overflow-wrap:anywhere}#chosen .step{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}#chosen .step input{width:54px;padding:9px 2px;text-align:center}#chosen .step button{padding:10px;min-width:39px}#chosen .step b{margin-left:auto}#chosen .remove{color:#a02c40;background:white;font-size:13px}#addMore{width:100%;color:#254bc2;margin:10px 0}#sum{display:flex;justify-content:space-between;gap:8px}#results .item:after{content:'+';font-size:22px;margin-left:auto;color:#254bc2}#greetBox{display:flex;align-items:center;gap:12px;padding:12px;background:#f2f6fc;border-radius:14px;cursor:pointer;font-size:15px}
+#greetBox small{font-weight:400}#greetBox:has(:checked){background:#e5eeff;color:#1942bd}
+#greet{appearance:none;width:42px;height:24px;flex:none;padding:3px;border:0;border-radius:20px;background:#77869c;cursor:pointer}
+#greet:checked{background:#284fe2}#greet:before{content:"";display:block;width:18px;height:18px;background:white;border-radius:50%}#greet:checked:before{transform:translateX(18px)}
+</style>
 <header><div><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
 <main><section><h2>1 · Armá el pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Buscar por nombre o código" autocomplete="off">
 <small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
-<label for="client">Nombre opcional</label><input id="client" placeholder="Amigo" autocomplete="off">
+<label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
 <div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
 <div id="localBox" hidden>
@@ -21,6 +25,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
 <section><h2>2 · Tu respuesta</h2><div id="topics"></div><details id="more"><summary>Más respuestas</summary><div id="extra"></div></details>
+<label id="greetBox"><span>Incluir saludos<small>Se desactiva al copiar el mensaje o abrir WhatsApp.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
 <label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlaces de productos</label>
 <textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
 <small>Podés editar el mensaje antes de copiarlo.</small><div id="notice" role="status"></div>
@@ -32,7 +37,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
-const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo']
+const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo','Bienvenida','Seguimiento','Agradecimiento','Compatibilidad','Alternativas']
 function button(box,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;el(box).append(b);return b}
 topics.forEach((t,i)=>button(i<4?'topics':'extra',t,()=>{topic=i;el('more').open=false;render()}))
 function item(box,x,fn){
@@ -131,35 +136,45 @@ function destination(){
 }
 el('zone').onchange=destination
 function message(){
- let h=Number(new Date().toLocaleString('en-US',{timeZone:'America/Tegucigalpa',hour:'numeric',hourCycle:'h23'})),hi='¡Hola, '+(val('client')||'amigo')+'! '+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+' 👋\n'
  let n=order[0]?.qty,mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
- const ask='📍 ¿Vive aquí en Comayagua o en otro municipio?'
+ if(topic===9)return '¡Gracias por escribir a Gamer Comayagua! 🎮 ¿Qué producto está buscando?'
+ if(topic===10)return p?'¿Le quedó alguna duda sobre '+p.name+'? Con gusto le ayudo.':'¿Le gustaría que revisemos alguna otra opción?'
+ if(topic===11)return '¡Gracias por su compra! 🎮 Si tiene alguna duda al recibir su pedido, puede escribirnos por aquí.'
+ if(topic===12)return '¿Me comparte la marca y el modelo exacto de su equipo? Así reviso si '+(p?p.name:'el producto')+' es compatible.'
+ if(topic===13)return '¿Qué presupuesto tiene en mente? Así puedo mostrarle opciones que se ajusten a lo que busca.'
+ if(!mode&&topic===2)return 'Sí, hacemos envíos a toda Honduras. 📦 El envío nacional cuesta L 110. En la ciudad de Comayagua, el domicilio depende de la zona.\n\n¿A qué municipio sería la entrega?'
+ if(!p&&topic===1)return '¿De qué producto le gustaría saber el precio? Puede enviarme el nombre o una foto.'
+ if(!p&&topic===0&&!mode)return '¿Qué producto le interesa? Puede enviarme una foto o el nombre para revisar si lo tenemos disponible.'
+ if(!p&&topic===3)return 'Puede pagar por depósito, transferencia o Tigo Money. El pago al recibir depende del producto y el destino. ¿Qué producto le interesa y dónde lo recibiría?'
+ if(!p&&topic===4)return 'Para confirmar si puede pagar al recibir, ¿me indica qué producto desea y en qué municipio lo recibiría?'
+ if(topic===7&&mode==='pickup')return '¿A nombre de quién dejamos el pedido y a qué hora le gustaría pasar por la tienda?'
+ const ask='📍 ¿La entrega sería en la ciudad de Comayagua o en otro municipio?'
  const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':'🛵 ¿En qué barrio o colonia vive para calcularle el domicilio?'
  const national='📦 Envío nacional: L 110\nPor FORZA, C807 o Cargo Expreso.'
- const bus='🚌 También podemos enviar por bus como encomienda. La tarifa depende de la ruta y suele ser más alta. A veces cuesta más que el producto.\nSi hace su pedido por la mañana, podría recibirlo ese mismo día, según las salidas y la disponibilidad. ¿A qué destino sería para confirmar el costo y el horario?'
+ const bus='🚌 Podemos enviarlo por encomienda en bus. El costo y la hora de entrega dependen de la ruta. ¿A qué destino sería para consultar la tarifa y las salidas?'
  const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
- if(!mode&&[2,3,4,7].includes(topic))return hi+ask
- if((!p&&mode==='local'&&topic===0)||(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area))))return hi+info
- if(topic===5)return hi+'Estamos en Comayagua. 📍\nHacemos envíos a toda Honduras. ¿En qué municipio se encuentra?'
+ if(!mode&&[2,3,4,7].includes(topic))return ask
+ if((!p&&mode==='local'&&topic===0)||(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area))))return info
+ if(topic===5)return 'Estamos en Comayagua. 📍\nHacemos envíos a toda Honduras. ¿En qué municipio se encuentra?'
  if(topic===6&&order.length>1)return '¿Cuántos de cada modelo le gustaría pedir?'
- if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan, amigo? Así le calculo el total con envío. 📦'
- if(topic===7)return hi+'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
- if(topic===8)return hi+'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
- if(!p&&topic===0)return mode?hi+'\n'+info:''
+ if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan? Así le calculo el total con envío. 📦'
+ if(topic===7)return 'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
+ if(topic===8)return 'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
+ if(!p&&topic===0)return mode?info:''
  if(!p||!valid())return ''
  let ok=true
  for(let r of order){
   const x=r.p,offline=x.own&&api.ownOffline
-  if(r.missing||!(x.price>0))return hi+'Voy a confirmar el precio y la disponibilidad de '+x.name+' antes de darle el total.'
-  if(x.soldOut&&!offline)return hi+'Por el momento no tengo disponible '+x.name+'. ¿Le muestro otras opciones?'
+  if(r.missing||!(x.price>0))return 'Voy a confirmar el precio y la disponibilidad de '+x.name+' antes de darle el total.'
+  if(x.soldOut&&!offline)return 'Por el momento no tengo disponible '+x.name+'. ¿Le muestro otras opciones?'
   if(!api.confirmedStock(x)||offline)ok=false
-  else if(r.qty>x.stock)return hi+'No tengo la cantidad solicitada de '+x.name+'. Disponible ahora: '+x.stock+'. ¿Ajustamos el pedido?'
+  else if(r.qty>x.stock)return 'No tengo la cantidad solicitada de '+x.name+'. Disponible ahora: '+x.stock+'. ¿Ajustamos el pedido?'
  }
  let mixed=order.length>1
- let text=hi+(!ok?'Voy a confirmar las existencias.':topic===0?(mixed?'Sí, tenemos disponibles estos productos. ✅':'Sí, tenemos disponible. ✅'):'')
+ let text=(!ok?'Voy a confirmar las existencias.':topic===0?(mixed?'Sí, tenemos disponibles estos productos. ✅':'Sí, lo tenemos disponible. ✅'):'')
  const combined={price:subtotal(),freeShipping:false,cod:order.every(r=>r.p.cod!==false)}
  let q=api.quote(combined,1,mode==='national'?'national':area?'local':'pickup',area)
- text=text.trim()+'\n\n'
+ if(text)text+='\n\n'
  if(mixed){
   text+=order.map(({p:x,qty:k})=>x.name+'\n'+k+(pairs(x)?(k===1?' par':' pares'):(k===1?' unidad':' unidades'))+' × '+money(x.price)+' = '+money(k*x.price)).join('\n\n')
   text+='\n\n💰 Subtotal: '+money(q.subtotal)
@@ -174,6 +189,23 @@ function message(){
  }else if(mode!=='pickup')text+='\n\n🏦 Total por transferencia: '+money(q.prices.transfer)
  return text
 }
+let prefix=''
+function withGreeting(body){
+ const name=val('client')
+ prefix=el('greet').checked&&!/^(?:¡|¿)?(?:hola|buenos días|buenas tardes|buenas noches)\b/i.test(body.trim())?'¡Hola'+(name?', '+name:'')+'! 👋\n\n':''
+ return prefix+body
+}
+function updateGreeting(){
+ const a=el('reply')
+ a.value=withGreeting(prefix&&a.value.startsWith(prefix.trimEnd())?a.value.slice(prefix.trimEnd().length).trimStart():a.value)
+ refresh()
+}
+function used(){
+ el('greet').checked=false
+ updateGreeting()
+}
+el('greet').onchange=updateGreeting
+el('client').oninput=updateGreeting
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
 function refresh(){let a=el('reply');a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 function render(){
@@ -181,20 +213,20 @@ function render(){
  dirty=false;[...el('topics').children,...el('extra').children].forEach((b,i)=>b.classList.toggle('active',i===topic))
  el('more').querySelector('summary').textContent=topic>3?topics[topic]+' · Cambiar respuesta':'Más respuestas'
  let t=message()
- if(t&&p&&el('link').checked&&topic!==8)t+='\n\n'+order.map(r=>new URL('./?producto='+encodeURIComponent(r.p.id),location.href)).join('\n')
- el('reply').value=t;el('notice').textContent=t?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
+ if(t&&p&&el('link').checked&&topic<8)t+='\n\n'+order.map(r=>new URL('./?producto='+encodeURIComponent(r.p.id),location.href)).join('\n')
+ el('reply').value=withGreeting(t);el('notice').textContent=t?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
  refresh()
 }
-async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').textContent='✓ Copiado. Pegalo en el chat.'}catch{let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();el('notice').textContent=ok?'✓ Copiado':'Seleccioná y copiá el texto manualmente.'}}
-el('copy').onclick=()=>copy(val('reply'))
-el('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener')
+async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').textContent='✓ Copiado. Pegalo en el chat.';return true}catch{let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();el('notice').textContent=ok?'✓ Copiado':'Seleccioná y copiá el texto manualmente.';return ok}}
+el('copy').onclick=async()=>{const t=val('reply');if(await copy(t)&&t===val('reply'))used()}
+el('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener');used()}
 el('reply').oninput=()=>{dirty=true;refresh()}
 el('search').oninput=list
-for(let id of ['client','link'])el(id).oninput=render
+el('link').oninput=render
 el('mode').onchange=clearArea
-el('reset').onclick=()=>{for(let id of ['client','search'])el(id).value='';order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
+el('reset').onclick=()=>{for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
-try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra, amigo! 🎮'}catch{}
+try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
 setInterval(()=>{
  let a=el('source').contentWindow.gcRespuestas?.()
