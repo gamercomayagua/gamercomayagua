@@ -973,10 +973,21 @@ function paymentComparison(q){
  ];
 }
 function paymentComparisonMarkup(q){
- return paymentComparison(q).map(function(row){
-  var unavailable=row[1]==='NO DISPONIBLE'||row[4]==='NO DISPONIBLE';
-  return '<div class="gc-review-total gc-payment-'+row[3]+(unavailable?' gc-payment-unavailable':'')+'"><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd>'+(row[3]==='cod'&&!unavailable?'<dd class="gc-payment-status">'+(unavailable?'NO DISPONIBLE':'DISPONIBLE')+'</dd>':'')+(row[2]?'<dd class="gc-payment-difference">'+esc(row[2])+'</dd>':'')+'</div>';
+ const paths={transfer:'M3 9h18L12 3 3 9Zm2 3v5m5-5v5m4-5v5m5-5v5M3 21h18',tigo:'M7 2h10v20H7zM10 5h4m-3 14h2',cod:'M2 5h12v12H8m-5 0H2V5m12 4h4l4 5v3h-1m-5 0h-2M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z'};
+ const allMethods=payMode==='all';
+ const choices=paymentComparison(q).filter(row=>allMethods||row[3]===payMode).map(function([label,amount,note,id]){
+  const off=id==='cod'&&!q.codAllowed,locked=off||q.shipping===null||!allMethods;
+  const title=id==='transfer'?'Depósito o transferencia':label;
+  const icon='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[id]+'"/></svg>';
+  const hint=off?q.codReason:id==='transfer'?'Sin recargo':note.replace('Recargo: ','Recargo de ');
+  const body='<span>'+icon+esc(title)+'</span><b>'+esc(off?'No disponible':amount)+'</b><small>'+esc(hint)+'</small>';
+  const cls='class="gc-method gc-m-'+id+(off?' is-off':'')+'"';
+  return locked?'<div '+cls+'>'+body+'</div>':'<button type="button" '+cls+' data-method="'+id+'">'+body+'</button>';
  }).join('');
+ return '<div class="gc-method-heading"><b>'+(allMethods?'Opciones de pago':'Total a pagar')+'</b>'+
+ (!allMethods?'<button type="button" data-method="all">Comparar de nuevo</button>':'')+'</div>'+
+ '<div class="gc-method-grid'+(allMethods?'':' is-single')+'">'+choices+'</div>'+
+ (allMethods&&q.shipping!==null?'<small class="gc-method-help">Tocá una opción para cotizar solo con ese pago.</small>':'');
 }
 function tigoFeeLine(q){
  return '<div class="gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>';
@@ -1058,6 +1069,15 @@ $('gcViewed').onclick=function(){
 function detailControls(box,p){
  const buy=box.querySelector('.gc-add'),price=box.querySelector('.gc-pinned-price');
  if(buy.disabled)return;
+ const locationPicker=wrap('<div class="gc-estimate" role="group" aria-label="Simular entrega de este producto"><button type="button" data-mode="national" aria-pressed="true">Con envío</button><button type="button" data-mode="pickup" aria-pressed="false">Retiro en tienda</button></div>').firstElementChild;
+ let estimateMode='national';
+ box.querySelector('.gc-product-payments h3').replaceWith(locationPicker);
+ locationPicker.onclick=e=>{
+  const option=e.target.closest('button[data-mode]');if(!option)return;
+  estimateMode=option.dataset.mode;
+  for(const b of locationPicker.children)b.setAttribute('aria-pressed',String(b===option));
+  group.refreshQty();
+ };
  const group=wrap('<div class="gc-order-controls" role="group" aria-label="Cantidad en tu cotización">'+
   '<button type="button" class="gc-order-minus" aria-label="Quitar una unidad">−</button>'+
   '<output aria-live="polite"></output></div>').firstElementChild;
@@ -1079,8 +1099,8 @@ function detailControls(box,p){
   }
   count.textContent=n;
   if(valid){
-   const qty=n||1,quote=calc([{p:item,qty}],'national');
-   box.querySelector('.gc-payment-caption').textContent=qty+(qty===1?' unidad':' unidades')+' · '+(quote.free?'Envío gratis':'Incluye envío nacional');
+   const qty=n||1,quote=calc([{p:item,qty}],estimateMode);
+   box.querySelector('.gc-payment-caption').textContent=qty+(qty===1?' unidad':' unidades')+' · '+(estimateMode==='pickup'?'Retiro sin costo':quote.free?'Envío gratis':'Incluye envío nacional de '+money(quote.shipping));
    box.querySelector('.gc-paygrid').replaceWith(wrap(paymentRows(quote)).firstElementChild);
   }
   buy.textContent=n?'＋':defaultLabel;
@@ -1561,7 +1581,7 @@ function cartView(refresh){
  <details class="gc-local-terms"><summary>Condiciones de entrega local</summary><p>Salida desde Col. Piedras Bonitas. Incluye 10 min de cortesía. Si solicitás espera adicional (L 15–20), una parada extra (L 15 en la ciudad o L 20 fuera) o entrega calle adentro en Jarín (L 5–10), acordaremos el cargo antes del cobro. Sin servicio local en Siguatepeque ni La Libertad.</p></details>
 </div>
  <p id="gcSelectedTotal" class="gc-payment-note" role="status" hidden></p>
- <details class="gc-cart-compare" id="gcPaymentCompare"><summary>Opciones de pago</summary>
+ <details class="gc-cart-compare" id="gcPaymentCompare"><summary>Bancos y formas de pago</summary>
   <div id="gcCompare"></div>
   <button type="button" id="gcPaymentBanks" class="btn outline gc-payment-banks">Ver datos bancarios</button>
  </details>
@@ -1585,7 +1605,7 @@ function cartView(refresh){
     <label><span id="gcDiscountUnit">Cantidad a descontar (L)</span><input type="text" id="gcPdfDiscountValue" inputmode="decimal" maxlength="14" placeholder="Ej. 130"></label>
    </fieldset>
   </details>
-  <dl class="gc-price-breakdown" id="gcReviewBreakdown"></dl>
+  <dl class="gc-price-breakdown" id="gcReviewBreakdown"></dl><section id="gcMethodCards" aria-label="Totales por forma de pago"></section>
   <label class="gc-omit"><input type="checkbox" id="gcOmit" ${cartView.draft.omit?'checked':''}> Ocultar datos del cliente en texto y archivos</label>
   <div class="gc-share-row"><button type="button" id="gcStoreWa" disabled>WhatsApp a la tienda</button><button type="button" id="gcCopyText" disabled>Copiar texto</button></div>
   <small id="gcCopyFeedback" role="status"></small>
@@ -1780,10 +1800,8 @@ compare.innerHTML=paymentRows(q);
 var review=root.querySelector('#gcReviewBreakdown');
 review.innerHTML='<div class="gc-summary-half"><dt>Productos</dt><dd>'+money(q.grossSubtotal)+'</dd></div>'+
  (q.discount?'<div><dt>Descuento</dt><dd>− '+money(q.discount)+'</dd></div><div><dt>Subtotal con descuento</dt><dd>'+money(q.subtotal)+'</dd></div>':'')+
- '<div class="gc-summary-half"><dt>Valor del envío</dt><dd>'+(needsZone?'Elegí una zona':q.shipping===0?'Sin costo':money(q.shipping))+'</dd></div>'+
- (payMode==='tigo'?'<div><dt>'+tigoFeeLabel+'</dt><dd>'+tigoFeeAmount(q)+'</dd></div>':
-  payMode==='cod'&&fee!==null?'<div><dt>Comisión</dt><dd>'+money(fee)+'</dd></div>':'')+
- (payMode==='all'?paymentComparisonMarkup(q):'<div class="gc-review-total"><dt>Total</dt><dd>'+paymentAmount(chosen,payMode)+'</dd></div>');
+ '<div class="gc-summary-half"><dt>Valor del envío</dt><dd>'+(needsZone?'Elegí una zona':q.shipping===0?'Sin costo':money(q.shipping))+'</dd></div>';
+root.querySelector('#gcMethodCards').innerHTML=paymentComparisonMarkup(q);
 if(payMode==='cod'&&chosen!==null)review.insertAdjacentHTML('beforeend','<div><dt>Anticipo</dt><dd>'+money(q.shipping+fee)+'</dd></div><div><dt>Saldo al recibir</dt><dd>'+money(q.subtotal)+'</dd></div>');
 paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el total.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
 paymentNote.hidden=!paymentNote.textContent;
@@ -1796,6 +1814,14 @@ var result={items:items,q:q,discount:discount};updateQuoteOutputs(result);return
 shippingSelect.value=shippingMode;
 shippingSelect.onchange=function(){shippingMode=this.value;updateDeliveryFields();totalsRender();};
 paymentSelect.onchange=function(){payMode=this.value;totalsRender();};
+root.querySelector('#gcMethodCards').onclick=function(e){
+ const button=e.target.closest('button[data-method]');if(!button)return;
+ const prior=payMode;
+ paymentSelect.value=button.dataset.method;
+ paymentSelect.onchange();
+ const focus=this.querySelector('[data-method="'+prior+'"]')||this.querySelector('button');
+ focus?.focus({preventScroll:true});
+};
 if(window.GC_HONDURAS)window.GC_HONDURAS.bind(root.querySelector('#customerDepartment'),root.querySelector('#customerMunicipality'));
 else {root.querySelector('#customerDepartment').outerHTML='<input id="customerDepartment" placeholder="Departamento">';root.querySelector('#customerMunicipality').outerHTML='<input id="customerMunicipality" placeholder="Municipio">';}
 root.querySelector('#gcClear').onclick=function(){

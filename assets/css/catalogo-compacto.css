@@ -570,12 +570,6 @@ dialog.gc-bank-panel.gc-bank-pending header::after{content:"";position:absolute;
 #gcCopyRef,#gcZoom,.gc-proof button{border:0;background:#edf3fb;color:#19487a;font-size:13px;line-height:1.2;font-family:inherit;font-weight:700;border-radius:10px;padding:10px;cursor:pointer}
 #gcQuoteSummary .gc-omit{display:flex;flex-direction:row;gap:9px;align-items:center;font-size:13px;line-height:1.3;margin:12px 0;color:#405674;cursor:pointer}
 #gcOmit{width:19px;height:19px;margin:0;flex:none;accent-color:#126b59}
-#dialog #gcQuoteSummary #gcReviewBreakdown .gc-review-total:is(.gc-payment-transfer,.gc-payment-tigo,.gc-payment-cod){padding:10px 12px;border:0;border-radius:12px;margin-top:6px;font-variant-numeric:tabular-nums}
-#dialog #gcQuoteSummary #gcReviewBreakdown .gc-review-total.gc-payment-transfer{background:#e5f6f0;color:#086444}
-#dialog #gcQuoteSummary #gcReviewBreakdown .gc-review-total.gc-payment-tigo{background:#ebf3ff;color:#184e98}
-#dialog #gcQuoteSummary #gcReviewBreakdown .gc-review-total.gc-payment-unavailable{background:#f3f5f8;color:#526178}
-#dialog #gcQuoteSummary #gcReviewBreakdown .gc-review-total :is(dt,dd:first-of-type){color:inherit}
-#dialog #gcQuoteSummary #gcReviewBreakdown .gc-payment-unavailable dd:first-of-type{font-size:12px}
 #gcQuoteSummary .gc-design{margin:16px 0 8px}
 #gcQuoteSummary .gc-design button{display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left;align-content:center;align-items:center;justify-items:start;gap:3px 10px;padding:13px 10px;border-radius:12px;cursor:pointer}
 #gcQuoteSummary .gc-design i{grid-row:span 2;width:24px;height:32px}
@@ -603,4 +597,38 @@ dialog.gc-proof[open]{position:fixed;inset:0;margin:auto;border:none;width:min(9
  #gcQuoteSummary .gc-design button{display:flex;flex-direction:column}
  #gcQuoteSummary .gc-design i,#gcQuoteSummary #gcFileOptions svg{display:none}
  #gcQuoteSummary #gcFileOptions .gc-cart-actions .btn{font-size:12px}
+}
+
+/* Comparación de pagos */
+.gc-product-payments .gc-estimate{display:flex;gap:4px;background:#eff3f9;padding:4px;margin:0 0 9px;border-radius:13px}
+.gc-product-payments .gc-estimate button{flex:1;min-height:38px;border:0;border-radius:10px;cursor:pointer;color:#445c77;background:none;font:700 13px system-ui;padding:4px}
+.gc-product-payments .gc-estimate [aria-pressed=true]{background:white;color:#102747;box-shadow:0 1px 5px #142c4a20}
+#gcMethodCards{container-type:inline-size;margin:6px 0 12px;padding:0;border:0;background:none}
+#gcMethodCards .gc-method-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;min-height:35px;font-size:15px}
+#gcMethodCards .gc-method-heading button{background:#edf3fb;font:700 13px system-ui;border:0;border-radius:9px;color:#184877;cursor:pointer;padding:10px}
+#gcMethodCards .gc-method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:5px}
+#gcMethodCards .gc-method{--a:#006b5b;--b:#00463e;--c:#99ffdc;display:grid;gap:5px;align-items:center;background:radial-gradient(circle at 110% 110%,transparent 0 30%,#ffffff0d 30% 38%,transparent 38% 44%,#ffffff0b 44% 52%,transparent 52%),linear-gradient(125deg,var(--a),var(--b));padding:13px;text-align:left;border:0;border-radius:15px;color:#fff;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+#gcMethodCards button.gc-method{cursor:pointer}
+#gcMethodCards button.gc-method:hover,#gcMethodCards button.gc-method:focus-visible{outline:3px solid #7ca6d4;outline-offset:1px}
+#gcMethodCards .gc-m-tigo{--a:#194886;--b:#0b2352;--c:#ffde81}
+#gcMethodCards .gc-method span{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700}
+#gcMethodCards .gc-method :is(small,svg){color:var(--c);font-size:13px;font-weight:600;margin:0;flex:none}
+#gcMethodCards .gc-method b{font-size:clamp(21px,6.5cqw,27px);font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+#gcMethodCards .is-single .gc-method,#gcMethodCards .gc-m-cod{grid-column:1/-1;grid-template-columns:1fr auto;gap:4px 8px}
+#gcMethodCards .gc-m-cod{--a:#64418a;--b:#382459;--c:#ead2ff}
+#gcMethodCards .gc-m-cod.is-off{background:#eff3f8;color:#415975;--c:#50617a}
+#gcMethodCards :is(.gc-m-cod,.is-single .gc-method) b{grid-row:1/3;grid-column:2}
+#gcMethodCards .is-off b{font-size:14px;letter-spacing:0}
+#gcMethodCards .gc-method-help{display:block;color:#4a607d;font-size:12px;margin:8px 0 0}
+@container(max-width:435px){
+ #gcMethodCards .gc-method{padding:11px}
+ #gcMethodCards .gc-method span{font-size:13px}
+ #gcMethodCards .gc-method small{font-size:12px}
+ #gcMethodCards .gc-method-grid:not(.is-single) :is(.gc-m-tigo,.gc-m-transfer) span{min-height:32px}
+}
+@container(max-width:300px){
+ #gcMethodCards .gc-method-grid{grid-template-columns:1fr}
+ #gcMethodCards .gc-method{grid-template-columns:1fr auto}
+ #gcMethodCards .gc-method b{grid-row:1/3;grid-column:2}
+ #gcMethodCards .gc-method-grid:not(.is-single) :is(.gc-m-tigo,.gc-m-transfer) span{min-height:0}
 }

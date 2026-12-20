@@ -1,4 +1,4 @@
-// Public storefront and watermark editor. The private panel pins catalog-export.js by integrity hash.
+// Cotizaciones y fichas. El admin usa una copia de versión fija con verificación de integridad.
 /* Fichas y catálogos para compartir. */
 (function(){
 'use strict';
@@ -806,7 +806,16 @@ function quotePages(quote,pdf,logo,mobile,photos){
  });
  const sumLine=mobile?54:42;
  const summaryH=summary.length*sumLine+(mobile?48:38);
- const payH=options.length?(mobile?85+options.length*124:244):(mobile?144:126);
+ const methodsToShow=options.map(([name,value,note,status])=>{
+  const kind=name==='Tigo Money'?1:name==='Pagar al recibir'?2:0;
+  const off=/no disponible/i.test(value)||status==='NO DISPONIBLE';
+  const hint=String(note||(!kind?'Sin recargo':'')).replace(/^Recargo:\s*/i,'Recargo de ');
+  return {kind,value,hint,off,title:kind?name:'Depósito o transferencia'};
+ });
+ const compact=methodsToShow.length===3&&(mobile||methodsToShow[2].off);
+ const cardCount=methodsToShow.length-Number(compact);
+ const cardH=mobile?246:cardCount===3?176:178,headH=mobile?86:66;
+ const payH=options.length?headH+cardH+(compact?(mobile?114:82):0):(mobile?164:139);
  const tail=deliveryH+summaryH+payH+(mobile?54:44);
  const fixed=pdf&&!mobile,limit=fixed?1584:mobile?4950:5200;
  const room=limit-bodyTop-foot;
@@ -899,33 +908,59 @@ function quotePages(quote,pdf,logo,mobile,photos){
    });
    y+=summaryH;
    rect(M,y,B,2,rule);y+=mobile?22:20;
+   // Los importes ya vienen calculados por el pedido. El diseño solo los presenta.
+   const themes=[
+    ['#006b5b','#00463e','#8ef5cb'],
+    ['#194886','#0b2352','#ffda6b'],
+    ['#64418a','#382459','#ead2ff'],
+    ['#203e65','#10233f','#dbeafe']
+   ];
+   function paymentCard(x,top,w,h,kind){
+    const [from,to,accent]=themes[kind],g=c.createLinearGradient(x,top,x+w,top+h);
+    g.addColorStop(0,from);g.addColorStop(1,to);
+    const radius=mobile?27:20;
+    box(x,top,w,h,radius,g);
+    c.save();c.beginPath();c.roundRect(x,top,w,h,radius);c.clip();
+    c.lineWidth=h*.18;c.strokeStyle='rgba(255,255,255,.055)';
+    for(const r of [.60,.91]){
+     c.beginPath();c.arc(x+w+h*.12,top+h*1.09,h*r,0,Math.PI*2);c.stroke();
+    }
+    c.restore();
+    return accent;
+   }
    if(options.length){
-    text('Opciones de pago',M+4,y+(mobile?33:27),mobile?39:33,true);
-    const gap=16,col=(B-gap*(options.length-1))/options.length;
-    options.forEach(([label,value,note,status],i)=>{
-     const off=/no disponible/i.test(value)||status==='NO DISPONIBLE',kind=label==='Tigo Money'?1:label==='Pagar al recibir'?2:0;
-     const color=off?'#607188':['#00674f','#164da1','#90511e'][kind];
-     const bg=off?'#f1f3f6':['#e3f6ef','#e9f1ff','#fff1df'][kind];
-     const x=mobile?M:M+i*(col+gap),at=mobile?y+85+i*124:y+69,w=mobile?B:col;
-     box(x,at,w,mobile?110:175,18,bg);
-     icon(icons[kind],x+(mobile?54:38),at+(mobile?55:40),mobile?50:35,color);
-     const hint=String(note||(!kind?'Sin recargo':'')).replace(/^Recargo:\s*/i,'Recargo de ');
-     const title=label.replace('Depósito / Transferencia','Depósito o transferencia');
-     if(mobile){
-      text(title,x+102,at+(off||!hint?55:37),32,true,color,w-472);
-      if(!off&&hint)text(hint,x+102,at+78,27,false,color,w-466);
-      right(off?'No disponible':value,R-26,at+56,off?33:46,true,color,326);
-     }else{
-      text(title,x+67,at+40,23,true,color,w-82);
-      text(off?'No disponible':value,x+22,at+(off?106:95),off?32:42,true,color,w-44);
-      if(!off)text(hint,x+23,at+143,23,false,color,w-43);
+    text('Opciones de pago',M+2,y+(mobile?33:25),mobile?38:31,true);
+    const gap=mobile?20:16,col=(B-gap*(cardCount-1))/cardCount,top=y+headH;
+    methodsToShow.forEach(({kind,title,value,hint,off},i)=>{
+     if(i===cardCount){
+      const t=top+cardH+(mobile?18:14),h=mobile?96:68,cy=t+h/2;
+      box(M,t,B,h,mobile?22:15,off?'#f1f4f8':'#f2edfb');
+      const color=off?'#52647b':'#4c3073';
+      icon(truck,M+(mobile?55:42),cy,mobile?48:35,color);
+      text(title,M+(mobile?100:78),cy,mobile?32:25,true,color,B*.34);
+      if(!off&&hint)center(hint,M+B*.54,cy,mobile?26:21,false,color,B*.29);
+      right(off?'No disponible':value,R-28,cy,off?(mobile?30:24):(mobile?43:31),true,color,B*(off ? .49 : .26));
+      return;
+     }
+     const x=M+i*(col+gap),pad=mobile?29:22,topLine=top+(mobile?52:39),iconW=mobile?46:34;
+     const accent=paymentCard(x,top,col,cardH,kind);
+     icon(icons[kind],x+pad+iconW/2,topLine,iconW,accent);
+     text(title,x+pad+iconW+12,topLine,mobile?31:24,true,white,col-pad*2-iconW-12);
+     const amountY=top+(mobile?129:94);
+     text(off?'No disponible':value,x+pad,amountY,mobile?65:48,true,white,col-pad*2);
+     if(!off&&hint){
+      const noteY=top+cardH-(mobile?45:32);
+      if(!kind)icon('M5 12l4 4 10-10',x+pad+13,noteY,mobile?33:26,accent);
+      text(hint,x+pad+(kind?0:33),noteY,mobile?30:23,true,accent,col-pad*2-33);
      }
     });
    }else{
-    box(M,y,B,payH,20,ink);
-    text('Total a pagar',M+32,y+payH*.35,mobile?38:33,true,white,B*.5);
-    text(method,M+32,y+payH*.7,mobile?29:24,false,'#dce9fc',B*.5);
-    right(quote.total,R-32,y+payH/2,mobile?56:51,true,white,B*.41);
+    const kind=method==='Tigo Money'?1:method==='Pagar al recibir'?2:method?0:3;
+    const accent=paymentCard(M,y,B,payH,kind),offset=kind===3?32:(mobile?110:86);
+    if(kind!==3)icon(icons[kind],M+offset/2,y+payH/2,mobile?54:44,accent);
+    text(method?'Total a pagar':'Total',M+offset,y+payH*(method ? .35 : .5),mobile?37:31,true,white,B*.45);
+    if(method)text(method,M+offset,y+payH*.70,mobile?30:25,true,accent,B*.45);
+    right(quote.total,R-33,y+payH/2,mobile?62:54,true,white,B*.39);
    }
   }else text('Continúa en la siguiente página',M,y+30,24,false,muted);
   const bottom=H-(mobile?67:54);

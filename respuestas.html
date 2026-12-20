@@ -15,8 +15,23 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 #tmPanel button.active,#topics button[data-id="18"].active{background:#ffda59;color:#322805}
 #tmRestore{flex:1.7}#tmTotal:not(:empty){display:block;border-top:1px solid #ead899;margin-top:12px;padding-top:10px;white-space:pre-line;font-weight:700;line-height:1.6}
 #tmPanel [hidden]{display:none}#topics button[data-id="18"]{background:#fff2bf;color:#564109}
+#tmPanel{background:#f4f7fc;border:1px solid #dde6f3;color:#142641}
+#tmPanel button{border-color:#d3dfef;min-height:42px}
+#tmPanel button.active{background:#152e56;color:#fff}
+#tmTotal:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:none;padding:0;white-space:normal}
+#tmTotal span{background:linear-gradient(125deg,#006b5b,#00463e);color:white;padding:12px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}
+#tmTotal span+span{background:linear-gradient(125deg,#194886,#0b2352)}
+#tmTotal b{display:block;font-size:clamp(19px,5vw,24px);line-height:1.3;letter-spacing:-.5px}
+#tmTotal small{color:#99ffdc;font-weight:600;font-size:12px}
+#tmTotal span+span small{color:#ffde81}
+#tmShort #tmCopy{width:100%;color:#135849;font-size:14px;margin-top:10px}
+#editHint{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#undoReply{font-size:13px;min-height:42px}
+#tmNotice{color:#00614e}
+#tmPanel .row{gap:6px;align-items:end}#tmPanel .row:has(#tm15){align-items:stretch}#tmPanel .row>*{min-width:0}
+@media(max-width:370px){#tmPanel{padding:10px}#tmTotal span{padding:8px;font-size:13px}#tmTotal small{font-size:11px}#tmPanel button{font-size:13px}#tmRestore{flex:1.5}}
 </style>
-<header><div><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
+<header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
 <main><a href="#answers" class="jump">Ir a respuestas y bancos ↓</a><section><h2>1 · Armá el pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Buscar por nombre o código" autocomplete="off">
 <small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
@@ -36,20 +51,21 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <section id="answers"><h2>2 · Tu respuesta</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
 <div id="topics"></div><small id="current"></small>
 <div id="tmPanel" hidden>
-<strong>🟡 Tigo Money</strong>
+<strong id="tmHeading">Tigo Money</strong>
 <div class="row">
 <label id="tmPriceLabel">Productos sin envío (L)<input type="number" inputmode="numeric" min="1" max="999999999" step="1" id="tmPrice" placeholder="Ej. 1000"></label>
 <label>Recargo (%)<input id="tmRate" type="number" inputmode="decimal" min="0" step="0.01" value="20"></label></div>
-<div class="row"><button id="tm15">15 %</button><button id="tm20">20 %</button><button id="tmRestore">Usar pedido</button></div>
-<small>El porcentaje se mantiene en este chat. Nuevo chat vuelve al 20 %.</small>
+<div class="row"><button id="tm15">15 %</button><button id="tm18">18 %</button><button id="tm20">20 %</button><button id="tmRestore">Usar pedido</button></div>
+<small>La tienda usa 18 %. Cada chat nuevo vuelve al 20 %.</small>
 <output id="tmTotal" aria-live="polite"></output>
 <small id="tmHelp"></small>
+<div id="tmShort" hidden><button type="button" id="tmCopy">Copiar ambos totales</button><small id="tmNotice" role="status"></small></div>
 </div>
 <div id="bankBox" hidden><label for="account">Datos para compartir</label><select id="account"></select><small id="bankStatus" role="status"></small><button id="reloadBanks">Actualizar cuentas</button></div>
 <label id="greetBox"><span>Incluir saludos<small>Se desactiva al copiar el mensaje o abrir WhatsApp.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
 <label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlaces de productos</label>
 <textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
-<small>Podés editar el mensaje antes de copiarlo.</small><div id="notice" role="status"></div>
+<div id="editHint"><small>Podés editar el mensaje antes de copiarlo.</small><button id="undoReply" type="button" hidden>Recuperar edición</button></div><div id="notice" role="status"></div>
 <div class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
 <small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
@@ -217,7 +233,27 @@ function tmCalc(price,shipping){
  const fee=Math.ceil(base*Math.round(tmRate()*100)/10000)
  return {base,fee,total:base+fee}
 }
+let shortPayment=''
+function compareTotals(base,fee,total,delivery,warning){
+ const out=el('tmTotal')
+ const bank=document.createElement('span'),tigo=document.createElement('span')
+ bank.textContent='Transferencia'
+ tigo.textContent='Tigo Money'
+ for(const [cell,sum,hint] of [[bank,base,'Sin recargo'],[tigo,total,'Recargo de '+money(fee)]]){
+  const b=document.createElement('b'),small=document.createElement('small')
+  b.textContent=money(sum);small.textContent=hint;cell.append(b,small)
+ }
+ out.replaceChildren(bank,tigo)
+ shortPayment=delivery+'\n🏦 Depósito o transferencia: *'+money(base)+'*\n🟡 Tigo Money: *'+money(total)+'* (incluye '+money(fee)+' de recargo)'+(warning?'\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
+ el('tmShort').hidden=false
+}
+el('tmCopy').onclick=async()=>{
+ const msg=shortPayment
+ if(msg&&await copy(msg)&&msg===shortPayment)el('tmNotice').textContent='Totales copiados para WhatsApp.'
+}
 function tmUpdate(){
+ shortPayment='';el('tmShort').hidden=true;el('tmNotice').textContent=''
+ el('tmHeading').textContent=topic===3?'Comparar pagos · Recargo de Tigo Money':'Tigo Money'
  const full=topic===18
  el('tmPanel').hidden=!full&&topic!==3
  if(el('tmPanel').hidden)return
@@ -226,22 +262,22 @@ function tmUpdate(){
  const auto=order.length&&valid()&&order.every(r=>!r.missing&&r.p.price>0)?Math.ceil(subtotal()):''
  if(!tmManual)price.value=auto
  el('tmRestore').disabled=!auto
- for(const n of [15,20])el('tm'+n).classList.toggle('active',tmRate()===n)
+ for(const n of [15,18,20])el('tm'+n).classList.toggle('active',tmRate()===n)
  out.textContent=''
  help.textContent=''
  if(!val('tmRate')||!rate.validity.valid||!Number.isSafeInteger(Math.round(tmRate()*100)*1000000109)){help.textContent='Ingresá un porcentaje válido con hasta dos decimales.';return ''}
  if(!full)return
  if(!price.value||!price.validity.valid||!valid()){help.textContent='Ingresá el valor de los productos en lempiras enteros o revisá las cantidades.';return ''}
  const amount=Number(price.value),{base,fee,total}=tmCalc(amount,110)
- out.textContent='Envío nacional  + L 110\nRecargo ('+tmRate()+' %)  + '+money(fee)+'\nTotal  '+money(total)
  help.textContent=(tmManual?'Precio manual. ':'')+'Solo para envío nacional. El catálogo no cambia.'
  const names=order.map(r=>r.qty+' × '+r.p.name).join('\n')
  const check=order.some(r=>r.missing||r.p.soldOut||!api.confirmedStock(r.p)||r.qty>r.p.stock||(r.p.own&&api.ownOffline))
+ compareTotals(base,fee,total,'Con envío nacional de L 110',check)
  return '🟡 *Tigo Money*\n\n'+(names?names+'\n\n':'')+'Productos: '+money(amount)+'\nEnvío nacional: L 110\nSubtotal: '+money(base)+'\nRecargo ('+tmRate()+' %): '+money(fee)+'\n\n*Total a pagar: '+money(total)+'*'+(check?'\n\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
 }
 el('tmPrice').oninput=()=>{tmManual=true;render()}
 el('tmRate').oninput=render
-for(const n of [15,20])el('tm'+n).onclick=()=>{el('tmRate').value=n;render()}
+for(const n of [15,18,20])el('tm'+n).onclick=()=>{el('tmRate').value=n;render()}
 el('tmRestore').onclick=()=>{tmManual=false;render()}
 function message(){
  if(topic===14)return bankMessage()
@@ -294,6 +330,11 @@ function message(){
  if(area&&q.shipping!==area.price)return text+'\n\nTotal con domicilio: '+money(q.subtotal+area.price)
  if(!area&&mode!=='national'&&mode!=='pickup')return text
  if(topic===3||topic===4){
+  if(topic===3){
+   const shipping=mode==='national'?110:area?area.price:0
+   const totals=tmCalc(Math.ceil(q.subtotal),shipping)
+   compareTotals(q.prices.transfer,totals.fee,totals.total,mode==='pickup'?'Retiro en tienda':(area?'Con domicilio de ':'Con envío nacional de ')+money(shipping),!ok)
+  }
   const cod=q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.'
   text+='\n\n'+(topic===3?'🏦 Depósito o transferencia: '+money(q.prices.transfer)+'\n🟡 Tigo Money ('+tmRate()+' %): '+money(tmCalc(Math.ceil(q.subtotal),mode==='national'?110:area?area.price:0).total)+'\n':'')+'Pago al recibir: '+cod
  }else if(mode!=='pickup')text+='\n\n🏦 Total por transferencia: '+money(q.prices.transfer)
@@ -318,7 +359,15 @@ el('greet').onchange=updateGreeting
 el('client').oninput=updateGreeting
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
 function refresh(){let a=el('reply');a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
+let lastEdit=''
+el('undoReply').onclick=()=>{
+ if(!lastEdit)return
+ el('reply').value=lastEdit;lastEdit='';el('undoReply').hidden=true
+ dirty=true;prefix='';el('greet').checked=false;refresh();el('reply').focus()
+ el('notice').textContent='Se recuperó el texto anterior. Revisá los importes antes de enviarlo.'
+}
 function render(){
+ if(dirty&&val('reply')){lastEdit=el('reply').value;el('undoReply').hidden=false}
  el('hint').textContent=({local:area?'Tarifa seleccionada para este chat.':'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||''
  dirty=false;highlight()
  const tm=tmUpdate()
@@ -334,7 +383,7 @@ el('reply').oninput=()=>{dirty=true;refresh()}
 el('search').oninput=list
 el('link').oninput=render
 el('mode').onchange=clearArea
-el('reset').onclick=()=>{tmManual=false;el('tmPrice').value='';el('tmRate').value=20;el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
+el('reset').onclick=()=>{lastEdit='';dirty=false;el('undoReply').hidden=true;tmManual=false;el('tmPrice').value='';el('tmRate').value=20;el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
