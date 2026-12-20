@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-buscar-99">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-vistas-100">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -93,7 +93,7 @@ dialog.gc-bank-panel .gc-bank-whatsapp{background:#087356;color:white;border-rad
 #gcBankSender input,#gcBankSender select{font-size:16px;border-radius:12px}
 @media(max-height:460px){dialog.gc-bank-panel header p{display:none}dialog.gc-bank-panel header{padding:5px 12px}#gcBankDirectory .gc-pay-tabs{position:static}}
 </style>
-<link rel="stylesheet" href="assets/css/catalogo-compacto.css?v=83">
+<link rel="stylesheet" href="assets/css/catalogo-compacto.css?v=100">
 <style>
 #dialog .gc-checkout .gc-quote-steps{
  display:flex;align-items:center;gap:clamp(7px,2.3vw,16px);padding:10px clamp(12px,3vw,24px);
@@ -257,8 +257,8 @@ body.gc-picking #catalogo{padding-bottom:110px}
 <main class="container" id="catalogo" aria-label="Catálogo de productos">
 <div class="searchpanel" id="buscar-productos">
 <form class="gc-catalog-search" id="catalogSearchForm" role="search" aria-label="Buscar en el catálogo">
- <input id="search" aria-controls="gcMatches" aria-expanded="false" type="search" placeholder="Buscar producto o código" autocomplete="off" enterkeyhint="search" aria-label="Buscar productos">
- <button class="gc-clear-search" id="clearSearch" type="button" aria-label="Borrar búsqueda" hidden>×</button>
+ <input id="search" aria-keyshortcuts="/" aria-controls="gcMatches" aria-expanded="false" type="search" placeholder="Buscar producto o código" autocomplete="off" enterkeyhint="search" aria-label="Buscar productos">
+ <kbd aria-hidden="true" class="gc-key-hint">/</kbd><button class="gc-clear-search" id="clearSearch" type="button" aria-label="Borrar búsqueda" hidden>×</button>
  <button class="btn" type="submit" aria-label="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg></button>
 </form><details class="gc-search-filters"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>Filtros<span class="gc-filter-long"> y orden</span></span></summary><div class="gc-search-filter-fields"><div class="gc-more-views"><a data-store-view="nuevo" href="?vista=nuevo">Lo nuevo</a><a data-store-view="combos" href="?vista=combos">Combos</a></div><div class="gc-category-field"><span>Categoría</span><button class="gc-category-trigger" id="categoryTrigger" type="button" aria-haspopup="dialog" aria-controls="categoryPicker" hidden><span id="categoryLabel">Todas</span><span aria-hidden="true">⌄</span></button><select id="category" aria-label="Filtrar categoría"><option value="">Todas las categorías</option></select></div><label id="subcategoryField" hidden>Subcategoría<select id="subcategory"></select></label><label class="gc-sort-field">Ordenar por<select id="sort" aria-label="Ordenar productos"><option value="default">Más recientes</option><option value="priceup">Precio: menor a mayor</option><option value="pricedown">Precio: mayor a menor</option><option value="units">Más unidades confirmadas</option><option value="name">Nombre A-Z</option></select></label><div class="gc-budget"><label>Desde (L)<input type="number" min="0" inputmode="numeric" id="gcMin" placeholder="0"></label><label>Hasta (L)<input type="number" min="0" inputmode="numeric" id="gcMax" placeholder="Sin límite"></label><label><input type="checkbox" id="gcFree"> Envío gratis</label><small hidden id="gcRangeError" role="alert">El mínimo supera al máximo.</small></div><div class="gc-filter-toggles"><button id="ownOnly" class="btn outline" type="button" aria-pressed="false" hidden>Propios</button><label class="gc-available-filter"><input type="checkbox" id="inStockOnly"> En stock</label><label class="gc-available-filter"><input type="checkbox" id="showSoldOut"> Incluir agotados</label></div></div></details></div>
 <section id="gcMatches" hidden aria-label="Resultados rápidos"></section>
@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="assets/js/marks.js?v=gc-firma-64"></script>
 <script defer src="assets/js/catalog-export-hd.js?v=gc-foto-94"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-buscar-99"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-vistas-100"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-single-53"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');

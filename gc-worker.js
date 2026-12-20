@@ -1,10 +1,10 @@
 const files=[
-  "assets/js/catalogo-comercio.js?v=gc-catalogo-95",
+  "assets/js/catalogo-comercio.js?v=gc-vistas-100",
   "assets/logo-compartir.png",
   "assets/css/catalogo-comercio.css?v=gc-product-photo-focus-20261213",
   "assets/css/store-mobile.css?v=gc-single-53",
   "assets/css/product-photo-focus.css?v=gc-mobile-sheet-46",
-  "assets/css/catalogo-compacto.css?v=83",
+  "assets/css/catalogo-compacto.css?v=100",
   "assets/css/compartir.css?v=93",
   "assets/logo-gamer-comayagua.webp",
   "data/live-config.js?v=gc-galeria-descarga-20261213",
@@ -21,7 +21,7 @@ const files=[
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-3';
+const version='gc-shell-4';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

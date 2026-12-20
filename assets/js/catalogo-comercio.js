@@ -39,6 +39,12 @@ function readCart(){try{var saved=JSON.parse(localStorage.getItem('gc-cart')||'{
 function saveCart(){try{localStorage.setItem('gc-cart',JSON.stringify(cart));}catch(e){}renderCounts();}
 function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.qty;},0);$('countTop').textContent=n;$('countFloat').textContent=n;
  const amount=money(calc(cartItems(),'national').grossSubtotal);
+ const top=$('cartTop');
+ top.querySelector('.gc-header-cart-label').textContent=n?amount:'Mi cotización';
+ top.title=n?'Subtotal sin envío '+amount:'Mi cotización';
+ top.setAttribute('aria-label','Abrir mi cotización'+(n?', '+n+(n===1?' artículo':' artículos')+', subtotal sin envío '+amount:''));
+ top.classList.toggle('gc-filled',n>0);
+ document.querySelectorAll('.gc-order-controls').forEach(group=>group.refreshQty?.());
  const mobile=$('cartFloat');
  mobile.querySelector('.gc-app-label').textContent=n?amount:'Cotizar';
  mobile.setAttribute('aria-label','Abrir mi cotización'+(n?', subtotal sin envío '+amount:''));
@@ -149,12 +155,18 @@ function updateQuickAdd(button){
  }
  button.setAttribute('aria-label',button.title+(quantity?' · '+quantity+' en tu cotización':''));
 }
-function add(p){
+function removeUnit(id){
+ if(!cart[id])return;
+ if(--cart[id]<=0)delete cart[id];
+ saveCart();showPhoneNav();
+ if(!cart[id])toast('Producto quitado de tu cotización');
+}
+function add(p,quiet=false){
  p=all.find(function(item){return item.id===p.id;});
  if(p&&checkingUnits(p)){toast('Verificando existencias…');return;}
  if(!p||p.soldOut||p.price===null){toast('Este artículo debe consultarse antes de cotizar.');return;}
  if((cart[p.id]||0)>=maxQty(p)){toast('Ya agregaste la cantidad máxima disponible.');return;}
- cart[p.id]=(cart[p.id]||0)+1;saveCart();showPhoneNav();toast('Agregado a tu carrito');
+ cart[p.id]=(cart[p.id]||0)+1;saveCart();showPhoneNav();if(!quiet)toast('Agregado a tu carrito');
 }
 var savedCombos=window.GC_COMBOS||[],comboGroup=$('comboGroup'),comboSize=$('comboSize'),comboOrder=$('comboOrder');
 var comboPrices='loading',comboPage=0,combosPerPage=6;
@@ -689,9 +701,24 @@ var quickFilters=document.createElement('div');
 quickFilters.className='gc-quick-filters';
 var stockToggle=document.querySelector('.gc-stock-toggle'),catalogTools=document.querySelector('.gc-catalog-options');
 if(stockToggle&&catalogTools){
- const pickShortcut=wrap('<button type="button" id="gcQuickPick" aria-label="Seleccionar para descargar fichas"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Fichas</button>').firstElementChild;
+ const pickShortcut=wrap('<button type="button" id="gcQuickPick" aria-label="Seleccionar para descargar fichas"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Fichas</span></button>').firstElementChild;
  pickShortcut.onclick=function(){catalogTools.open=false;$('gcSelectCatalog').click()};
- quickFilters.append(stockToggle,photoToggle,pickShortcut);
+ const views=wrap('<div class="gc-layout" role="group" aria-label="Vista del catálogo">'+
+  '<button type="button" data-mode="grid" title="Cuadrícula" aria-label="Cuadrícula" aria-controls="products"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg><span>Cuadrícula</span></button>'+
+  '<button type="button" data-mode="list" title="Lista compacta" aria-label="Lista compacta" aria-controls="products"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h2m5 0h11M3 12h2m5 0h11M3 19h2m5 0h11"/></svg><span>Lista</span></button></div>').firstElementChild;
+ const setMode=mode=>{
+  $('products').classList.toggle('gc-list',mode==='list');
+  for(const button of views.children)button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+ };
+ let mode='grid';
+ try{if(localStorage.getItem('gc-catalog-layout')==='list')mode='list'}catch{}
+ setMode(mode);
+ for(const button of views.children)button.onclick=()=>{
+  setMode(button.dataset.mode);
+  try{localStorage.setItem('gc-catalog-layout',button.dataset.mode)}catch{}
+ };
+ pickShortcut.title='Seleccionar para descargar fichas';
+ quickFilters.append(stockToggle,photoToggle,pickShortcut,views);
  catalogTools.before(quickFilters);
 }else $('products').before(photoToggle);
 
@@ -848,10 +875,8 @@ function render(){
   var units=document.createElement('output');
   units.setAttribute('aria-live','polite');
   less.onclick=function(){
-   if(!cart[p.id])return;
-   if(--cart[p.id]<=0)delete cart[p.id];
-   saveCart();showPhoneNav();
-   if(!cart[p.id]){quickAdd.focus({preventScroll:true});toast('Producto quitado de tu cotización');}
+   removeUnit(p.id);
+   if(!cart[p.id])quickAdd.focus({preventScroll:true});
   };
   step.append(less,units,quickAdd);
   purchaseRow.appendChild(step);
@@ -1029,6 +1054,44 @@ $('gcViewed').onclick=function(){
  }
  open(box,'history');
 };
+// La ficha y las tarjetas comparten la misma cantidad y el límite vigente.
+function detailControls(box,p){
+ const buy=box.querySelector('.gc-add'),price=box.querySelector('.gc-pinned-price');
+ if(buy.disabled)return;
+ const group=wrap('<div class="gc-order-controls" role="group" aria-label="Cantidad en tu cotización">'+
+  '<button type="button" class="gc-order-minus" aria-label="Quitar una unidad">−</button>'+
+  '<output aria-live="polite"></output></div>').firstElementChild;
+ const less=group.firstElementChild,count=group.lastElementChild;
+ const link=wrap('<button type="button" class="gc-see-cart"><span>Ver cotización</span><b></b></button>').firstElementChild;
+ buy.before(link,group);
+ group.append(buy);
+ const defaultLabel=buy.textContent;
+ group.refreshQty=()=>{
+  const item=all.find(x=>x.id===p.id);
+  const valid=item&&!item.soldOut&&item.price!==null&&!checkingUnits(item);
+  const n=valid?Math.min(cart[p.id]||0,maxQty(item)):0;
+  group.classList.toggle('gc-has-units',n>0);
+  link.hidden=!n;
+  if(price)price.hidden=!!n;
+  if(n){
+   link.lastElementChild.textContent=n+' × '+money(item.price);
+   link.setAttribute('aria-label','Ver cotización. '+n+' de este producto a '+money(item.price)+' cada uno');
+  }
+  count.textContent=n;
+  if(valid){
+   const qty=n||1,quote=calc([{p:item,qty}],'national');
+   box.querySelector('.gc-payment-caption').textContent=qty+(qty===1?' unidad':' unidades')+' · '+(quote.free?'Envío gratis':'Incluye envío nacional');
+   box.querySelector('.gc-paygrid').replaceWith(wrap(paymentRows(quote)).firstElementChild);
+  }
+  buy.textContent=n?'＋':defaultLabel;
+  buy.disabled=!valid||n>=maxQty(item);
+  buy.setAttribute('aria-label',buy.disabled&&n?'Máximo disponible':n?'Añadir una unidad':'Añadir al carrito');
+  buy.title=buy.getAttribute('aria-label');
+ };
+ less.onclick=()=>{removeUnit(p.id);if(!cart[p.id])buy.focus({preventScroll:true})};
+ link.onclick=()=>cartView();
+ group.refreshQty();
+}
 function detail(p,asPage){
  const viewedKey=savedKey(p);
  viewed=[viewedKey,...viewed.filter(key=>key!==viewedKey)].slice(0,12);storeViews();
@@ -1061,7 +1124,7 @@ function detail(p,asPage){
  if(p.soldOut)box.classList.add('gc-soldout-detail');
  var addButton=box.querySelector('.gc-add');
  if(checkingUnits(p))addButton.disabled=true;
- addButton.onclick=function(){add(p);};
+ addButton.onclick=function(){add(p,true);};
  var whatsapp=box.querySelector('.gc-whatsapp');
  var direct=new URL('./',location.href);
  direct.searchParams.set('producto',p.id);
@@ -1138,6 +1201,7 @@ function detail(p,asPage){
   primaryActions.append(price,buy);
  }
  primaryActions.append(moreToggle);
+ detailControls(box,p);
  var cards=wrap('<button type="button" class="gc-card-download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3"/></svg><span>Descargar con envío</span><small>Vertical o cuadrada</small></button>').firstElementChild;
  cards.onclick=function(){openCards([all.find(item=>item.id===p.id)||p]);};
  secondaryActions.appendChild(cards);
@@ -2408,5 +2472,13 @@ if(window.GC_MARKS)window.GC_MARKS.applyStyles();
 if(window.parent!==window && location.search==='?respuestas=1'){
  window.gcRespuestas=()=>catalogReady?{all,ownOffline,stockText,confirmedStock,displayProductCode,quote:(p,qty,mode,zone)=>calc([{p,qty}],mode,0,zone)}:null;
 }
+document.addEventListener('keydown',event=>{
+ if(event.key!=='/'||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.isComposing)return;
+ if(currentDialog||productPageMode||document.querySelector('dialog[open]')||event.target.closest('textarea,input,select,[contenteditable]'))return;
+ event.preventDefault();
+ $('search').scrollIntoView({block:'center'});
+ $('search').focus({preventScroll:true});
+ $('search').select();
+});
 readCart();renderCounts();renderStoreView();renderCombos();init();
 })();
