@@ -1540,8 +1540,8 @@ function cartView(refresh){
  currentDialog='cart';
  var root=wrap(`<div class="gc-checkout"><header class="gc-cart-head"><img alt="" src="${esc(logoUrl())}"><div><h2 id="gcCartTitle">Mi cotización</h2><p id="gcCartCount"></p></div></header>
  <ol class="gc-quote-steps" aria-label="Pasos de la cotización">
-  <li aria-current="step"><span aria-hidden="true">1</span> Productos</li>
-  <li><span aria-hidden="true">2</span> Entrega y pago</li>
+  <li aria-current="step"><span aria-hidden="true">1</span> <button type="button">Productos</button></li>
+  <li><span aria-hidden="true">2</span> <button type="button">Entrega y pago</button></li>
  </ol>
  <div class="gc-cart-scroll" id="gcCartScroll">
 <div class="gc-cart-layout"><div class="gc-cart-main">
@@ -1553,7 +1553,7 @@ function cartView(refresh){
  <h3>Entrega y pago</h3>
  <div class="gc-cart-fields">
   <label>Entrega<select id="gcCartShipping"><option value="national">Envío nacional</option><option value="local">Comayagua y alrededores</option><option value="pickup">Retiro en tienda</option></select></label>
-  <label>Pago<select id="gcCartPayment"><option value="transfer">Depósito / Transferencia</option><option value="tigo">Tigo Money</option><option value="cod">Pagar al recibir</option><option value="all">Todas las formas de pago</option></select></label>
+  <label>Pago<select id="gcCartPayment"><option value="transfer">Depósito / Transferencia</option><option value="tigo">Tigo Money</option><option value="cod">Pagar al recibir</option><option value="all">Comparar</option></select></label>
  </div><div id="gcLocalField" class="gc-local-chooser" hidden>
  <div class="gc-local-fields"><label for="gcLocalSearch">Buscar barrio, colonia o destino<input id="gcLocalSearch" type="search" placeholder="Ej. Lomas del Río, Suyapa, Lejamaní" autocomplete="off"></label>
  <label for="gcLocalZone">Zona de entrega<select id="gcLocalZone"><option value="">Seleccioná un destino</option></select></label></div>
@@ -1576,8 +1576,8 @@ function cartView(refresh){
 </div></details>
  <section class="gc-section" id="gcQuoteSummary" data-cart-group="gcReviewSection" hidden>
   <header class="gc-quote-summary-head">
-   <h3>Resumen:</h3>
-   <p>Referencia <span>${esc(cartView.draft.reference)}</span></p>
+   <h3>Resumen</h3><button type="button" id="gcCopyRef">Copiar referencia</button>
+   <p><span>${esc(cartView.draft.reference)}</span></p>
   </header>
   <details id="gcQuoteDiscount"><summary>Aplicar descuento</summary>
    <fieldset class="gc-pdf-discount" aria-label="Descuento de la cotización">
@@ -1586,11 +1586,12 @@ function cartView(refresh){
    </fieldset>
   </details>
   <dl class="gc-price-breakdown" id="gcReviewBreakdown"></dl>
+  <label class="gc-omit"><input type="checkbox" id="gcOmit" ${cartView.draft.omit?'checked':''}> Ocultar datos del cliente en texto y archivos</label>
   <div class="gc-share-row"><button type="button" id="gcStoreWa" disabled>WhatsApp a la tienda</button><button type="button" id="gcCopyText" disabled>Copiar texto</button></div>
   <small id="gcCopyFeedback" role="status"></small>
   <textarea id="gcCopyFallback" readonly hidden aria-label="Texto de la cotización"></textarea>
-  <details id="gcPreviewDetails" class="gc-quote-preview" aria-labelledby="gcPreviewTitle"><summary id="gcPreviewTitle">Ver vista previa de la cotización</summary>
-   <div class="gc-preview-head"><label>Formato <select id="gcPreviewFormat"><option value="pdf">PDF</option><option value="png">PNG</option></select></label></div>
+  <details id="gcPreviewDetails" class="gc-quote-preview" aria-labelledby="gcPreviewTitle"><summary id="gcPreviewTitle">Vista previa</summary>
+   <div class="gc-preview-head"><label>Formato <select id="gcPreviewFormat"><option value="pdf">PDF</option><option value="png">Imagen</option></select></label><button id="gcZoom" type="button" disabled>Ampliar</button></div>
    <p id="gcPreviewStatus" role="status">Preparando vista previa…</p>
    <div id="gcPreviewPages" class="gc-preview-pages"></div>
   </details>
@@ -1601,11 +1602,13 @@ function cartView(refresh){
   </div>
   <details id="gcFileOptions" open><summary hidden>Descargar o compartir archivo</summary>
   <div class="gc-cart-actions">
-   <button type="button" id="gcSharePdf" class="btn red">Compartir PDF</button>
-   <button type="button" id="gcDownloadPdf" class="btn outline">Descargar PDF</button>
-   <button type="button" id="gcDownloadPng" class="btn outline">Descargar PNG</button>
+   <button type="button" id="gcShareImage" class="btn red"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>Compartir imagen</button>
+   <button type="button" id="gcSharePdf" class="btn red"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>Compartir PDF</button>
+   <button type="button" id="gcDownloadPng" class="btn outline"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Bajar imagen</button>
+   <button type="button" id="gcDownloadPdf" class="btn outline"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Bajar PDF</button>
   </div>
   </details>
+  <p id="gcExportFeedback" role="status"></p>
   <details class="gc-section" id="gcAdminQuoteTools">
    <summary>Guardar en el administrador</summary>
    <p>Copiá el código y pegalo en Administrar tienda → Cotizaciones → Importar desde Mi cotización.</p>
@@ -1825,7 +1828,25 @@ function showCartTab(id,focus){
 }
 nextButton.onclick=function(){showCartTab('gcReviewSection',true);};
 root.querySelector('#gcCartBack').onclick=function(){showCartTab('gcItemsSection',true);};
-var exportButtons=['gcSharePdf','gcDownloadPdf','gcDownloadPng'].map(function(id){return root.querySelector('#'+id);});
+root.querySelectorAll('.gc-quote-steps button').forEach(function(button,i){
+ button.onclick=function(){
+  if(!button.closest('li').hasAttribute('aria-current'))(i?nextButton:root.querySelector('#gcCartBack')).click();
+ };
+});
+root.querySelector('#gcCopyRef').onclick=async function(){
+ var ref=root.querySelector('.gc-quote-summary-head span');
+ try{
+  await navigator.clipboard.writeText(ref.textContent);
+  this.textContent='¡Copiada!';
+  setTimeout(()=>{this.textContent='Copiar referencia';},1700);
+ }catch(e){window.getSelection().selectAllChildren(ref);this.textContent='Copiá la selección';}
+};
+root.querySelector('#gcOmit').onchange=function(){
+ cartView.draft.omit=this.checked;
+ root.querySelector('#gcCopyFallback').value='';
+ totalsRender();
+};
+var exportButtons=['gcSharePdf','gcDownloadPdf','gcDownloadPng','gcShareImage'].map(function(id){return root.querySelector('#'+id);});
 var previewDetails=root.querySelector('#gcPreviewDetails'),previewFormat=root.querySelector('#gcPreviewFormat'),
  previewPages=root.querySelector('#gcPreviewPages'),previewStatus=root.querySelector('#gcPreviewStatus');
 var previewTimer,previewVersion=0,previewKey=null,exportBusy=false,availableQuote=null;
@@ -1913,7 +1934,8 @@ copyText.onclick=async function(){
 function updateQuoteOutputs(result){
  var valid=catalogReady&&result.items.length&&result.q.shipping!==null&&result.discount!==null&&result.q.prices[payMode==='all'?'transfer':payMode]!==null;
  var reviewing=!root.querySelector('#gcQuoteSummary').hidden;
- var quote=reviewing&&valid?quoteDocument(result.items,result.q,customerData(),cartView.draft):null;
+ var quote=reviewing&&valid?quoteDocument(result.items,result.q,cartView.draft.omit?{}:customerData(),cartView.draft):null;
+ if(quote&&cartView.draft.omit&&shippingMode==='local')quote.details=[['Entrega','Entrega local']];
  availableQuote=quote;
  storeWa.disabled=copyText.disabled=!quote;
  fallback.hidden=true;copyFeedback.textContent='';
@@ -1938,6 +1960,7 @@ function updateQuoteOutputs(result){
  clearTimeout(previewTimer);
  previewPages.querySelectorAll('canvas').forEach(function(canvas){canvas.width=canvas.height=1;});
  previewPages.replaceChildren();
+ root.querySelector('#gcZoom').disabled=true;
  if(!key){
   previewStatus.textContent=quote?'':'Completá los datos válidos para ver tu cotización.';
   return;
@@ -1951,7 +1974,8 @@ function updateQuoteOutputs(result){
     canvases.forEach(function(canvas){canvas.width=canvas.height=1;});return;
    }
    canvases.forEach(function(canvas,index){canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Cotización, página '+(index+1));previewPages.appendChild(canvas);});
-   previewStatus.textContent='';
+   root.querySelector('#gcZoom').disabled=!canvases.length;
+   previewStatus.textContent=canvases.length>1?canvases.length+' páginas · Se guardarán juntas en PDF.':'';
   }catch(error){
    if(version!==previewVersion)return;
    previewKey=null;
@@ -1964,6 +1988,7 @@ previewDetails.ontoggle=previewFormat.onchange=totalsRender;
 root.querySelector('#gcCustomerDetails').addEventListener('input',totalsRender);
 root.querySelector('#gcCustomerDetails').addEventListener('change',totalsRender);
 async function exportQuote(format,share){
+ var quoteStatus=root.querySelector('#gcExportFeedback');
  var result=totalsRender(),q=result.q;
  if(!catalogReady){quoteStatus.textContent='Esperá a que se actualice el catálogo.';return;}
  if(!result.items.length){quoteStatus.textContent='Agregá un producto para preparar la cotización.';return;}
@@ -1983,16 +2008,18 @@ async function exportQuote(format,share){
     return;
    }catch(error){
     if(error.name==='AbortError'){
-     quoteStatus.textContent='También podés descargar el PDF y adjuntarlo en la app.';
+     quoteStatus.textContent='También podés descargar el archivo y adjuntarlo en la app.';
      return;
     }
    }
   }
   window.GC_EXPORT.saveFile(file);
-  quoteStatus.textContent=share?'PDF descargado. Adjuntalo en la app que prefieras.':'';
+  quoteStatus.textContent=(file.type==='application/pdf'?(format==='png'?'Se descargó un PDF con todas las páginas.':'PDF descargado.'):'Imagen descargada.')+(share?' Adjuntalo en la app que prefieras.':'');
+  setTimeout(function(){if(!exportBusy)quoteStatus.textContent='';},4500);
  }catch(error){quoteStatus.textContent='No se pudo generar el archivo. Probá de nuevo.';}
  finally{exportBusy=false;exportButtons.forEach(function(button){button.disabled=!availableQuote;});}
 }
+exportButtons[3].onclick=function(){exportQuote('png',true);};
 exportButtons[0].onclick=function(){exportQuote('pdf',true);};
 exportButtons[1].onclick=function(){exportQuote('pdf',false);};
 exportButtons[2].onclick=function(){exportQuote('png',false);};

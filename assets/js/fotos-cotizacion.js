@@ -2,7 +2,34 @@
  'use strict';
 
  let layout=window.matchMedia('(max-width: 680px)').matches?'mobile':'normal';
- let previewKind='pdf';
+ try{
+  const saved=localStorage.getItem('gc-quote-design');
+  if(['normal','mobile'].includes(saved))layout=saved;
+ }catch{}
+ let previewKind=layout==='mobile'?'png':'pdf';
+ function enlarge(summary){
+  const pages=summary.querySelectorAll('#gcPreviewPages canvas');
+  if(!pages.length)return;
+  const dialog=document.createElement('dialog');
+  dialog.className='gc-proof';
+  dialog.setAttribute('aria-label','Cotización ampliada');
+  dialog.innerHTML='<header><b>Vista previa</b><button type="button">Acercar</button><button type="button">Cerrar ✕</button></header><section></section>';
+  const box=dialog.querySelector('section');
+  pages.forEach(page=>{
+   const copy=page.cloneNode(false);
+   copy.getContext('2d').drawImage(page,0,0);
+   box.append(copy);
+  });
+  const [zoom,close]=dialog.querySelectorAll('button');
+  zoom.onclick=()=>{zoom.textContent=box.classList.toggle('zoom')?'Ajustar':'Acercar';};
+  box.onclick=e=>{if(e.target.tagName==='CANVAS')zoom.click();};
+  close.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.onclose=()=>{box.querySelectorAll('canvas').forEach(c=>{c.width=c.height=1;});dialog.remove();};
+  document.body.append(dialog);
+  dialog.showModal();
+ }
 
  function configureQuote(summary){
   if(summary.querySelector('#gcQuoteLayout'))return;
@@ -12,7 +39,12 @@
 
   const label=document.createElement('fieldset');
   label.className='gc-design';
-  label.innerHTML='<legend>Diseño del documento</legend><button type="button" data-shape="normal"><i aria-hidden="true"></i><b>Carta</b><small>8.5 × 11 pulgadas</small></button><button type="button" data-shape="mobile"><i aria-hidden="true"></i><b>Móvil 9:16</b><small>Una página · 1080 × 1920 px</small></button>';
+  label.innerHTML='<legend>Elegí el diseño</legend><button type="button" data-shape="mobile"><i aria-hidden="true"></i><b>WhatsApp</b><small>Vertical adaptable</small></button><button type="button" data-shape="normal"><i aria-hidden="true"></i><b>Carta</b><small>Para imprimir</small></button>';
+  const zoom=summary.querySelector('#gcZoom');
+  if(zoom){
+   zoom.onclick=()=>enlarge(summary);
+   summary.querySelector('#gcPreviewPages').onclick=e=>{if(e.target.tagName==='CANVAS')zoom.click();};
+  }
   const select=document.createElement('input');
   select.type='hidden';
   select.id='gcQuoteLayout';
@@ -28,6 +60,8 @@
   format.addEventListener('change',()=>{previewKind=format.value;});
   label.querySelectorAll('button').forEach(button=>button.onclick=()=>{
    layout=button.dataset.shape;
+   previewKind=layout==='mobile'?'png':'pdf';
+   try{localStorage.setItem('gc-quote-design',layout);}catch{}
    update();
    preview.open=true;
    format.dispatchEvent(new Event('change'));

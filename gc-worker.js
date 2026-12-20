@@ -1,19 +1,19 @@
 const files=[
-  "assets/js/catalogo-comercio.js?v=gc-vistas-100",
+  "assets/js/catalogo-comercio.js?v=gc-cotizar-101",
   "assets/logo-compartir.png",
   "assets/css/catalogo-comercio.css?v=gc-product-photo-focus-20261213",
   "assets/css/store-mobile.css?v=gc-single-53",
   "assets/css/product-photo-focus.css?v=gc-mobile-sheet-46",
-  "assets/css/catalogo-compacto.css?v=100",
+  "assets/css/catalogo-compacto.css?v=101",
   "assets/css/compartir.css?v=93",
   "assets/logo-gamer-comayagua.webp",
   "data/live-config.js?v=gc-galeria-descarga-20261213",
   "assets/js/honduras-locations.js",
   "assets/js/comayagua-tarifas.js?v=20261122-colonias",
   "assets/js/marks.js?v=gc-firma-64",
-  "assets/js/catalog-export-hd.js?v=gc-foto-94",
+  "assets/js/catalog-export-hd.js?v=gc-presupuesto-101",
   "data/combo-reference.js?v=20261119c",
-  "assets/js/fotos-cotizacion.js?v=gc-single-53",
+  "assets/js/fotos-cotizacion.js?v=gc-preview-101",
   "index.html",
   "manifest.webmanifest",
   "ventas.webmanifest",
@@ -21,7 +21,7 @@ const files=[
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-4';
+const version='gc-shell-5';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
