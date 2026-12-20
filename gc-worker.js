@@ -1,5 +1,5 @@
 const files=[
-  "assets/js/catalogo-comercio.js?v=gc-pagos-102",
+  "assets/js/catalogo-comercio.js?v=gc-proveedor-103",
   "assets/logo-compartir.png",
   "assets/css/catalogo-comercio.css?v=gc-product-photo-focus-20261213",
   "assets/css/store-mobile.css?v=gc-single-53",
@@ -21,7 +21,7 @@ const files=[
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-6';
+const version='gc-shell-7';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

@@ -3,7 +3,7 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var PHONE='50431517755';
-var CONFIG={shipping:110,tigo:0.18,cod:0.30,codMin:350};
+var CONFIG={shipping:110,tigo:0.20,cod:0.30,codMin:350};
 var catalogReady=false;
 var onlyNew=false,onlyCombos=false;
 var currentSupplierAdditions=[], withdrawn=new Set(), inventoryReady=false;
@@ -18,6 +18,17 @@ var productCodes=Object.create(null);
 var fixedPrices=new Set();
 var supplierMarkup=Number(window.GC_SUPPLIER_MARKUP_FALLBACK)||0;
 var manualSupplierPrices=Object.create(null);
+var supplierEdits=new Map();
+function readSupplierEdits(items){
+ if(!Array.isArray(items))return;
+ var cards=new Map();
+ items.forEach(function(item){
+  if(!item||!/^[-a-zA-Z0-9_]{1,65}$/.test(item.id)||typeof item.name!=='string'||!item.name.trim()||!Array.isArray(item.images))return;
+  var images=Array.from(new Set(item.images.map(cleanUrl).filter(Boolean))).slice(0,7);
+  cards.set(String(item.id),{id:String(item.id),name:item.name.trim(),description:String(item.description||''),photo:images[0]||'',images:images,photoFallback:''});
+ });
+ supplierEdits=cards;
+}
 var recentProductIds=new Set(), recentProductOrder=new Map();
 var incomingLink=new URLSearchParams(location.search);
 var catalogRevision=new URL(document.currentScript.src).search;
@@ -111,6 +122,9 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
   if(regularPrice!==null)regularPrice+=shippingIncluded;
   if(regularPrice>price&&price!==null)discount=Math.round(100*(regularPrice-price)/regularPrice);
  }
+ // El ID y el código de inventario no dependen de la ficha comercial.
+ var card=!p.own&&supplierEdits.get(String(p.id));
+ if(card)p=Object.assign({},p,card);
  var photos=Array.from(new Set([p.photo].concat(Array.isArray(p.images)?p.images:[]).map(cleanUrl).filter(Boolean))).slice(0,7);
  return {id:String(p.id),ref:String(p.ref||p.id),own:p.own===true,name:String(p.name),price:price,regularPrice:regularPrice,discount:discount,vendorOffer:useAdjustedPrice&&regularPrice!==null,promotion:(!useAdjustedPrice&&!manualPrice&&p.promotion===true)||regularPrice>price,cod:p.cod!==false,sku:String(p.sku||''),code:String(p.code||''),category:String(p.category||''),subcategory:String(p.subcategory||''),description:String(p.description||''),photo:photos[0]||cleanUrl(p.photo),images:photos,stampedImages:stampedPhotos(p),watermarked:stampedPhotos(p).includes(photos[0]),photoFallback:cleanUrl(p.photoFallback),freeShipping:freeShipping,soldOut:soldOut,stock:stock,stockObservation:observation||null,stockVerifiedAt:p.stockVerifiedAt?String(p.stockVerifiedAt):null};
 });}
@@ -958,7 +972,7 @@ function paymentAmount(amount,method){
  if(amount===null)return 'Por confirmar';
  return money(amount);
 }
-var tigoFeeLabel='Recargo Tigo Money';
+var tigoFeeLabel='Recargo Tigo Money (20 %)';
 function tigoFeeAmount(q){return q.tigoFee===null?'Por confirmar':money(q.tigoFee);}
 function paymentComparison(q){
  function extra(method){
@@ -2153,12 +2167,13 @@ async function init(){
  applyLogo();
  var supplier=[],own=[],mirrors={},staticRows=[],pricingLoaded=false;
  // Solo datos públicos. Volver a calcular los precios a partir de las filas originales.
- var cacheKey='gc-preview-fixed-2';
+ var cacheKey='gc-preview-fixed-3';
  try{
   var cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
   if(cached&&Date.now()-cached.time<900000&&Array.isArray(cached.rows)){
    supplierMarkup=cached.markup;
    fixedPrices=new Set(cached.excluded||[]);
+   readSupplierEdits(cached.supplierEdits);
    Object.assign(manualSupplierPrices,cached.manual);
    Object.assign(productCodes,cached.codes);
    supplier=prepare(cached.rows);
@@ -2174,7 +2189,7 @@ async function init(){
   var selected=rows.filter(p=>ids.has(String(p.id))).slice(0,148);
   var codes=Object.fromEntries(selected.map(p=>[p.id,productCodes[p.id]]));
   try{localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows:selected,own:ownRaw.slice(0,80),
-   codes:codes,manual:manualSupplierPrices,excluded:Array.from(fixedPrices),markup:supplierMarkup}));}catch(error){}
+   supplierEdits:Array.from(supplierEdits.values()),codes:codes,manual:manualSupplierPrices,excluded:Array.from(fixedPrices),markup:supplierMarkup}));}catch(error){}
  }
  function updateCatalog(){
   if(!supplier.length&&!own.length&&!catalogReady)return;
@@ -2247,6 +2262,7 @@ async function init(){
  var policyEndpoint=catalogUrl(window.GC_OWN_LIVE_ENDPOINT);
  var pricingPolicy=policyEndpoint?jsonp(policyEndpoint,{action:'pricing'}).then(function(data){
   if(!data.ok||!Number.isFinite(data.effectiveMarkup)||data.effectiveMarkup<0||data.effectiveMarkup>200)return;
+  readSupplierEdits(data.supplierEdits);
   pricingLoaded=true;
   manualSupplierPrices=Object.create(null);
   supplierMarkup=data.effectiveMarkup;
