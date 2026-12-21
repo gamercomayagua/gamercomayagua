@@ -74,7 +74,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./?respuestas=1"></iframe>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-stock-105"></iframe>
 <script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
@@ -226,7 +226,7 @@ function list(){
  const query=norm(val('search'))
  const score=x=>query&&[x.name,x.code,x.id,api.displayProductCode(x)].some(s=>norm(s)===query)?-1:rank[stateOf(x)]
  found.sort((a,b)=>score(a)-score(b))
- el('status').textContent=found.length+' coincidencias'+(stockTab==='check'?' · Sin confirmar o sin venta':'')
+ el('status').textContent=found.length+(found.length===1?' coincidencia':' coincidencias')+(stockTab==='check'?' · Sin confirmar o sin venta':'')
  if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra o cambiá a Todos.'
  found.slice(0,30).forEach(x=>item('results',x,()=>add(x)))
  if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
