@@ -153,6 +153,11 @@ function confirmedStock(p){
 }
 var stockRefreshPending=navigator.onLine;
 function checkingUnits(p){return stockRefreshPending&&!p.own&&!p.soldOut&&!confirmedStock(p);}
+function unavailableLabel(p){
+ if(p.stockObservation?.status==='unlisted')return 'Sin oferta';
+ if(p.stock===0&&confirmedStock(p))return 'Agotado';
+ return 'No disponible';
+}
 function stockTone(p){
  if(p.soldOut)return 'is-out';
  return !confirmedStock(p)?'is-pending':p.stock<4?'is-low':'is-in';
@@ -173,7 +178,7 @@ function stockText(p){
   if(observation.status==='pending')return 'Disponibilidad por confirmar';
   if(observation.status==='variants')return 'Disponible por variante: '+Object.entries(observation.variants).map(function(entry){return entry[0]+' ('+entry[1]+')';}).join(' · ');
  }
- if(p.stock===null)return p.soldOut?'AGOTADO · Existencias por confirmar':'Existencias por confirmar';
+ if(p.stock===null)return p.soldOut?'No disponible':'Existencias por confirmar';
  if(!confirmedStock(p))return 'Existencias por confirmar';
  if(p.soldOut)return p.stock===0?'Agotado':'Venta suspendida';
  if(p.stock===1)return 'Última unidad';
@@ -887,7 +892,7 @@ function render(){
  var fragment=document.createDocumentFragment();
  listed.slice(0,offset).forEach(function(p,index){
  var card=document.createElement('article');card.className='product'+(p.soldOut?' gc-soldout':'');
- var photoBadge=p.soldOut?'<span class="gc-sold-badge">AGOTADO</span>':p.freeShipping?'<span class="gc-free-badge">ENVÍO GRATIS</span>':'';
+ var photoBadge=p.soldOut?'<span class="gc-sold-badge">'+unavailableLabel(p).toUpperCase()+'</span>':p.freeShipping?'<span class="gc-free-badge">ENVÍO GRATIS</span>':'';
  card.innerHTML='<div class="photo gc-open-product" tabindex="0" role="button" aria-label="Ver '+esc(p.name)+'">'+photoBadge+photoMarkup(p)+promoBadge(p)+'</div>'+
   '<div class="details"><p class="category">'+esc(categoryName(p)||subcategoryName(p))+'</p>'+
   '<button class="name gc-product-title gc-open-product" type="button">'+esc(p.name)+'</button>'+
@@ -1097,7 +1102,7 @@ $('gcViewed').onclick=function(){
  for(const item of rows){
   const row=document.createElement('button');
   row.type='button';
-  row.innerHTML='<span>'+esc(item.name)+'</span><strong>'+esc(item.soldOut?'Agotado':item.price===null?'Consultar':money(item.price))+'</strong>';
+  row.innerHTML='<span>'+esc(item.name)+'</span><strong>'+esc(item.soldOut?unavailableLabel(item):item.price===null?'Consultar':money(item.price))+'</strong>';
   row.onclick=()=>detail(item);box.append(row);
  }
  if(viewed.length){
@@ -1255,8 +1260,8 @@ function detail(p,asPage){
   const price=document.createElement('strong'),buy=box.querySelector('.gc-add');
   price.className='gc-pinned-price';
   price.textContent=p.price===null?'Consultar':money(p.price);
-  buy.textContent=p.soldOut?'Agotado':'＋ Añadir';
-  buy.setAttribute('aria-label',p.soldOut?'Agotado':'Añadir al carrito');
+  buy.textContent=p.soldOut?unavailableLabel(p):'＋ Añadir';
+  buy.setAttribute('aria-label',p.soldOut?unavailableLabel(p):'Añadir al carrito');
   moreToggle.querySelector('span').textContent='Opciones';
   moreToggle.setAttribute('aria-label','Descargas, ficha y formatos');
   primaryActions.append(price,buy);
