@@ -30,11 +30,16 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 #tmNotice{color:#00614e}
 #tmPanel .row{gap:6px;align-items:end}#tmPanel .row>*{min-width:0}
 @media(max-width:370px){#tmPanel{padding:10px}#tmTotal span{padding:8px;font-size:13px}#tmTotal small{font-size:11px}#tmPanel button{font-size:13px}#tmRestore{flex:1.5}}
+#stockTabs{display:flex;padding:4px;gap:3px;border-radius:14px;background:#eef3fa;margin:10px 0 6px}#stockTabs button{flex:1;border:0;background:transparent;padding:8px 4px;min-height:39px;line-height:1.15;font-size:12px;font-weight:700;color:#455e78;border-radius:10px}#stockTabs button[aria-pressed=true]{background:#172f50;color:white}#stockTabs button[data-kind=ok][aria-pressed=true]{background:#066951}
+#results .item{gap:9px;text-align:left;overflow-wrap:anywhere}#results .item span{min-width:0}#results .item img{border-radius:11px;object-fit:contain;flex:none}#results .item small,#chosen article small{line-height:1.45;margin-top:4px}
+#results [data-state=ok] small,#chosen [data-state=ok] small{color:#06694f}#results [data-state=check] small,#chosen [data-state=check] small{color:#975111}#results [data-state=out] small,#chosen [data-state=out] small{color:#a32846}
+#chosen .stockError{margin:7px 0 0;display:block;background:#fff2e1;padding:8px 10px;border-radius:10px;color:#863e10;font-size:13px}#chosen .stockError[hidden]{display:none}#stockCopy{margin-top:11px;width:100%;background:#e0f6ef;color:#075b49;border:1px solid #b3e3d4;font-size:14px;padding:12px}#stockCopy[hidden]{display:none}#stockFeedback{color:#126450;line-height:1.4}
 </style>
 <header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
 <main><a href="#answers" class="jump">Ir a respuestas y bancos ↓</a><section><h2>1 · Armá el pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Buscar por nombre o código" autocomplete="off">
-<small id="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div>
+<div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
+<small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
 <label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
 <div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
@@ -129,8 +134,40 @@ function bankMessage(){
 }
 el('account').onchange=render
 el('reloadBanks').onclick=loadBanks
+let stockTab='all'
+function stateOf(x){
+ if(x.own&&api.ownOffline)return 'check'
+ if(x.soldOut||x.stockObservation?.status==='unlisted')return 'out'
+ return api.confirmedStock(x)&&x.stock>0?'ok':'check'
+}
+function supplyNote(r){
+ const x=r.p
+ if(r.missing)return 'Este producto ya no aparece en el catálogo.'
+ if(stateOf(x)==='out')return x.stockObservation?.status==='unlisted'?'Sin oferta publicada. Confirmá antes de ofrecerlo.':'No disponible para este pedido.'
+ if(stateOf(x)==='check')return 'Verificá las existencias antes de cobrar.'
+ if(r.qty>x.stock)return 'Pedís '+r.qty+' y solo hay '+x.stock+'. Ajustá la cantidad.'
+ return ''
+}
+function availabilityLine(r){
+ const x=r.p,state=stateOf(x)
+ if(r.missing||state==='check'||x.stockObservation?.status==='unlisted')return x.name+'\nDéjeme confirmar la disponibilidad de este producto.'
+ if(state==='out')return x.name+'\nPor el momento no lo tenemos disponible. ¿Le muestro otras opciones?'
+ const unit=pairs(x)?(x.stock===1?'par':'pares'):(x.stock===1?'unidad':'unidades')
+ return x.name+'\n'+(r.qty>x.stock?'Solo tenemos ':'Tenemos ')+x.stock+' '+unit+(x.stock===1?' disponible.':' disponibles.')+(r.qty>x.stock?' ¿Le sirve esa cantidad?':'')
+}
+function chooseStock(kind){
+ stockTab=kind
+ for(const b of el('stockTabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
+ list()
+}
+for(const b of el('stockTabs').children)b.onclick=()=>chooseStock(b.dataset.kind)
+el('stockCopy').onclick=async()=>{
+ if(!api||!order.length)return
+ const text=order.map(availabilityLine).join('\n\n')
+ el('stockFeedback').textContent=await copy(text)?'Disponibilidad copiada sin modificar tu mensaje.':'No se pudo copiar. Seleccioná el mensaje de disponibilidad.'
+}
 function item(box,x,fn){
- let b=button(box,'',fn);b.className='item'
+ let b=button(box,'',fn);b.className='item';b.dataset.state=stateOf(x)
  if(x.photo){let img=new Image(50,50);img.alt='';img.src=x.photo;b.append(img)}
  let span=document.createElement('span');span.textContent=x.name;let sub=document.createElement('small');sub.textContent=(x.price>0?money(x.price):'Sin precio')+' · '+(x.own&&api.ownOffline?'Por confirmar':api.stockText(x));span.append(sub);b.append(span)
 }
@@ -148,7 +185,7 @@ function add(x){
  if(r&&r.qty>=99){el('status').textContent='Máximo 99 por producto.';return}
  if(r)r.qty++
  else order.push({p:x,qty:1})
- if(topic!==18)topic=0;el('search').value='';changeOrder()
+ if(topic!==18)topic=0;el('search').value='';chooseStock('all');changeOrder()
 }
 function drawOrder(){
  let box=el('chosen')
@@ -156,7 +193,7 @@ function drawOrder(){
  if(!order.length)return
  for(let r of order){
   let x=r.p,card=document.createElement('article'),name=document.createElement('strong'),sub=document.createElement('small'),step=document.createElement('div')
-  name.textContent=x.name
+  name.textContent=x.name;card.dataset.state=stateOf(x)
   sub.textContent=r.missing?'Ya no aparece en el catálogo':(x.price>0?money(x.price)+' por '+(pairs(x)?'par':'unidad'):'Sin precio')+' · '+(x.own&&api.ownOffline?'Por confirmar':api.stockText(x))
   step.className='step'
   function control(label,title,fn){let b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',title+' '+x.name);b.onclick=fn;step.append(b);return b}
@@ -165,22 +202,32 @@ function drawOrder(){
   let plus=control('+','Sumar',()=>{r.qty++;changeOrder()})
   control('Quitar','Quitar',()=>{order=order.filter(i=>i!==r);changeOrder()}).className='remove'
   let amount=document.createElement('b');step.append(amount)
-  function update(){minus.disabled=r.qty<=1;plus.disabled=r.qty>=99;amount.textContent=x.price>0&&r.qty>0&&r.qty<=99&&Number.isInteger(r.qty)?money(x.price*r.qty):'—'}
+  const warning=document.createElement('strong');warning.className='stockError';warning.setAttribute('role','status')
+  function update(){warning.textContent=supplyNote(r);warning.hidden=!warning.textContent;el('stockFeedback').textContent='';minus.disabled=r.qty<=1;plus.disabled=r.qty>=99;amount.textContent=x.price>0&&r.qty>0&&r.qty<=99&&Number.isInteger(r.qty)?money(x.price*r.qty):'—'}
   input.oninput=()=>{tmManual=false;r.qty=Number(input.value);update();sumOrder();render()}
-  update();card.append(name,sub,step);box.append(card)
+  update();card.append(name,sub,step,warning);box.append(card)
  }
  button('chosen','＋ Agregar otro producto',()=>{el('search').focus();el('search').scrollIntoView({block:'center'})}).id='addMore'
  let sum=document.createElement('strong');sum.id='sum';box.append(sum);sumOrder()
 }
-function sumOrder(){el('sum').textContent=valid()&&order.every(r=>r.p.price>0&&!r.missing)?'Subtotal sin envío · '+money(subtotal()):'Revisá el pedido'}
+function sumOrder(){el('sum').textContent=order.some(r=>r.missing||stateOf(r.p)==='out'||(stateOf(r.p)==='ok'&&r.qty>r.p.stock))?'Revisá la disponibilidad antes de cotizar':valid()&&order.every(r=>r.p.price>0&&!r.missing)?'Subtotal sin envío · '+money(subtotal()):'Revisá el pedido'}
 function list(){
+ el('stockCopy').hidden=!order.length;el('stockFeedback').textContent=''
  if(!api)return
  let words=norm(val('search')).split(/\s+/),box=el('results');box.replaceChildren();el('chosen').replaceChildren()
  el('status').textContent=api.all.length+' productos'+(api.ownOffline?' · Propios sin confirmar':'')
  drawOrder()
- if(!val('search'))return
- let found=api.all.filter(x=>{let s=norm(x.name+' '+api.displayProductCode(x));return words.every(w=>s.includes(w))})
- if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra.'
+ if(!val('search')&&stockTab==='all')return
+ let found=api.all.filter(x=>{
+  if(stockTab!=='all'&&(stateOf(x)==='ok')!==(stockTab==='ok'))return false
+  let s=norm([x.name,api.displayProductCode(x),x.id,x.code].join(' '));return words.every(w=>s.includes(w))
+ })
+ const rank={ok:0,check:1,out:2}
+ const query=norm(val('search'))
+ const score=x=>query&&[x.name,x.code,x.id,api.displayProductCode(x)].some(s=>norm(s)===query)?-1:rank[stateOf(x)]
+ found.sort((a,b)=>score(a)-score(b))
+ el('status').textContent=found.length+' coincidencias'+(stockTab==='check'?' · Sin confirmar o sin venta':'')
+ if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra o cambiá a Todos.'
  found.slice(0,30).forEach(x=>item('results',x,()=>add(x)))
  if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
 }
@@ -265,6 +312,8 @@ function tmUpdate(){
  out.textContent=''
  help.textContent=''
  if(!full)return
+ const issue=order.find(r=>r.missing||stateOf(r.p)==='out'||(stateOf(r.p)==='ok'&&r.qty>r.p.stock))
+ if(issue){help.textContent=supplyNote(issue);return availabilityLine(issue)}
  if(!price.value||!price.validity.valid||!valid()){help.textContent='Ingresá el valor de los productos en lempiras enteros o revisá las cantidades.';return ''}
  const mode=val('mode')||'national'
  if(mode==='bus'||(mode==='local'&&!area)){
@@ -315,6 +364,7 @@ function message(){
  for(let r of order){
   const x=r.p,offline=x.own&&api.ownOffline
   if(r.missing||!(x.price>0))return 'Voy a confirmar el precio y la disponibilidad de '+x.name+' antes de darle el total.'
+  if(x.stockObservation?.status==='unlisted')return availabilityLine(r)
   if(x.soldOut&&!offline)return 'Por el momento no tengo disponible '+x.name+'. ¿Le muestro otras opciones?'
   if(!api.confirmedStock(x)||offline)ok=false
   else if(r.qty>x.stock)return 'No tengo la cantidad solicitada de '+x.name+'. Disponible ahora: '+x.stock+'. ¿Ajustamos el pedido?'
@@ -383,7 +433,7 @@ el('reply').oninput=()=>{dirty=true;refresh()}
 el('search').oninput=list
 el('link').oninput=render
 el('mode').onchange=clearArea
-el('reset').onclick=()=>{lastEdit='';dirty=false;el('undoReply').hidden=true;tmManual=false;el('tmPrice').value='';el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
+el('reset').onclick=()=>{chooseStock('all');lastEdit='';dirty=false;el('undoReply').hidden=true;tmManual=false;el('tmPrice').value='';el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
