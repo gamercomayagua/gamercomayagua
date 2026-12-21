@@ -19,6 +19,10 @@ var fixedPrices=new Set();
 var supplierMarkup=Number(window.GC_SUPPLIER_MARKUP_FALLBACK)||0;
 var manualSupplierPrices=Object.create(null);
 var supplierEdits=new Map(),stockById=new Map();
+// Fichas públicas adicionales que no se incluyen en la hoja de administración.
+// Una consulta posterior del catálogo tiene prioridad. null indica falta de oferta.
+const extraCheckedAt='2026-12-21T21:44:53.539Z';
+const extraAvailability=Object.freeze({"3766":9,"11280":4,"11286":6,"11291":26,"11502":4,"11503":null,"11504":189,"11505":100,"11506":183,"11507":128,"11508":258,"11510":7,"11511":117});
 function readConfirmedInventory(rows){
  if(!Array.isArray(rows))return;
  stockById=new Map();
@@ -97,6 +101,12 @@ function prepare(list){return (Array.isArray(list)?list:[]).filter(function(p){r
   p=Object.assign({},p,{stock:sample.units,stockVerifiedAt:sample.verifiedAt});
  }
  // La revisión más reciente prevalece también al abrir una ficha desde el catálogo local.
+ if(!p.own&&Object.prototype.hasOwnProperty.call(extraAvailability,p.id)&&
+   !(Date.parse(p.stockVerifiedAt)>=Date.parse(extraCheckedAt))&&!(Date.parse(observation?.at)>=Date.parse(extraCheckedAt))){
+  const units=extraAvailability[p.id];
+  observation=units===null?{status:'unlisted',at:extraCheckedAt}:null;
+  p=Object.assign({},p,{stock:units,stockVerifiedAt:extraCheckedAt,soldOut:units===null||p.soldOut===true});
+ }
  var check=!p.own&&stockById.get(String(p.id));
  if(check&&!(Date.parse(p.stockVerifiedAt)>check[2]+1000)&&!(Date.parse(observation?.at)>check[2]+1000)){
   var issue=check[4],at=new Date(check[2]).toISOString();
