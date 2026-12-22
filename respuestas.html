@@ -60,7 +60,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <div class="row">
 <label id="tmPriceLabel">Productos sin envío (L)<input type="number" inputmode="numeric" min="1" max="999999999" step="1" id="tmPrice" placeholder="Ej. 1000"></label>
 <button id="tmRestore" type="button">Usar pedido</button></div>
-<small>Recargo fijo del 20 % sobre productos y envío.</small>
+<small>El total incluye el recargo de Tigo Money.</small>
 <output id="tmTotal" aria-live="polite"></output>
 <small id="tmHelp"></small>
 <div id="tmShort" hidden><button type="button" id="tmCopy">Copiar ambos totales</button><small id="tmNotice" role="status"></small></div>
@@ -74,8 +74,8 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-stock-107"></iframe>
-<script src="assets/js/comayagua-tarifas.js"></script><script>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-recargos-108"></iframe>
+<script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
 const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo','Bienvenida','Seguimiento','Agradecimiento','Compatibilidad','Alternativas']
@@ -273,11 +273,13 @@ function destination(){
 }
 el('zone').onchange=destination
 let tmManual=false
-const tmRate=()=>20
+
 const includesDelivery=()=>order.length>0&&order.every(r=>!r.missing&&r.p.freeShipping===true)
 function tmCalc(price,shipping){
  const base=price+shipping
- const fee=Math.ceil(base*Math.round(tmRate()*100)/10000)
+ const cents=window.gcFee('tigo',Math.round(base*100))
+ if(cents===null)return {base,fee:null,total:null}
+ const fee=cents/100
  return {base,fee,total:base+fee}
 }
 let shortPayment=''
@@ -323,11 +325,12 @@ function tmUpdate(){
  const shipping=mode==='pickup'||includesDelivery()?0:mode==='local'?area.price:110
  const delivery=mode==='pickup'?'Retiro en tienda sin costo':(mode==='local'?'Domicilio en '+area.name:'Envío nacional')+(shipping?' · '+money(shipping):' sin costo')
  const amount=Number(price.value),{base,fee,total}=tmCalc(amount,shipping)
+ if(fee===null){help.textContent='Recargo por confirmar.';return ''}
  help.textContent=(tmManual?'Precio manual. ':'')+delivery
  const names=order.map(r=>r.qty+' × '+r.p.name).join('\n')
  const check=order.some(r=>r.missing||r.p.soldOut||!api.confirmedStock(r.p)||r.qty>r.p.stock||(r.p.own&&api.ownOffline))
  compareTotals(base,fee,total,delivery,check)
- return '🟡 *Tigo Money*\n\n'+(names?names+'\n\n':'')+'Productos: '+money(amount)+'\n'+delivery+'\nSubtotal: '+money(base)+'\nRecargo ('+tmRate()+' %): '+money(fee)+'\n\n*Total a pagar: '+money(total)+'*'+(check?'\n\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
+ return '🟡 *Tigo Money*\n\n'+(names?names+'\n\n':'')+'Productos: '+money(amount)+'\n'+delivery+'\nSubtotal: '+money(base)+'\nRecargo Tigo Money: '+money(fee)+'\n\n*Total a pagar: '+money(total)+'*'+(check?'\n\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
 }
 el('tmPrice').oninput=()=>{tmManual=true;render()}
 el('tmRestore').onclick=()=>{tmManual=false;render()}
@@ -386,7 +389,7 @@ function message(){
    compareTotals(q.prices.transfer,q.tigoFee,q.prices.tigo,mode==='pickup'?'Retiro en tienda':!q.shipping?'Envío sin costo':(area?'Con domicilio de ':'Con envío nacional de ')+money(q.shipping),!ok)
   }
   const cod=q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.'
-  text+='\n\n'+(topic===3?'🏦 Depósito o transferencia: '+money(q.prices.transfer)+'\n🟡 Tigo Money ('+tmRate()+' %): '+money(q.prices.tigo)+'\n':'')+'Pago al recibir: '+cod
+  text+='\n\n'+(topic===3?'🏦 Depósito o transferencia: '+money(q.prices.transfer)+'\n🟡 Tigo Money: '+money(q.prices.tigo)+'\n':'')+'Pago al recibir: '+cod
  }else if(mode!=='pickup')text+='\n\n🏦 Total por transferencia: '+money(q.prices.transfer)
  return text
 }

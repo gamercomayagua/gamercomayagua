@@ -1,5 +1,6 @@
 const files=[
-  "assets/js/catalogo-comercio.js?v=gc-stock-107",
+  "data/recargos.js", "assets/js/recargos.js",
+  "assets/js/catalogo-comercio.js?v=gc-recargos-108",
   "assets/logo-compartir.png",
   "assets/css/catalogo-comercio.css?v=gc-product-photo-focus-20261213",
   "assets/css/store-mobile.css?v=gc-single-53",
@@ -17,11 +18,11 @@ const files=[
   "index.html",
   "manifest.webmanifest",
   "ventas.webmanifest",
-  "app-gc.js?v=3",
+  "app-gc.js?v=4",
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-11';
+const version='gc-shell-12';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -57,7 +58,7 @@ self.addEventListener('fetch',e=>{
   const key=home?url('index.html'):r.url;
   const old=await cache.match(key);
   try{
-   const res=await fetch(r);
+   const res=await fetch(r,r.url===url('data/recargos.js')?{cache:'no-cache'}:{});
    if(res.ok){try{await cache.put(key,res.clone())}catch{}}
    else if(old&&res.status>=500)return old;
    return res;

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Recargos de pago · GC Ventas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f9;font:16px/1.45 system-ui;color:#142641}
+main{width:min(100%,530px);margin:auto;padding:24px 16px}h1{font-size:26px;margin:3px 0 12px}small{color:#536279}section{border-radius:18px;background:white;padding:18px;margin:15px 0;box-shadow:0 3px 12px #13264a08}
+label,output{display:block;font-weight:650}div{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin:8px 0}
+input,select,textarea,button,a{font:inherit;border:1px solid #cbd5e1;border-radius:12px;width:100%;min-width:0;padding:11px;background:white;color:inherit}
+output{color:#196052;font-size:14px}button,a{display:block;text-align:center;background:#aa1639;color:white;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+a{background:#172b49}textarea{font:14px/1.45 monospace}p{margin:10px 0}li{margin:8px 0}ol{padding-left:20px}
+</style>
+<main>
+<small>GAMER COMAYAGUA · VENTAS</small>
+<h1>Recargos de pago</h1>
+<p>Se aplican a todos los pedidos que admitan el método. El porcentaje se calcula sobre los productos con descuento más el envío. El monto fijo se cobra una vez por pedido.</p>
+<form>
+<section><label for="base">Ejemplo de compra con envío (L)</label>
+<input id="base" type="number" value="400" min="1" max="9999999" required inputmode="numeric"></section>
+<section><label for="tigo">Tigo Money</label><div><input id="tigo" type="number" min="0" inputmode="decimal" placeholder="Valor" required><select aria-label="Tipo de recargo Tigo Money" id="tigoType"><option value="%">Porcentaje</option><option value="L">Lempiras</option></select></div><output id="tigoOut"></output></section>
+<section><label for="cod">Pagar al recibir</label><div><input id="cod" type="number" min="0" inputmode="decimal" placeholder="Valor" required><select aria-label="Tipo de recargo al recibir" id="codType"><option value="%">Porcentaje</option><option value="L">Lempiras</option></select></div><output id="codOut"></output></section>
+<button>Preparar cambios</button>
+<p><small>Ingresá ambos valores. Usá 0 para quitar un recargo. Solo una cuenta con permisos en GitHub puede publicar los cambios.</small></p>
+</form>
+<section id="publish" hidden>
+<b>Publicá los dos recargos</b>
+<textarea aria-label="Configuración" rows="5" readonly id="code"></textarea>
+<button id="copy">1. Copiar configuración</button>
+<p id="status" role="status"></p>
+<a target="_blank" rel="noopener" href="https://github.com/gamercomayagua/gamercomayagua/edit/main/data/recargos.js">2. Abrir editor de GitHub ↗</a>
+<ol start="3"><li>Seleccioná todo el contenido de recargos.js y pegá lo que copiaste.</li><li>Confirmá con <b>Commit changes</b> en la rama main. Esperá a que se publique y recargá la tienda con internet.</li></ol>
+</section></main>
+<script src="assets/js/recargos.js"></script>
+<script>
+const $=id=>document.getElementById(id),form=document.querySelector('form')
+function preview(){
+ $('publish').hidden=true
+ const config={},base=Number($('base').value)
+ for(const id of ['tigo','cod']){
+  const field=$(id),fixed=$(id+'Type').value==='L'
+  field.step=fixed?'1':'0.01'
+  field.max=fixed?'9999999':'100'
+  config[id]=fixed?'L '+Number(field.value):Number(field.value)+'%'
+  const fee=gcFee(id,base*100,config)/100
+  $(id+'Out').textContent=field.validity.valid&&$('base').validity.valid?'Recargo L '+fee+' · Total L '+(base+fee):''
+ }
+ return config
+}
+form.oninput=preview
+form.onsubmit=e=>{
+ e.preventDefault()
+ const config=preview()
+ $('code').value='window.GC_RECARGOS = '+JSON.stringify(config,null,2)+';\n'
+ $('status').textContent=''
+ $('publish').hidden=false
+ $('publish').scrollIntoView()
+}
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('code').value);$('status').textContent='Copiado. Falta publicarlo en GitHub.'}
+ catch{$('code').select();$('status').textContent='Copiá el texto seleccionado.'}
+}
+preview()
+</script></html>

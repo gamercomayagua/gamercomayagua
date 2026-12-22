@@ -24,6 +24,7 @@
  <p id="how" hidden>En iPhone, abrí esta página en Safari y elegí Compartir → Agregar a inicio. En Android o PC, buscá Instalar aplicación en el menú de Chrome o Edge.</p>
  <section id="salesGC" hidden>
  <a href="admin.html" target="_blank" rel="noopener">Abrir administrador en línea ↗</a>
+ <a href="recargos.html" target="_blank" rel="noopener">Editar recargos de pago ↗</a>
  <h3>Ventas pendientes</h3>
  <p>Usá Mi cotización para elegir productos. Guardá aquí el importe final. Solo queda en este dispositivo. Registrá cada venta en el panel al reconectar.</p>
  <input id="keyGC" type="password" autocomplete="off" placeholder="Clave local de 10 caracteres o más" aria-label="Clave local">
@@ -247,7 +248,10 @@
  const fmt=n=>'L '+n.toLocaleString('es-HN');
  const lines=items=>items.map(i=>i.qty+' × '+i.name+' · '+fmt(i.qty*i.price)).join('\n');
  let items=[];
- if(gcSales){open.textContent='Ventas · App';el('salesGC').hidden=false}
+ if(gcSales){
+  const fees=document.querySelector('#salesGC a[href="recargos.html"]').cloneNode(true);
+  document.querySelector('.gc-admin-access>div')?.append(fees);
+  open.textContent='Ventas · App';el('salesGC').hidden=false}
  open.onclick=()=>{
   items=window.gcBasket?.()||[];
   el('itemsGC').textContent=lines(items)||'Agregá productos a Mi cotización.';

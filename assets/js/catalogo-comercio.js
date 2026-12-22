@@ -3,7 +3,7 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var PHONE='50431517755';
-var CONFIG={shipping:110,tigo:0.20,cod:0.30,codMin:350};
+var CONFIG={shipping:110,codMin:350};
 var catalogReady=false;
 var onlyNew=false,onlyCombos=false;
 var currentSupplierAdditions=[], withdrawn=new Set(), inventoryReady=false;
@@ -1001,12 +1001,12 @@ function calc(items,mode,discountCents=0,deliveryZone=null){
  var shipping=mode==='pickup'?0:mode==='local'?(zone?(eligible?0:zone.price):null):(eligible?0:CONFIG.shipping);
  var base=shipping===null?null:subtotal+cents(shipping);
  var codReason=store.cod===false?'Suspendido por la tienda':store.cod===null?'Por confirmar con la tienda':items.some(function(i){return i.p.cod===false;})?'Un producto del pedido no admite este pago':subtotal<cents(CONFIG.codMin)?'Compra mínima L 350 en productos':'';
- var fee=function(rate){return base===null?null:Math.ceil(base*Math.round(rate*100)/10000)*100;};
- var tigoTotal=base===null?null:Math.ceil(base*(100+Math.round(CONFIG.tigo*100))/10000);
- var tigoFee=base===null?null:tigoTotal*100-base;
- var cod=fee(CONFIG.cod);
+ var tigoFee=window.gcFee('tigo',base);
+ var tigoTotal=tigoFee===null?null:(base+tigoFee)/100;
+ var cod=window.gcFee('cod',base);
+ if(base!==null&&cod===null&&!codReason)codReason='Recargo por confirmar';
  return {subtotal:subtotal/100,grossSubtotal:grossSubtotal/100,discount:discountCents/100,shipping:shipping,base:base===null?null:base/100,
-  prices:{transfer:base===null?null:base/100,tigo:tigoTotal,cod:base===null?null:(base+cod)/100},
+  prices:{transfer:base===null?null:base/100,tigo:tigoTotal,cod:cod===null?null:(base+cod)/100},
   tigoFee:tigoFee===null?null:tigoFee/100,
   codFee:cod===null?null:cod/100,codAllowed:!codReason,codReason:codReason,free:eligible,zone:zone};
 }
@@ -1014,7 +1014,7 @@ function paymentAmount(amount,method){
  if(amount===null)return 'Por confirmar';
  return money(amount);
 }
-var tigoFeeLabel='Recargo Tigo Money (20 %)';
+var tigoFeeLabel='Recargo Tigo Money:';
 function tigoFeeAmount(q){return q.tigoFee===null?'Por confirmar':money(q.tigoFee);}
 function paymentComparison(q){
  function extra(method){
@@ -1357,11 +1357,11 @@ function whatsappQuoteText(quote){
  });
  message.push('', '*Resumen del pedido*');
  quote.totals.forEach(function(row){
-  message.push(row[0]+': '+row[1]+(row[4]?' · '+row[4]:'')+(row[2]?' · '+row[2]:''));
+  message.push(row[0].replace(/:$/,'')+': '+row[1]+(row[4]?' · '+row[4]:'')+(row[2]?' · '+row[2]:''));
  });
  if(quote.total)message.push('*Total: '+quote.total+'*');
  message.push('', '*Datos de entrega*');
- quote.details.forEach(function(row){message.push(row[0]+': '+row[1]);});
+ quote.details.forEach(function(row){message.push(row[0].replace(/:$/,'')+': '+row[1]);});
  return message.join('\n');
 }
 function whatsappCustomerUrl(phone,message){
@@ -1858,6 +1858,7 @@ review.innerHTML='<div class="gc-summary-half"><dt>Productos</dt><dd>'+money(q.g
  (q.discount?'<div><dt>Descuento</dt><dd>− '+money(q.discount)+'</dd></div><div><dt>Subtotal con descuento</dt><dd>'+money(q.subtotal)+'</dd></div>':'')+
  '<div class="gc-summary-half"><dt>Valor del envío</dt><dd>'+(needsZone?'Elegí una zona':q.shipping===0?'Sin costo':money(q.shipping))+'</dd></div>';
 root.querySelector('#gcMethodCards').innerHTML=paymentComparisonMarkup(q);
+if(items.length&&payMode==='tigo')review.insertAdjacentHTML('beforeend','<div><dt>'+tigoFeeLabel+'</dt><dd>'+tigoFeeAmount(q)+'</dd></div>');
 if(payMode==='cod'&&chosen!==null)review.insertAdjacentHTML('beforeend','<div><dt>Anticipo</dt><dd>'+money(q.shipping+fee)+'</dd></div><div><dt>Saldo al recibir</dt><dd>'+money(q.subtotal)+'</dd></div>');
 paymentNote.textContent=needsZone?'Elegí tu colonia o destino para calcular el total.':payMode==='cod'&&!q.codAllowed?q.codReason:'';
 paymentNote.hidden=!paymentNote.textContent;
