@@ -74,7 +74,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-categorias-109"></iframe>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-fichas-110"></iframe>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
@@ -419,6 +419,11 @@ el('undoReply').onclick=()=>{
  dirty=true;prefix='';el('greet').checked=false;refresh();el('reply').focus()
  el('notice').textContent='Se recuperó el texto anterior. Revisá los importes antes de enviarlo.'
 }
+window.addEventListener('message',e=>{
+ if(e.source===el('source').contentWindow&&e.origin===location.origin&&Array.isArray(e.data?.gcRates)&&e.data.gcRates.length===2&&e.data.gcRates.every(x=>(typeof x==='number'&&x>=0&&x<=100||typeof x==='string'&&/^L [0-9]{1,7}$/.test(x)))){
+ const [a,b]=e.data.gcRates;window.GC_RECARGOS={tigo:a,cod:b};if(!dirty)render()
+ }
+})
 function render(){
  if(dirty&&val('reply')){lastEdit=el('reply').value;el('undoReply').hidden=false}
  el('hint').textContent=({local:area?'Tarifa seleccionada para este chat.':'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||''
