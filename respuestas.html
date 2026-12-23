@@ -81,7 +81,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-tipos-114"></iframe>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-tipos-115"></iframe>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
@@ -226,7 +226,7 @@ function list(){
  drawOrder()
  const pool=api.all.filter(x=>{
   if(!val('search'))return true
-  const s=norm([x.name,api.displayProductCode(x),x.id,x.code,api.categoryName?.(x),api.subcategoryName?.(x)].join(' '));return words.every(w=>s.includes(w))
+  const s=norm([x.name,api.displayProductCode(x),x.id,x.code,api.categoryName?.(x),api.subcategoryName?.(x),...(api.features?.(x)||[])].join(' '));return words.every(w=>s.includes(w))
  })
  const groups={all:pool,ok:[],low:[],zero:[],absent:[],check:[]}
  for(const x of pool){
