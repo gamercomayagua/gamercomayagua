@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-stock-111">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tipos-112">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -260,6 +260,21 @@ body.gc-picking #catalogo{padding-bottom:110px}
 .gc-cards .gc-sample{background:#e8eff6;padding:18px}
 .gc-cards .gc-sample canvas{border-radius:16px;box-shadow:0 9px 26px #16354b22}
 :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button span{grid-area:1/2/2/3!important;text-align:left!important;align-self:end}:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button small{grid-area:2/2/3/3!important;text-align:left!important;align-self:start}@media(max-width:650px){:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:first-child{grid-column:span 2!important}:is(#dialog,#productPageBody) #gcDetailMoreActions:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;padding:7px!important}:is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button{padding:6px!important;gap:1px 4px!important;min-height:54px!important;font-size:12px!important}}
+</style><style>
+#categoryPicker{background:#f5f8fc;padding:clamp(12px,3vw,22px);border-radius:22px;width:min(840px,95vw);max-height:85dvh}
+#categoryPicker header{color:#102942}
+#categoryChoices{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:9px;padding:3px;overflow-y:auto}
+#categoryChoices button{display:flex;flex-direction:column;align-items:start;justify-content:center;gap:4px;padding:14px;border:1px solid #dce5ee;border-radius:15px;color:#152d49;min-height:76px;line-height:1.3;font-size:15px;box-shadow:0 2px 4px #14263b06}
+#categoryChoices button:before{display:none}
+#categoryChoices button:hover,#categoryChoices button:focus-visible{border-color:#527296;background:#edf4ff}
+#categoryChoices small{font-size:12px;color:#536981;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#categoryChoices button[aria-pressed=true]{background:#122b49;color:white;border-color:#122b49}
+#categoryChoices button[aria-pressed=true] small{color:#dceaff}
+#categoryChoices .gc-category-all{grid-column:1/-1;min-height:46px;flex-direction:row;align-items:center;justify-content:space-between}
+#gcBranches:not([hidden]){display:flex;align-items:center;gap:7px;overflow:auto;padding:10px 1px;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain}
+#gcBranches button{flex:none;white-space:nowrap;border:1px solid #d9e4ee;border-radius:20px;background:white;color:#24415f;font:600 13px system-ui;padding:10px 14px;min-height:42px;cursor:pointer}
+#gcBranches button[aria-pressed=true]{background:#112b49;color:white;border-color:#112b49}
+@media(max-width:540px){#categoryChoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#categoryChoices button{font-size:13px;padding:10px;min-height:78px}#categoryChoices small{font-size:11px}}
 </style></head><body>
 <header class="top gc-header">
  <div class="container gc-header-layout">
@@ -284,7 +299,8 @@ body.gc-picking #catalogo{padding-bottom:110px}
  <button class="btn" type="submit" aria-label="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg></button>
 </form><details class="gc-search-filters"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>Filtros<span class="gc-filter-long"> y orden</span></span></summary><div class="gc-search-filter-fields"><div class="gc-more-views"><a data-store-view="nuevo" href="?vista=nuevo">Lo nuevo</a><a data-store-view="combos" href="?vista=combos">Combos</a></div><div class="gc-category-field"><span>Categoría</span><button class="gc-category-trigger" id="categoryTrigger" type="button" aria-haspopup="dialog" aria-controls="categoryPicker" hidden><span id="categoryLabel">Todas</span><span aria-hidden="true">⌄</span></button><select id="category" aria-label="Filtrar categoría"><option value="">Todas las categorías</option></select></div><label id="subcategoryField" hidden>Subcategoría<select id="subcategory"></select></label><label class="gc-sort-field">Ordenar por<select id="sort" aria-label="Ordenar productos"><option value="default">Más recientes</option><option value="priceup">Precio: menor a mayor</option><option value="pricedown">Precio: mayor a menor</option><option value="few">Menos unidades primero</option><option value="units">Más unidades confirmadas</option><option value="name">Nombre A-Z</option></select></label><label class="gc-sort-field gc-qty-choice">Existencias<select id="gcQtyMin" aria-label="Filtrar existencias"><option value="">Cualquier cantidad</option><option value="last">Última unidad</option><option value="low">De 1 a 3 unidades</option><option value="today">Disponibles verificados hoy</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="5">5 o más</option><option value="10">10 o más</option><option value="20">20 o más</option></select></label><div class="gc-budget"><label>Desde (L)<input type="number" min="0" inputmode="numeric" id="gcMin" placeholder="0"></label><label>Hasta (L)<input type="number" min="0" inputmode="numeric" id="gcMax" placeholder="Sin límite"></label><label><input type="checkbox" id="gcFree"> Envío gratis</label><small hidden id="gcRangeError" role="alert">El mínimo supera al máximo.</small></div><div class="gc-filter-toggles"><button id="ownOnly" class="btn outline" type="button" aria-pressed="false" hidden>Propios</button><label class="gc-available-filter"><input type="checkbox" id="inStockOnly"> En stock</label><label class="gc-available-filter"><input type="checkbox" id="showSoldOut"> Incluir agotados</label></div></div></details></div>
 <section id="gcMatches" hidden aria-label="Resultados rápidos"></section>
-<div class="gc-active-filters" id="activeFilters" hidden><div id="activeFilterSummary"></div><button id="clearFilters" type="button">Quitar filtros</button></div>
+<nav id="gcBranches" aria-label="Explorar subcategorías" hidden></nav>
+<div class="gc-active-filters"  id="activeFilters" hidden><div id="activeFilterSummary"></div><button id="clearFilters" type="button">Quitar filtros</button></div>
 <div class="gc-results-bar"><div class="resultshead"><div><h2 id="resultsTitle">Productos</h2><button type="button" id="gcSaved">Favoritos</button><button type="button" id="gcViewed" aria-label="Vistos recientemente" title="Vistos recientemente"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 6v6l4 2"/></svg><span>Vistos</span></button><small id="resultCount" role="status">Cargando productos…</small></div><div class="gc-results-options"><small id="syncStatus" class="status">Catálogo público</small></div></div><details class="gc-catalog-options"><summary>Herramientas</summary><div class="gc-catalog-tools"><button type="button" id="gcSelectCatalog" class="btn outline" aria-pressed="false">Seleccionar productos</button><button type="button" id="gcCreateCatalog" class="btn red" disabled>Crear catálogo</button><button type="button" id="gcCategoryCatalog" class="btn outline">Compartir catálogo</button><button type="button" id="gcShareCategory" class="btn outline" hidden>Compartir categoría</button></div></details></div><button type="button" class="gc-stock-toggle" aria-pressed="false" hidden>En stock</button><div id="gcCatalogNotice" role="status" hidden>Productos propios pendientes de confirmar. <button type="button" onclick="location.reload()">Reintentar</button></div><div class="grid" id="products"></div><button id="more" class="btn more" style="display:none">Ver más productos</button></main>
 <section class="container gc-combos" id="combos" hidden aria-labelledby="combosTitle">
  <div class="gc-combo-head">
@@ -355,7 +371,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <dialog class="gc-category-picker" id="categoryPicker" aria-labelledby="categoryTitle">
  <header><h2 id="categoryTitle">Categorías</h2><form method="dialog"><button type="submit" aria-label="Cerrar categorías" autofocus>×</button></form></header>
  <label for="categoryLookup">Buscar categoría o subcategoría</label>
- <input id="categoryLookup" type="search" placeholder="Ej. Gaming, dedales, mouse…" autocomplete="off">
+ <input id="categoryLookup" type="search" placeholder="Audio, parlantes, teclados, cocina…" autocomplete="off">
  <div id="categoryChoices" class="gc-category-choices" role="group" aria-label="Categorías disponibles"></div>
  <p id="categoryEmpty" role="status" hidden>No hay categorías que coincidan.</p>
 </dialog>
@@ -365,7 +381,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="assets/js/catalog-export-hd.js?v=gc-fichas-110"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-stock-111"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-tipos-112"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-preview-101"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
