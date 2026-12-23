@@ -34,11 +34,18 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 #results .item{gap:9px;text-align:left;overflow-wrap:anywhere}#results .item span{min-width:0}#results .item img{border-radius:11px;object-fit:contain;flex:none}#results .item small,#chosen article small{line-height:1.45;margin-top:4px}
 #results [data-state=ok] small,#chosen [data-state=ok] small{color:#06694f}#results [data-state=check] small,#chosen [data-state=check] small{color:#975111}#results [data-state=out] small,#chosen [data-state=out] small{color:#a32846}
 #chosen .stockError{margin:7px 0 0;display:block;background:#fff2e1;padding:8px 10px;border-radius:10px;color:#863e10;font-size:13px}#chosen .stockError[hidden]{display:none}#stockCopy{margin-top:11px;width:100%;background:#e0f6ef;color:#075b49;border:1px solid #b3e3d4;font-size:14px;padding:12px}#stockCopy[hidden]{display:none}#stockFeedback{color:#126450;line-height:1.4}
+
+#stockTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+#stockTabs button{background:#fff;border:1px solid #dae4f0;min-height:45px;display:grid;place-items:center;gap:2px}
+#stockTabs button small{color:inherit;font-size:12px;font-variant-numeric:tabular-nums;margin:0}
+#stockTabs button[data-kind=zero][aria-pressed=true]{background:#a61c40}
+#stockTabs button[data-kind=low][aria-pressed=true]{background:#884610}
+#results .gc-next{width:100%;background:#eaf1fb;color:#173f68;padding:12px;border-radius:12px;font-weight:700}
 </style>
 <header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
 <main><a href="#answers" class="jump">Ir a respuestas y bancos ↓</a><section><h2>1 · Armá el pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Buscar por nombre o código" autocomplete="off">
-<div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
+<div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
 <small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
 <label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
@@ -74,7 +81,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-fichas-110"></iframe>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-stock-111"></iframe>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
@@ -217,19 +224,43 @@ function list(){
  let words=norm(val('search')).split(/\s+/),box=el('results');box.replaceChildren();el('chosen').replaceChildren()
  el('status').textContent=api.all.length+' productos'+(api.ownOffline?' · Propios sin confirmar':'')
  drawOrder()
- if(!val('search')&&stockTab==='all')return
- let found=api.all.filter(x=>{
-  if(stockTab!=='all'&&(stateOf(x)==='ok')!==(stockTab==='ok'))return false
-  let s=norm([x.name,api.displayProductCode(x),x.id,x.code].join(' '));return words.every(w=>s.includes(w))
+ const pool=api.all.filter(x=>{
+  if(!val('search'))return true
+  const s=norm([x.name,api.displayProductCode(x),x.id,x.code].join(' '));return words.every(w=>s.includes(w))
  })
+ const groups={all:pool,ok:[],low:[],zero:[],absent:[],check:[]}
+ for(const x of pool){
+  if(stateOf(x)==='ok'){groups.ok.push(x);if(x.stock<=3)groups.low.push(x)}
+  else if(api.confirmedStock(x)&&x.stock===0)groups.zero.push(x)
+  else if(x.stockObservation?.status==='unlisted')groups.absent.push(x)
+  else groups.check.push(x)
+ }
+ for(const b of el('stockTabs').children){
+  let count=b.querySelector('small')
+  if(!count){count=document.createElement('small');b.append(count)}
+  count.textContent=groups[b.dataset.kind].length.toLocaleString('en-US')
+ }
+ if(!val('search')&&stockTab==='all')return
+ const found=groups[stockTab]
  const rank={ok:0,check:1,out:2}
  const query=norm(val('search'))
  const score=x=>query&&[x.name,x.code,x.id,api.displayProductCode(x)].some(s=>norm(s)===query)?-1:rank[stateOf(x)]
- found.sort((a,b)=>score(a)-score(b))
+ found.sort((a,b)=>score(a)-score(b)||(stockTab==='low'?a.stock-b.stock:0))
  el('status').textContent=found.length+(found.length===1?' coincidencia':' coincidencias')+(stockTab==='check'?' · Sin confirmar o sin venta':'')
  if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra o cambiá a Todos.'
- found.slice(0,30).forEach(x=>item('results',x,()=>add(x)))
- if(found.length>30)el('status').textContent=found.length+' coincidencias · Mostrando 30. Afiná la búsqueda.'
+ let from=0
+ function more(){
+  const rows=found.slice(from,from+30)
+  for(const x of rows)item('results',x,()=>add(x))
+  from+=rows.length
+  if(found.length>30)el('status').textContent='Mostrando '+from+' de '+found.length+' coincidencias'
+  if(from<found.length){
+   const next=document.createElement('button');next.className='gc-next';next.type='button'
+   next.textContent='Ver '+Math.min(30,found.length-from)+' más'
+   next.onclick=()=>{next.remove();more()};box.append(next)
+  }
+ }
+ more()
 }
 let area=null
 const zones=window.GC_LOCAL_DELIVERIES||[]

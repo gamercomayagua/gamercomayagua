@@ -22,8 +22,8 @@ var manualSupplierPrices=Object.create(null);
 var supplierEdits=new Map(),stockById=new Map();
 // Fichas públicas adicionales que no se incluyen en la hoja de administración.
 // Una consulta posterior del catálogo tiene prioridad. null indica falta de oferta.
-const extraCheckedAt='2026-12-22T16:23:13.786Z';
-const extraAvailability=Object.freeze({"3766":9,"11280":4,"11286":6,"11291":26,"11502":3,"11503":null,"11504":188,"11505":99,"11506":183,"11507":128,"11508":257,"11510":7,"11511":115});
+const extraCheckedAt='2026-12-23T08:21:05.732Z';
+const extraAvailability=Object.freeze({"3766":9,"11280":4,"11286":6,"11291":26,"11502":3,"11503":null,"11504":188,"11505":96,"11506":180,"11507":128,"11508":257,"11510":7,"11511":115});
 function readConfirmedInventory(rows){
  if(!Array.isArray(rows))return;
  stockById=new Map();
@@ -880,7 +880,9 @@ photoToggle.onclick=function(){photoOnly=!photoOnly;filter();};
 function filter(reset){
  syncSaved();
  const low=Math.max(0,Number($('gcMin').value)),high=$('gcMax').value===''?Infinity:Math.max(0,Number($('gcMax').value));
- const minimum=Number($('gcQtyMin').value)||0;
+ const qtyMode=$('gcQtyMin').value,minimum=Number(qtyMode)||0;
+ const hnDay=ms=>Math.floor((ms-21600000)/86400000);
+ const today=hnDay(Date.now());
  const freeOnly=$('gcFree').checked;
  $('gcRangeError').hidden=low<=high;
  photoToggle.setAttribute('aria-pressed',String(photoOnly));
@@ -889,7 +891,11 @@ var q=$('search').value.trim(),words=searchWords(q),key=words.join(''),cat=$('ca
 var sub=syncSubcategories(cat),intent=searchSubcategory(words);
 if(intent){words=words.filter(function(word){return !intent[2].test(word);});key=words.join('');}
 listed=all.filter(function(p){
- if(minimum&&(!confirmedStock(p)||p.soldOut||p.stock<minimum))return false;
+ if(qtyMode){
+  if(!confirmedStock(p)||p.soldOut||p.stock<Math.max(1,minimum))return false;
+  if(qtyMode==='last'&&p.stock!==1||qtyMode==='low'&&p.stock>3)return false;
+  if(qtyMode==='today'&&hnDay(Date.parse(p.stockVerifiedAt))!==today)return false;
+ }
  if(freeOnly&&!p.freeShipping)return false;
  if((low>0||isFinite(high))&&(!(p.price>0)||p.price<low||p.price>high))return false;
  if(onlySaved&&!saved.has(savedKey(p)))return false;
@@ -901,12 +907,16 @@ listed=all.filter(function(p){
  scores.set(p,score);
  return score>0;
 });
-var rotateInitial=sort==='default'&&!q&&!cat&&!sub&&!onlyOwn&&!onlyPromos&&!onlyCombos&&!onlyAvailable&&!showSoldOut;
+var rotateInitial=!qtyMode&&sort==='default'&&!q&&!cat&&!sub&&!onlyOwn&&!onlyPromos&&!onlyCombos&&!onlyAvailable&&!showSoldOut;
 if(rotateInitial)rotateHome(listed,onlyNew?'nuevo':'todos');
 else if(sort==='default')listed.sort(function(a,b){
  var relevance=key?(scores.get(b)||0)-(scores.get(a)||0):0;
  return relevance||(recentProductOrder.get(a.id)??Infinity)-(recentProductOrder.get(b.id)??Infinity)||0;
 });
+if(sort==='few'){
+ const units=p=>confirmedStock(p)&&p.stock>0?p.stock:Infinity;
+ listed.sort((a,b)=>units(a)-units(b));
+}
 if(sort==='units')listed.sort(function(a,b){return (confirmedStock(b)?b.stock:-1)-(confirmedStock(a)?a.stock:-1);});
 if(sort==='name')listed.sort(function(a,b){return a.name.localeCompare(b.name,'es');});
 if(sort==='priceup')listed.sort(function(a,b){return(a.price===null?Infinity:a.price)-(b.price===null?Infinity:b.price);});
@@ -914,7 +924,7 @@ if(sort==='pricedown')listed.sort(function(a,b){return(b.price===null?-1:b.price
 listed.sort(function(a,b){return Number(a.soldOut)-Number(b.soldOut);});
 $('categoryLabel').textContent=cat||'Todas las categorías';
 var filters=[
- [minimum?'Al menos '+minimum+(minimum===1?' unidad':' unidades'):'',function(){$('gcQtyMin').value='';}],
+ [minimum?'Al menos '+minimum+(minimum===1?' unidad':' unidades'):qtyMode?$('gcQtyMin').selectedOptions[0].textContent:'',function(){$('gcQtyMin').value='';}],
  [low?'Desde '+money(low):'',function(){$('gcMin').value='';}],
  [isFinite(high)?'Hasta '+money(high):'',function(){$('gcMax').value='';}],
  [freeOnly?'Envío gratis':'',function(){$('gcFree').checked=false;}],
