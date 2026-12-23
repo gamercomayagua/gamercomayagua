@@ -41,11 +41,29 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 #stockTabs button[data-kind=zero][aria-pressed=true]{background:#a61c40}
 #stockTabs button[data-kind=low][aria-pressed=true]{background:#884610}
 #results .gc-next{width:100%;background:#eaf1fb;color:#173f68;padding:12px;border-radius:12px;font-weight:700}
+[hidden]{display:none!important}
+body{background:#f2f5fa;color:#122742}header{background:#10243e;padding:12px 16px}header div,main{max-width:1180px}
+main{gap:18px}section{box-shadow:0 5px 20px #172e5208;padding:18px}h2{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:-.5px}h2 b{background:#fce8ee;color:#a91640;border-radius:10px;padding:6px 9px;font-size:13px}
+button,input,select{min-height:44px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #619cee;outline-offset:1px}
+#topics{grid-template-columns:repeat(3,minmax(0,1fr));max-height:230px;gap:6px}
+#topics button{font-size:13px;padding:8px 3px}#topics button.active,.primary{background:#16395e}
+#search{background:#f7f9fc;font-size:16px;border:1px solid #becfe1}
+#reply{background:#f0f9f5;border:1px solid #b2ded1;min-height:115px;font-size:16px;padding:15px}
+#results{max-height:42vh}#results .item{background:white;border:1px solid #dfe8f1;margin-top:6px;padding:9px;border-radius:13px}
+#results .item:hover{background:#f2f8ff}#results .item:after{content:'+';margin-left:auto;color:#155587;font-size:20px}
+#shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#shortcuts button{min-height:38px;background:#ebf1fa;font-size:13px;padding:7px 12px}
+#actions{position:sticky;bottom:0;background:white;padding:9px 0 calc(9px + env(safe-area-inset-bottom));z-index:3}
+#actions button{min-height:48px}#copy{background:#b41d44}#wa{background:#076b55}
+#charCount{font-variant-numeric:tabular-nums;color:#52657e;font-size:12px}
+#status{margin:9px 0;color:#405a79}#greetBox{padding:10px}#greet{min-height:24px}
+#stockTabs button{font-size:13px;padding:8px 3px}#stockTabs button[aria-pressed=true]{color:white;background:#183757}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}#topics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:710px){main{padding:10px}section{padding:14px;border-radius:17px}header div{gap:7px}header img{width:38px;height:38px}header strong{font-size:13px}header button{padding:8px}#topics{grid-template-columns:repeat(2,minmax(0,1fr))}.jump{padding:9px 0}#answers,#pedido{scroll-margin-top:12px}input,textarea,select{font-size:16px}}
 </style>
 <header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
-<main><a href="#answers" class="jump">Ir a respuestas y bancos ↓</a><section><h2>1 · Armá el pedido</h2>
+<main><a href="#answers" class="jump">Respuestas y bancos ↓</a><section id="pedido"><h2><b>01</b>Pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Nombre, código o categoría" autocomplete="off">
-<div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
+<div id="shortcuts"><button data-query="Audífonos">Audífonos</button><button data-query="Mouse">Mouse</button><button data-query="Teclado">Teclados</button><button data-query="Dedales">Dedales</button></div><div class="row"><input type="number" id="budget" min="1" inputmode="numeric" placeholder="Máximo (L)" aria-label="Precio máximo en lempiras"><select id="priority" aria-label="Orden de resultados"><option value="">Relevancia</option><option value="cheap">Menor precio</option><option value="stock">Más unidades</option></select></div><div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
 <small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
 <label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
@@ -60,7 +78,7 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <div class="row"><input id="cost" type="number" min="0" step="1" placeholder="Lempiras" aria-label="Tarifa manual"><button id="useCost">Aplicar</button></div></details></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
-<section id="answers"><h2>2 · Tu respuesta</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
+<section id="answers"><h2><b>02</b>Mensaje al cliente</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
 <div id="topics"></div><small id="current"></small>
 <div id="tmPanel" hidden>
 <strong id="tmHeading">Tigo Money</strong>
@@ -73,15 +91,15 @@ main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-col
 <div id="tmShort" hidden><button type="button" id="tmCopy">Copiar ambos totales</button><small id="tmNotice" role="status"></small></div>
 </div>
 <div id="bankBox" hidden><label for="account">Datos para compartir</label><select id="account"></select><small id="bankStatus" role="status"></small><button id="reloadBanks">Actualizar cuentas</button></div>
-<label id="greetBox"><span>Incluir saludos<small>Se desactiva al copiar el mensaje o abrir WhatsApp.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
+<label id="greetBox"><span>Incluir saludos<small>Solo para el primer mensaje.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
 <label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlaces de productos</label>
 <textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
-<div id="editHint"><small>Podés editar el mensaje antes de copiarlo.</small><button id="undoReply" type="button" hidden>Recuperar edición</button></div><div id="notice" role="status"></div>
-<div class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
-<small>Para Facebook e Instagram, copiá y pegá en el chat.</small>
+<div id="editHint"><small><span id="charCount"></span> · Mensaje editable</small><button id="undoReply" type="button" hidden>Recuperar edición</button></div><div id="notice" role="status"></div>
+<div id="actions" class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
+<small><a href="#pedido">↑ Volver al pedido</a></small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-tipos-115"></iframe>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-ventas-116"></iframe>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
@@ -91,10 +109,12 @@ const templates=[["Pagos","Bancos",""],["Pagos","Elegir banco","¿Desde qué ban
 const groups=['Ventas','Ventas','Envíos','Pagos','Pagos','Envíos','Ventas','Envíos','Ventas','Atención','Atención','Atención','Ventas','Ventas']
 for(const [group,title] of templates){topics.push(title);groups.push(group)}
 let accounts=[],loading=false
+for(const [group,title,t] of [['Ventas','Confirmar pedido','¿Me confirma el producto, la cantidad y el municipio de entrega para revisar el total?'],['Ventas','Presupuesto','¿Cuánto le gustaría invertir? Así le muestro opciones dentro de su presupuesto.'],['Atención','Abonos','Puede abonar a su ritmo, sin fecha fija. Le entregamos el producto al completar el pago y le compartimos un enlace para consultar su saldo.'],['Atención','Comprobante','Cuando haga el pago, ¿me envía el comprobante para verificarlo y confirmar su pedido?']]){topics.push(title);groups.push(group);templates.push([group,title,t])}
+const quickIndex=new WeakMap()
 function menu(){
  const term=norm(val('findText')),group=val('group'),box=el('topics')
  box.replaceChildren()
- const ids=term||group!=='Frecuentes'?topics.map((_,i)=>i):[0,1,2,3,14,18,8,42]
+ const ids=term||group!=='Frecuentes'?topics.map((_,i)=>i):[0,1,2,3,14,18,8,42,topics.length-4,topics.length-3,topics.length-2,topics.length-1]
  for(const i of ids){
  if(term?!norm([topics[i],groups[i],templates[i-14]?.[2],i===14?'cuentas bancos billeteras transferencia depósito':''].join(' ')).includes(term):group!=='Frecuentes'&&groups[i]!==group)continue
  let b=button('topics',topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
@@ -218,16 +238,24 @@ function drawOrder(){
  let sum=document.createElement('strong');sum.id='sum';box.append(sum);sumOrder()
 }
 function sumOrder(){el('sum').textContent=order.some(r=>r.missing||stateOf(r.p)==='out'||(stateOf(r.p)==='ok'&&r.qty>r.p.stock))?'Revisá la disponibilidad antes de cotizar':valid()&&order.every(r=>r.p.price>0&&!r.missing)?'Subtotal sin envío · '+money(subtotal()):'Revisá el pedido'}
+let waitingId=''
 function list(){
  el('stockCopy').hidden=!order.length;el('stockFeedback').textContent=''
  if(!api)return
+ const limit=Number(val('budget')),priority=val('priority')
  let words=norm(val('search')).split(/\s+/),box=el('results');box.replaceChildren();el('chosen').replaceChildren()
  el('status').textContent=api.all.length+' productos'+(api.ownOffline?' · Propios sin confirmar':'')
  drawOrder()
  const pool=api.all.filter(x=>{
+  if(!api.preview&&limit>0&&(!(x.price>0)||x.price>limit))return false
   if(!val('search'))return true
-  const s=norm([x.name,api.displayProductCode(x),x.id,x.code,api.categoryName?.(x),api.subcategoryName?.(x),...(api.features?.(x)||[])].join(' '));return words.every(w=>s.includes(w))
+  const s=quickIndex.get(x)||norm([x.name,api.displayProductCode(x),x.id,x.code,api.categoryName?.(x),api.subcategoryName?.(x),...(api.features?.(x)||[])].join(' '));quickIndex.set(x,s);return words.every(w=>s.includes(w))
  })
+ if(api.preview){
+  el('status').textContent='Verificando precios y stock…'+(waitingId?' Producto en espera.':'')
+  if(val('search'))for(const x of pool.slice(0,8)){const b=button('results',x.name,()=>{waitingId=x.id;el('status').textContent='Se agregará al verificar · '+x.name});b.className='item'}
+  return
+ }
  const groups={all:pool,ok:[],low:[],zero:[],absent:[],check:[]}
  for(const x of pool){
   if(stateOf(x)==='ok'){groups.ok.push(x);if(x.stock<=3)groups.low.push(x)}
@@ -240,12 +268,12 @@ function list(){
   if(!count){count=document.createElement('small');b.append(count)}
   count.textContent=groups[b.dataset.kind].length.toLocaleString('en-US')
  }
- if(!val('search')&&stockTab==='all')return
+ if(!val('search')&&stockTab==='all'&&!priority&&!(limit>0))return
  const found=groups[stockTab]
  const rank={ok:0,check:1,out:2}
  const query=norm(val('search'))
  const score=x=>query&&[x.name,x.code,x.id,api.displayProductCode(x)].some(s=>norm(s)===query)?-1:rank[stateOf(x)]
- found.sort((a,b)=>score(a)-score(b)||(stockTab==='low'?a.stock-b.stock:0))
+ found.sort((a,b)=>(priority==='cheap'?(a.price||Infinity)-(b.price||Infinity):priority==='stock'?(api.confirmedStock(b)?b.stock:-1)-(api.confirmedStock(a)?a.stock:-1):0)||score(a)-score(b)||(stockTab==='low'?a.stock-b.stock:0))
  el('status').textContent=found.length+(found.length===1?' coincidencia':' coincidencias')+(stockTab==='check'?' · Sin confirmar o sin venta':'')
  if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra o cambiá a Todos.'
  let from=0
@@ -442,7 +470,7 @@ function used(){
 el('greet').onchange=updateGreeting
 el('client').oninput=updateGreeting
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
-function refresh(){let a=el('reply');a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
+function refresh(){let a=el('reply');el('charCount').textContent=a.value.length+' caracteres';a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 let lastEdit=''
 el('undoReply').onclick=()=>{
  if(!lastEdit)return
@@ -469,21 +497,29 @@ async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').t
 el('copy').onclick=async()=>{const t=val('reply');if(await copy(t)&&t===val('reply'))used()}
 el('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener');used()}
 el('reply').oninput=()=>{dirty=true;refresh()}
-el('search').oninput=list
+let delayed
+el('search').oninput=()=>{waitingId='';clearTimeout(delayed);delayed=setTimeout(list,95)}
+el('budget').oninput=el('priority').onchange=()=>{waitingId='';list()}
+for(const b of el('shortcuts').children)b.onclick=()=>{waitingId='';el('search').value=b.dataset.query;chooseStock('all');el('search').focus()}
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest('input,textarea,select')){e.preventDefault();el('search').focus()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&e.target===el('reply')){e.preventDefault();el('copy').click()}})
 el('link').oninput=render
 el('mode').onchange=clearArea
-el('reset').onclick=()=>{chooseStock('all');lastEdit='';dirty=false;el('undoReply').hidden=true;tmManual=false;el('tmPrice').value='';el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
+el('reset').onclick=()=>{waitingId='';el('budget').value=el('priority').value='';chooseStock('all');lastEdit='';dirty=false;el('undoReply').hidden=true;tmManual=false;el('tmPrice').value='';el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();render()
-setInterval(()=>{
+function syncReply(){
  let a=el('source').contentWindow.gcRespuestas?.()
  if(!a||!a.all.length){if(Date.now()-start>20000)el('status').textContent='No se pudo cargar el catálogo. Tocá Actualizar catálogo.';return}
  let latest=order.map(r=>a.all.find(x=>x.id===r.p.id))
  let sig=JSON.stringify([a.ownOffline,latest])
- if(api&&api.all===a.all&&sig===snapshot)return
+ if(a.preview&&Date.now()-start>20000){el('status').textContent='Seguimos verificando precios. Si tarda, tocá Actualizar catálogo.';return}
+ if(api&&api.preview===a.preview&&api.all===a.all&&sig===snapshot)return
  api=a;snapshot=sig
+ if(!api.preview&&waitingId){const x=api.all.find(x=>x.id===waitingId);waitingId='';if(x&&(!Number(val('budget'))||x.price<=Number(val('budget')))){add(x);return}el('notice').textContent='Revisá el producto y el presupuesto seleccionado.'}
  if(p){order.forEach((r,i)=>{r.missing=!latest[i];if(latest[i])r.p=latest[i]});p=order[0].p;if(!dirty)render();else el('notice').textContent='Catálogo actualizado. Revisá tu mensaje.'}
  list()
-},1000)
+}
+window.addEventListener('message',e=>{if(e.source===el('source').contentWindow&&e.origin===location.origin&&e.data?.gcCatalogChange)syncReply()})
+syncReply();setInterval(syncReply,3000)
 </script></html>

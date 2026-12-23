@@ -1247,8 +1247,14 @@ function render(){
   card.append(check,tick);
  }
  var img=card.querySelector('.gc-product-image');
+ if(img&&index<4){img.loading='eager';if(index<2)img.fetchPriority='high';}
+ if(!selectingCatalog&&catalogReady&&!p.soldOut){
+  const link=document.createElement('a');link.className='gcAsk';link.target='_blank';link.rel='noopener';
+  link.textContent='Consultar por WhatsApp';link.setAttribute('aria-label','Consultar por WhatsApp sobre '+p.name);
+  link.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent('Hola, me interesa '+p.name+'. ¿Me confirman disponibilidad y envío?\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href));
+  link.onclick=e=>e.stopPropagation();card.querySelector('.details').append(link);
+ }
  if(img){
-  if(index<2){img.loading='eager';if(index===0)img.fetchPriority='high';}
   handlePhotoError(img,p);
  }
  if(!selectingCatalog)card.querySelectorAll('.gc-open-product').forEach(function(item){item.onclick=function(){detail(p);};item.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(p);}};});
@@ -2535,6 +2541,9 @@ async function init(){
    if(!p.photo||unique.has(p.id))return false;
    unique.add(p.id);return true;
   });
+  if(window.parent!==window&&incomingLink.get('respuestas')==='1'){
+   parent.postMessage({gcCatalogChange:true},location.origin);return;
+  }
   if(catalogReady && supplier.length && navigator.onLine && window.gcSnapshot)
    window.gcSnapshot({supplier,own,codes:productCodes,at:Date.now()});
   var retained=all.some(function(p){return p.own;});
@@ -2599,7 +2608,7 @@ async function init(){
    }
   }catch(e){console.warn(e)}
  }
- if(supplier.length&&!requestedProduct&&!requestedCategory&&!$('search').value)updateCatalog();
+ if(supplier.length&&!requestedProduct&&!requestedCategory)updateCatalog();
  var url=catalogUrl(window.GC_LIVE_ENDPOINT),first=url?jsonp(url,{offset:'0',limit:'400'}):null;
  var savedWatermark;
  if(first)first.then(function(data){
@@ -2689,9 +2698,13 @@ async function init(){
   if(!response.ok)throw Error('Inventario no disponible');
   return response.json();
  }).then(function(data){supplierStockSnapshot=data;}).catch(function(){});
- var supplierSnapshot=Promise.all([fetchStatic(),inventorySnapshot,codesSnapshot]).then(function([rows]){
+ var supplierSnapshot=fetchStatic().then(async function(rows){
+  if(!supplier.length&&rows.length){
+   supplier=prepare(rows);updateCatalog();
+  }
+  await Promise.all([inventorySnapshot,codesSnapshot]);
   staticRows=rows;
-  supplier=prepare(rows);updateCatalog();
+  supplier=prepare(rows);
   $('syncStatus').textContent='Catálogo Gamer Comayagua · existencias según última verificación';
  }).catch(function(e){console.error(e);if(!all.length)$('resultCount').textContent='Catálogo no disponible';});
  var ready=Promise.all([Promise.race([refreshOwn,new Promise(resolve=>setTimeout(resolve,9000))]),ownSnapshot,supplierSnapshot,pricingPolicy]).then(function(){
@@ -2934,7 +2947,7 @@ $('cartFloat').onclick=cartView;$('cartTop').onclick=cartView;$('closeDialog').o
  }});
 if(window.GC_MARKS)window.GC_MARKS.applyStyles();
 if(window.parent!==window && incomingLink.get('respuestas')==='1'){
- window.gcRespuestas=()=>catalogReady?{all,ownOffline,stockText,confirmedStock,displayProductCode,categoryName,subcategoryName,features,quote:(p,qty,mode,zone)=>calc([{p,qty}],mode,0,zone)}:null;
+ window.gcRespuestas=()=>all.length?{preview:!catalogReady,all,ownOffline,stockText,confirmedStock,displayProductCode,categoryName,subcategoryName,features,quote:(p,qty,mode,zone)=>calc([{p,qty}],mode,0,zone)}:null;
 }
 document.addEventListener('keydown',event=>{
  if(event.key!=='/'||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.isComposing)return;
