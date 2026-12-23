@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://phone-depot-cdn.ingeniacode.com">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tipos-112">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tipos-113">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -273,6 +273,10 @@ body.gc-picking #catalogo{padding-bottom:110px}
 #categoryChoices .gc-category-all{grid-column:1/-1;min-height:46px;flex-direction:row;align-items:center;justify-content:space-between}
 #gcBranches:not([hidden]){display:flex;align-items:center;gap:7px;overflow:auto;padding:10px 1px;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain}
 #gcBranches button{flex:none;white-space:nowrap;border:1px solid #d9e4ee;border-radius:20px;background:white;color:#24415f;font:600 13px system-ui;padding:10px 14px;min-height:42px;cursor:pointer}
+#gcBranches button span{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:20px;background:#eaf1f8;font-size:12px;font-variant-numeric:tabular-nums}
+#gcBranches button[aria-pressed=true] span{background:#ffffff26}
+#gcBranches button:focus-visible{outline:3px solid #2677cc;outline-offset:-3px}
+@media(min-width:850px){#gcBranches:not([hidden]){flex-wrap:wrap}}
 #gcBranches button[aria-pressed=true]{background:#112b49;color:white;border-color:#112b49}
 @media(max-width:540px){#categoryChoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#categoryChoices button{font-size:13px;padding:10px;min-height:78px}#categoryChoices small{font-size:11px}}
 </style></head><body>
@@ -381,7 +385,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="assets/js/catalog-export-hd.js?v=gc-fichas-110"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-tipos-112"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-tipos-113"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-preview-101"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
