@@ -2622,6 +2622,7 @@ async function init(){
   freshItems.forEach((p,i)=>{recentProductIds.add(String(p.id));recentProductOrder.set(String(p.id),i-freshItems.length)});
   readConfirmedInventory(data.supplierStock);
   readSupplierEdits(data.supplierEdits);
+  window.gcSeason?.(data.festival);
   if(Array.isArray(data.classifications)){
    gcReadClasses(data.classifications);
    try{localStorage.setItem('gc-classes-1',JSON.stringify([...gcClasses.values()]))}catch(e){}
