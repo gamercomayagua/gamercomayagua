@@ -2,51 +2,69 @@
 <title>Festividades · Gamer Comayagua</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui;color:#142a46;background:#fff}main{padding:6px 12px 20px}button,input,select{font:inherit;color:inherit;padding:11px 9px;border:1px solid #d4deeb;border-radius:11px;background:white;min-width:0;min-height:44px}button{cursor:pointer;font-weight:650}label{display:grid;gap:6px;font-weight:650;min-width:0}input,select{width:100%;font-size:16px;font-weight:450}small{font:12px/1.5 system-ui;color:#536882}nav{background:#edf2f8;border-radius:14px;padding:4px;display:flex;margin-bottom:12px}nav button{flex:1;font-size:13px;background:none;border:none}button[aria-pressed=true]{background:#102b4a;color:white}#demo{border-radius:14px;overflow:hidden;margin:8px 0;background:#f0f5fa}#still{padding:16px;text-align:center}#calendar,.columns,#manual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#calendar label{display:flex;align-items:center;gap:9px;font-size:13px}#calendar input[type=checkbox]{flex:none;width:19px;height:19px;min-height:19px;accent-color:#087666}article{padding:9px;border:1px solid #dde4ee;border-radius:13px}article:has(:checked){border-color:#95d6cb;background:#f1fbf9}article button{font-size:12px;padding:5px;min-height:36px;border:0;background:transparent;color:#175578}article input[type=text]{font-size:14px;min-height:38px}#manual label:nth-child(-n+2){grid-column:1/-1}h3{font-size:15px;margin:14px 0 8px}#info{padding:9px 0;line-height:1.5}#top{position:sticky;top:0;z-index:2;background:white;padding:6px 0}#intensity{margin-top:12px}#clock{display:block;text-align:center}[hidden]{display:none!important}@media(max-width:480px){#calendar{grid-template-columns:1fr}#manual input{font-size:14px;padding:8px 4px}main{padding-inline:5px}}
-#sample{min-height:96px}#tune{margin:12px 0;background:#f3f7fc;padding:14px;border-radius:16px;display:grid;gap:8px}#tune label{grid-template-columns:1fr auto;align-items:center}#tune input{grid-column:1/-1;padding:0;min-height:30px;accent-color:#00786d;margin:0}output{color:#00685c;font-variant-numeric:tabular-nums}#reset{font-size:13px;color:#124e69} @media(max-height:500px){#top{position:static}}</style>
+#sample{min-height:96px}#tune{margin:12px 0;background:#f3f7fc;padding:14px;border-radius:16px;display:grid;gap:8px}#tune label{grid-template-columns:1fr auto;align-items:center}#tune input{grid-column:1/-1;padding:0;min-height:30px;accent-color:#00786d;margin:0}output{color:#00685c;font-variant-numeric:tabular-nums}#reset{font-size:13px;color:#124e69} @media(max-height:500px){#top{position:static}}#dateCard{padding:14px;background:#eff6fb;border-radius:16px;display:grid;gap:10px;margin:10px 0}#dateCard label:has(#enabled){display:flex;align-items:center}#enabled{width:21px;min-height:21px;accent-color:#00786d}#dateCard select{font-size:14px}#top{position:relative}#manual{margin:12px 0}#tune{gap:4px}#sample{min-height:75px}#status{display:block}#intensity{margin-top:6px}</style>
 <main id="festivalEditor"><div id="top"><nav><button data-mode="off">Apagado</button><button data-mode="auto">Automático</button><button data-mode="manual">Manual</button></nav>
-<small id="clock"></small><div id="demo"><div id="still">Tienda sin decoración</div><div id="sample" hidden></div></div><small id="status" role="status"></small></div>
+<small id="clock"></small><section id="dateCard" hidden><label>Fecha que querés editar<select id="pick"></select></label><label><input type="checkbox" id="enabled">Mostrar en la tienda cada año</label><label>Mensaje de esta fecha<input id="message" maxlength="74"></label></section><div id="manual" hidden><label>Diseño<select id="theme"></select></label><label>Mensaje<input id="title" maxlength="74" placeholder="Usar el saludo del diseño"></label><label>Desde<input id="start" type="date"></label><label>Hasta<input id="end" type="date"></label></div>
+<div id="demo"><div id="still">Tienda sin decoración</div><div id="sample" hidden></div></div><small id="status" role="status"></small></div>
 <label id="intensity">Movimiento<select id="level"><option value="0">Sin movimiento</option><option value="1" selected>Suave</option><option value="2">Festivo</option></select></label>
-<section id="tune"><label>Cantidad<output id="nc"></output><input id="count" type="range" min="5" max="150" value="72"></label><label>Tamaño máximo<output id="ns"></output><input id="size" type="range" min="6" max="44" value="22"></label><label>Velocidad<output id="nv"></output><input id="speed" type="range" min="25" max="300" step="5" value="100"></label><small>Estos ajustes se aplican a todas las festividades. La vista previa representa una parte de la pantalla.</small><button id="reset">Restablecer movimiento</button></section><div id="info"></div><div id="manual" hidden><label>Diseño<select id="theme"></select></label><label>Mensaje<input id="title" maxlength="74" placeholder="Usar el saludo del diseño"></label><label>Desde<input id="start" type="date"></label><label>Hasta<input id="end" type="date"></label></div>
-<section id="auto" hidden><h3>Honduras</h3><div id="calendar"></div></section></main>
-<script src="assets/js/fiestas.js?v=119"></script>
+<section id="tune"><label>Cantidad<output id="nc"></output><input id="count" type="range" min="5" max="150" value="72"></label><label>Tamaño máximo<output id="ns"></output><input id="size" type="range" min="6" max="44" value="22"></label><label>Velocidad<output id="nv"></output><input id="speed" type="range" min="25" max="300" step="5" value="100"></label><small>Solo cambia la selección actual. La vista previa muestra una parte del efecto.</small><button id="reset">Restablecer este efecto</button></section><div id="info"></div></main>
+<script src="assets/js/fiestas.js?v=120"></script>
 <script>
 const $=id=>document.getElementById(id),F=GCFestival,day=F.today(),year=+day.slice(0,4);
-let mode='off',preview='',host='',loaded=false;
+let mode='off',host='',loaded=false;
 $('clock').textContent='Hora de Honduras · '+day.split('-').reverse().join('/');
 for(const [key,[name]] of Object.entries(F.themes))$('theme').add(new Option(key==='custom'?'Evento personalizado':name,key));
 const fmt=d=>F.dateOf(d,year).split('-').reverse().join('/');
-F.events.forEach(([id,name,key,a,b],i)=>{
- if(i===6){let h=document.createElement('h3');h.style.gridColumn='1/-1';h.textContent='Celebraciones internacionales';$('calendar').append(h)}
- const row=document.createElement('article');
- row.innerHTML='<label><input type="checkbox" checked id="on'+id+'">'+name+'</label><button type="button">'+fmt(a)+(b?' – '+fmt(b):'')+' · Ver diseño</button><input type="text" aria-label="Mensaje de '+name+'" id="label'+id+'" maxlength="74" placeholder="'+name+'">';
- row.querySelector('button').onclick=()=>{preview=id;render()};$('calendar').append(row);
-});
-function data(){
- const ids=[],labels={};for(const [id] of F.events){if($('on'+id).checked)ids.push(id);if($('label'+id).value.trim())labels[id]=$('label'+id).value.trim()}
- return {mode,ids,labels,count:+$("count").value,size:+$("size").value,speed:+$("speed").value,level:+$('level').value,theme:$('theme').value,title:$('title').value.trim(),start:$('start').value,end:$('end').value}
+let base={level:1,count:30,size:22,speed:100},profiles={},labels={},ids=new Set(F.events.map(e=>e[0]));
+const byId=new Map(F.events.map(e=>[e[0],e]));
+for(const [name,rows] of [['Honduras',F.events.slice(0,9)],['Concienciación',F.events.slice(9,11)],['Internacionales',F.events.slice(11)]]){
+ const group=document.createElement('optgroup');group.label=name;
+ for(const [id,title,key,a,b] of rows.sort((x,y)=>F.dateOf(x[3],year).localeCompare(F.dateOf(y[3],year)))){
+  group.append(new Option(fmt(a)+(b?' – '+fmt(b):'')+' · '+title,id))
+ }
+ $('pick').append(group)
+}
+const fields=['level','count','size','speed'];
+const selected=()=>mode==='manual'?'m_'+$('theme').value:$('pick').value;
+function data(){return {...base,mode,profiles,ids:[...ids],labels,theme:$('theme').value,title:$('title').value.trim(),start:$('start').value,end:$('end').value}}
+function select(){
+ const id=$('pick').value;
+ $('enabled').checked=ids.has(id);$('message').value=labels[id]||'';$('message').placeholder=byId.get(id)[1];
+ const effect=F.profile(data(),selected());
+ for(const k of fields)$(k).value=effect[k];
+ render()
 }
 function render(){
- const c=data(),active=F.resolve(c),pick=F.events.find(e=>e[0]===preview),view=mode==='manual'?[c.theme,c.title||F.themes[c.theme][0]]:mode==='auto'&&pick?[pick[2],c.labels[preview]||pick[1]]:active;
- F.draw($('sample'),c,view);$('still').hidden=!!view;
- $('tune').hidden=mode==='off'||!c.level;
- $('nc').textContent=c.count+(view?.[0]==='xmas'?' copos':' partículas');$('ns').textContent=c.size+' px';$('nv').textContent=c.speed/100+'×';
- F.air(view?.[0],{...c,count:Math.max(5,Math.round(c.count*.35))},$('sample'));
- $('status').textContent=mode==='off'?'Los efectos están apagados.':(preview?'Vista previa · ':'')+(active?'Hoy se mostraría «'+active[1]+'»':'Hoy no hay decoración programada.');
- $('info').textContent=mode==='manual'?'Dejá las fechas vacías para activar hasta que lo apagués. La fecha final está incluida.':mode==='auto'?'Marcá las fechas que querés repetir cada año. Tocá Ver diseño para probarlas sin cambiar la tienda.':'Elegí Automático para celebrar por fecha o Manual para crear una campaña.';
- for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
- $('intensity').hidden=mode==='off';$('manual').hidden=mode!=='manual';$('auto').hidden=mode!=='auto';
+ const c=data(),active=F.resolve(c),[id,title,key]=byId.get($('pick').value),fx=F.profile(c,selected());
+ const view=mode==='manual'?[c.theme,c.title||F.themes[c.theme][0]]:mode==='auto'?[key,labels[id]||title]:null;
+ $('dateCard').hidden=mode!=='auto';$('manual').hidden=mode!=='manual';
+ $('intensity').hidden=mode==='off';$('tune').hidden=mode==='off'||!fx.level;
+ F.draw($('sample'),fx,view);$('still').hidden=!!view;
+ F.air(view?.[0],{...fx,count:Math.round(fx.count*.35)},$('sample'));
+ $('status').textContent=mode==='off'?'Los efectos están apagados.':(mode==='auto'&&!ids.has(id)?'Vista previa · Fecha desactivada. ':'Vista previa · ')+(active?'Hoy en tu calendario · '+active[1]:'Sin decoración para hoy.');
+ $('nc').textContent=fx.count+(view?.[0]==='xmas'?' copos':' partículas');$('ns').textContent=fx.size+' px';$('nv').textContent=fx.speed/100+'×';
+ $('info').textContent=mode==='manual'?'Cada diseño manual conserva sus ajustes de movimiento. Dejá las fechas vacías para mantenerlo activo.':mode==='auto'?'Podés editar varias fechas antes de guardar. Cada una conserva su propio mensaje y movimiento.':'Elegí Automático o Manual para editar.';
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
 }
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{mode=b.dataset.mode;preview='';render()};
-$('reset').onclick=()=>{$('count').value=$('level').value==='2'?72:30;$('size').value=22;$('speed').value=100;render()};
-document.oninput=e=>{if(e.target.id.startsWith('label'))preview=e.target.id.slice(5);render()};
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{mode=b.dataset.mode;select()};
+$('reset').onclick=()=>{profiles[selected()]=F.profile({level:1,count:30,size:22,speed:100},selected());select()};
+document.oninput=e=>{
+ const k=e.target.id,id=$('pick').value;
+ if(k==='pick'||k==='theme')return select();
+ if(k==='enabled')$('enabled').checked?ids.add(id):ids.delete(id);
+ if(k==='message')labels[id]=$('message').value.trim();
+ if(fields.includes(k))profiles[selected()]=Object.fromEntries(fields.map(f=>[f,+$(f).value]));
+ render()
+};
 window.addEventListener('message',e=>{
  if(e.source!==parent||parent===window||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
  if(e.data?.gcInit){host=e.origin;const c=e.data.gcInit;mode=c.mode||'off';
- $('count').value=c.level===2?72:30;
- for(const id of ['count','speed','size','level','theme','title','start','end'])if(c[id]!=null)$(id).value=c[id];
- for(const [id] of F.events){$('on'+id).checked=!c.ids||c.ids.includes(id);$('label'+id).value=c.labels?.[id]||''}
- loaded=true;render();parent.postMessage({gcFestivalAck:true},host)}
+ base=F.profile(c,'base');profiles=c.profiles||{};labels=c.labels||{};
+ ids=new Set(F.events.filter(([id])=>F.enabled(c,id)).map(e=>e[0]));
+ for(const k of ['theme','title','start','end'])if(c[k]!=null)$(k).value=c[k];
+ $('pick').value=F.resolve({...data(),mode:'auto'})?.[2]||'patria';
+ loaded=true;select();parent.postMessage({gcFestivalAck:true},host)}
  if(e.data?.gcRequest&&loaded&&host===e.origin)parent.postMessage({gcFestival:data(),request:e.data.gcRequest},host)
 });
-render();if(parent!==window)parent.postMessage({gcFestivalReady:true},'*')
+select();if(parent!==window)parent.postMessage({gcFestivalReady:true},'*')
 </script></html>
