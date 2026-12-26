@@ -419,4 +419,39 @@ document.addEventListener('DOMContentLoaded',function(){
  document.addEventListener('change',sync);
  document.addEventListener('click',sync);
 });
-</script></body></html>
+</script><style>
+#gcSearchTools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0 12px}
+#gcSearchTools[hidden],#gcGoSearch[hidden]{display:none!important}
+#gcSearchTools button,#gcGoSearch{cursor:pointer;border:1px solid #d6e0eb;border-radius:24px;background:white;color:#173655;padding:10px 14px;font:650 13px system-ui}
+#gcSearchTools button:hover{background:#e8f4fb}
+#gcSearchTools .shareQuery{color:#006854;background:#e0f7ef}
+#gcGoSearch{position:fixed;z-index:12;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));background:#122a47;color:white;box-shadow:0 4px 14px #122a4726}
+@media print{#gcSearchTools,#gcGoSearch{display:none!important}}
+</style>
+<script>
+(()=>{
+ if(parent!==window)return;
+ const input=document.getElementById('search'),tools=document.createElement('div'),go=document.createElement('button');
+ tools.id='gcSearchTools';tools.hidden=true;input.closest('.searchpanel').after(tools);
+ go.id='gcGoSearch';go.type='button';go.hidden=true;go.textContent='↑ Buscar';document.body.append(go);
+ const visible=()=>go.hidden=scrollY<900||!input.getClientRects().length||!!document.querySelector('dialog[open]');
+ addEventListener('scroll',visible,{passive:true});document.addEventListener('click',()=>requestAnimationFrame(visible));
+ go.onclick=()=>{input.focus({preventScroll:true});input.select();window.scrollTo({top:0,behavior:'instant'})};
+ function add(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;tools.append(b);return b}
+ function display(){
+ tools.replaceChildren();const term=input.value.trim();tools.hidden=false;
+ if(term){
+ const share=add('Copiar búsqueda',async()=>{
+ const u=new URL('./',location.href);u.searchParams.set('q',term);
+ try{await navigator.clipboard.writeText(u.href);share.textContent='Enlace copiado ✓'}catch{prompt('Copiá el enlace',u.href)}
+ });share.className='shareQuery';share.setAttribute('aria-live','polite');
+ add('Nueva búsqueda',()=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()})
+ }else for(const word of ['Audífonos','Teclados','Mouse','Cargadores','Dedales'])add(word,()=>{input.value=word;input.dispatchEvent(new Event('input',{bubbles:true}))})
+ }
+ input.addEventListener('focus',display);input.addEventListener('input',display);
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(!input.value&&document.activeElement!==input&&!tools.contains(document.activeElement))tools.hidden=true},150));
+ document.getElementById('clearSearch').addEventListener('click',()=>{tools.hidden=true});
+ if(input.value)display();
+})();
+</script>
+</body></html>

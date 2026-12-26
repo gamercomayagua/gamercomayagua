@@ -23,7 +23,7 @@ const files=[
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-25';
+const version='gc-shell-26';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
