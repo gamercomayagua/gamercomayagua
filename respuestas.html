@@ -60,10 +60,10 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}#topics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:710px){main{padding:10px}section{padding:14px;border-radius:17px}header div{gap:7px}header img{width:38px;height:38px}header strong{font-size:13px}header button{padding:8px}#topics{grid-template-columns:repeat(2,minmax(0,1fr))}.jump{padding:9px 0}#answers,#pedido{scroll-margin-top:12px}input,textarea,select{font-size:16px}}
 </style>
-<header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
+<style>#shortcuts{display:flex;overflow:auto;gap:6px;max-width:100%;padding-bottom:5px}#shortcuts button{flex:none}#topics button{overflow-wrap:anywhere}#topics button[data-id="4"]{background:#dcf6ef;color:#055e50}#topics button[data-id="4"].active{background:#075c53;color:white}</style><header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
 <main><a href="#answers" class="jump">Respuestas y bancos ↓</a><section id="pedido"><h2><b>01</b>Pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Nombre, código o categoría" autocomplete="off">
-<div id="shortcuts"><button data-query="Audífonos">Audífonos</button><button data-query="Mouse">Mouse</button><button data-query="Teclado">Teclados</button><button data-query="Dedales">Dedales</button></div><div class="row"><input type="number" id="budget" min="1" inputmode="numeric" placeholder="Máximo (L)" aria-label="Precio máximo en lempiras"><select id="priority" aria-label="Orden de resultados"><option value="">Relevancia</option><option value="cheap">Menor precio</option><option value="stock">Más unidades</option></select></div><div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
+<div id="shortcuts"><button data-query="Audífonos">Audífonos</button><button data-query="Mouse">Mouse</button><button data-query="Teclado">Teclados</button><button data-query="Dedales">Dedales</button><button data-query="Cargador">Cargadores</button><button data-query="Parlante">Parlantes</button><button data-query="Micrófono">Micrófonos</button><button data-query="Cable">Cables</button></div><div class="row"><input type="number" id="budget" min="1" inputmode="numeric" placeholder="Máximo (L)" aria-label="Precio máximo en lempiras"><select id="priority" aria-label="Orden de resultados"><option value="">Relevancia</option><option value="cheap">Menor precio</option><option value="stock">Más unidades</option></select></div><div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
 <small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
 <label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
 <label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
@@ -110,11 +110,23 @@ const groups=['Ventas','Ventas','Envíos','Pagos','Pagos','Envíos','Ventas','En
 for(const [group,title] of templates){topics.push(title);groups.push(group)}
 let accounts=[],loading=false
 for(const [group,title,t] of [['Ventas','Confirmar pedido','¿Me confirma el producto, la cantidad y el municipio de entrega para revisar el total?'],['Ventas','Presupuesto','¿Cuánto le gustaría invertir? Así le muestro opciones dentro de su presupuesto.'],['Atención','Abonos','Puede abonar a su ritmo, sin fecha fija. Le entregamos el producto al completar el pago y le compartimos un enlace para consultar su saldo.'],['Atención','Comprobante','Cuando haga el pago, ¿me envía el comprobante para verificarlo y confirmar su pedido?']]){topics.push(title);groups.push(group);templates.push([group,title,t])}
+const usualEnd=topics.length
+for(const [group,title,t] of [
+ ['Envíos','Ubicación exacta','¿Me comparte su ubicación por WhatsApp y una referencia para que el repartidor encuentre la dirección?'],
+ ['Envíos','Horario de entrega','¿En qué horario puede recibir el pedido? Voy a revisar la disponibilidad de entrega para ese horario.'],
+ ['Ventas','Color y modelo','¿Qué color y modelo prefiere? Le confirmo las opciones disponibles antes de preparar el pedido.'],
+ ['Atención','Seguimiento de abonos','¿Me comparte su número de pedido? Le envío por privado el enlace para consultar sus abonos y el saldo pendiente.'],
+ ['Ventas','Alternativa económica','¿Cuál es el máximo que desea gastar, incluyendo la entrega? Le busco una alternativa dentro de ese monto.'],
+ ['Envíos','Confirmar recepción','¿Recibió el pedido completo y en buen estado? Si hace falta algo, escríbame por aquí para revisarlo.'],
+ ['Atención','Foto del producto','¿Qué detalle le gustaría ver en la foto? Puedo revisar el conector, el tamaño o el empaque.']
+]){topics.push(title);groups.push(group);templates.push([group,title,t])}
+const isCity=()=>val('zone')==='city'&&['local','pickup'].includes(val('mode'))
+const localPayment=amount=>'Pagar al Recibir: '+money(amount)+'\n(Puede pagar vía depósito/transferencia)'
 const quickIndex=new WeakMap()
 function menu(){
  const term=norm(val('findText')),group=val('group'),box=el('topics')
  box.replaceChildren()
- const ids=term||group!=='Frecuentes'?topics.map((_,i)=>i):[0,1,2,3,14,18,8,42,topics.length-4,topics.length-3,topics.length-2,topics.length-1]
+ const ids=term||group!=='Frecuentes'?topics.map((_,i)=>i):[0,1,2,3,14,18,8,42,usualEnd-4,usualEnd-3,usualEnd-2,usualEnd-1,4,usualEnd,usualEnd+1,usualEnd+2]
  for(const i of ids){
  if(term?!norm([topics[i],groups[i],templates[i-14]?.[2],i===14?'cuentas bancos billeteras transferencia depósito':''].join(' ')).includes(term):group!=='Frecuentes'&&groups[i]!==group)continue
  let b=button('topics',topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
@@ -345,14 +357,14 @@ let shortPayment=''
 function compareTotals(base,fee,total,delivery,warning){
  const out=el('tmTotal')
  const bank=document.createElement('span'),tigo=document.createElement('span')
- bank.textContent='Transferencia'
+ bank.textContent=isCity()?'Pagar al Recibir':'Transferencia'
  tigo.textContent='Tigo Money'
  for(const [cell,sum,hint] of [[bank,base,'Sin recargo'],[tigo,total,'Recargo de '+money(fee)]]){
   const b=document.createElement('b'),small=document.createElement('small')
   b.textContent=money(sum);small.textContent=hint;cell.append(b,small)
  }
  out.replaceChildren(bank,tigo)
- shortPayment=delivery+'\n🏦 Depósito o transferencia: *'+money(base)+'*\n🟡 Tigo Money: *'+money(total)+'* (incluye '+money(fee)+' de recargo)'+(warning?'\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
+ shortPayment=delivery+'\n'+(isCity()?localPayment(base):'🏦 Depósito o transferencia: *'+money(base)+'*')+'\n🟡 Tigo Money: *'+money(total)+'* (incluye '+money(fee)+' de recargo)'+(warning?'\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
  el('tmShort').hidden=false
 }
 el('tmCopy').onclick=async()=>{
@@ -405,6 +417,7 @@ function message(){
  if(!mode&&topic===2)return 'Sí, hacemos envíos a toda Honduras. 📦 El envío nacional cuesta L 110. En la ciudad de Comayagua, el domicilio depende de la zona.\n\n¿A qué municipio sería la entrega?'
  if(!p&&topic===1)return '¿De qué producto le gustaría saber el precio? Puede enviarme el nombre o una foto.'
  if(!p&&topic===0&&!mode)return '¿Qué producto le interesa? Puede enviarme una foto o el nombre para revisar si lo tenemos disponible.'
+ if(!p&&isCity()&&[3,4].includes(topic))return 'En Comayagua puede pagar al recibir vía depósito/transferencia. ¿Qué producto le interesa?'
  if(!p&&topic===3)return 'Puede pagar por depósito, transferencia o Tigo Money. El pago al recibir depende del producto y el destino. ¿Qué producto le interesa y dónde lo recibiría?'
  if(!p&&topic===4)return 'Para confirmar si puede pagar al recibir, ¿me indica qué producto desea y en qué municipio lo recibiría?'
  if(topic===7&&mode==='pickup')return '¿A nombre de quién dejamos el pedido y a qué hora le gustaría pasar por la tienda?'
@@ -440,9 +453,19 @@ function message(){
   text+=order.map(({p:x,qty:k})=>x.name+'\n'+k+(pairs(x)?(k===1?' par':' pares'):(k===1?' unidad':' unidades'))+' × '+money(x.price)+' = '+money(k*x.price)).join('\n\n')
   text+='\n\n💰 Subtotal: '+money(q.subtotal)
  }else text+=p.name+'\n💰 '+money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')
- if(topic===1)return text
+ if(topic===1&&!isCity())return text
  text+='\n\n'+(combined.freeShipping&&(area||mode==='national')?(area?'🛵 Domicilio a '+area.name+' sin costo.':'📦 Envío nacional sin costo.'):info)
  if(!area&&mode!=='national'&&mode!=='pickup')return text
+ if(isCity()){
+  const amount=q.prices.transfer
+  if(!ok)return text+'\n\nTotal estimado: '+money(amount)+'\nEspere la confirmación de existencias antes de pagar.'
+  text+='\n\n'+localPayment(amount)
+  if(topic===3&&Number.isFinite(q.prices.tigo)){
+   compareTotals(amount,q.tigoFee,q.prices.tigo,mode==='pickup'?'Retiro en tienda':q.shipping?'Domicilio de '+money(q.shipping):'Domicilio sin costo',false)
+   text+='\n🟡 Tigo Money: '+money(q.prices.tigo)
+  }
+  return text
+ }
  if(topic===3||topic===4){
   if(topic===3){
    compareTotals(q.prices.transfer,q.tigoFee,q.prices.tigo,mode==='pickup'?'Retiro en tienda':!q.shipping?'Envío sin costo':(area?'Con domicilio de ':'Con envío nacional de ')+money(q.shipping),!ok)

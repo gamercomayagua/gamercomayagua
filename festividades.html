@@ -7,8 +7,8 @@
 <small id="clock"></small><section id="dateCard" hidden><label>Fecha que querés editar<select id="pick"></select></label><label><input type="checkbox" id="enabled">Mostrar en la tienda cada año</label><label>Mensaje de esta fecha<input id="message" maxlength="74"></label></section><div id="manual" hidden><label>Diseño<select id="theme"></select></label><label>Mensaje<input id="title" maxlength="74" placeholder="Usar el saludo del diseño"></label><label>Desde<input id="start" type="date"></label><label>Hasta<input id="end" type="date"></label></div>
 <div id="demo"><div id="still">Tienda sin decoración</div><div id="sample" hidden></div></div><small id="status" role="status"></small></div>
 <label id="intensity">Movimiento<select id="level"><option value="0">Sin movimiento</option><option value="1" selected>Suave</option><option value="2">Festivo</option></select></label>
-<section id="tune"><label>Cantidad<output id="nc"></output><input id="count" type="range" min="5" max="150" value="72"></label><label>Tamaño máximo<output id="ns"></output><input id="size" type="range" min="6" max="44" value="22"></label><label>Velocidad<output id="nv"></output><input id="speed" type="range" min="25" max="300" step="5" value="100"></label><small>Solo cambia la selección actual. La vista previa muestra una parte del efecto.</small><button id="reset">Restablecer este efecto</button></section><div id="info"></div></main>
-<script src="assets/js/fiestas.js?v=120"></script>
+<section id="tune"><label>Cantidad<output id="nc"></output><input id="count" type="range" min="5" max="150" value="72"></label><label>Tamaño máximo<output id="ns"></output><input id="size" type="range" min="6" max="44" value="22"></label><label>Velocidad<output id="nv"></output><input id="speed" type="range" min="25" max="300" step="5" value="100"></label><label>Transparencia<output id="nt"></output><input id="transparency" type="range" min="0" max="100" value="0"></label><small>0 % mantiene el efecto original. 100 % oculta las partículas y conserva el mensaje.</small><small>Solo cambia la selección actual. La vista previa muestra una parte del efecto.</small><button id="reset">Restablecer este efecto</button></section><div id="info"></div></main>
+<script src="assets/js/fiestas.js?v=121"></script>
 <script>
 const $=id=>document.getElementById(id),F=GCFestival,day=F.today(),year=+day.slice(0,4);
 let mode='off',host='',loaded=false;
@@ -24,7 +24,7 @@ for(const [name,rows] of [['Honduras',F.events.slice(0,9)],['Concienciación',F.
  }
  $('pick').append(group)
 }
-const fields=['level','count','size','speed'];
+const fields=['level','count','size','speed','transparency'];
 const selected=()=>mode==='manual'?'m_'+$('theme').value:$('pick').value;
 function data(){return {...base,mode,profiles,ids:[...ids],labels,theme:$('theme').value,title:$('title').value.trim(),start:$('start').value,end:$('end').value}}
 function select(){
@@ -42,7 +42,7 @@ function render(){
  F.draw($('sample'),fx,view);$('still').hidden=!!view;
  F.air(view?.[0],{...fx,count:Math.round(fx.count*.35)},$('sample'));
  $('status').textContent=mode==='off'?'Los efectos están apagados.':(mode==='auto'&&!ids.has(id)?'Vista previa · Fecha desactivada. ':'Vista previa · ')+(active?'Hoy en tu calendario · '+active[1]:'Sin decoración para hoy.');
- $('nc').textContent=fx.count+(view?.[0]==='xmas'?' copos':' partículas');$('ns').textContent=fx.size+' px';$('nv').textContent=fx.speed/100+'×';
+ $('nc').textContent=fx.count+(view?.[0]==='xmas'?' copos':' partículas');$('ns').textContent=fx.size+' px';$('nt').textContent=fx.transparency+' %';$('nv').textContent=fx.speed/100+'×';
  $('info').textContent=mode==='manual'?'Cada diseño manual conserva sus ajustes de movimiento. Dejá las fechas vacías para mantenerlo activo.':mode==='auto'?'Podés editar varias fechas antes de guardar. Cada una conserva su propio mensaje y movimiento.':'Elegí Automático o Manual para editar.';
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
 }

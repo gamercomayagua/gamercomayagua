@@ -47,7 +47,7 @@ function enabled(c,id){return !c.ids||c.ids.includes(id)||(!c.profiles&&extra.in
 function profile(c,id){
  const calm=['autism','breast','m_autism','m_breast'].includes(id);
  const fallback=calm?{level:0,count:14,size:18,speed:50}:{level:c.level??1,count:c.count??30,size:c.size??22,speed:c.speed??100};
- return {...fallback,...c.profiles?.[id]}
+ return {transparency:0,...fallback,...c.profiles?.[id]}
 }
 function resolve(c,date=today()){
  if(!c||c.mode==='off')return null;
@@ -111,12 +111,12 @@ const motion=matchMedia('(prefers-reduced-motion:reduce)');
 let stop=()=>{};
 function air(key,c,host=document.body){
  stop();stop=()=>{};
- if(!key||!c.level||motion.matches)return;
+ if(!key||!c.level||motion.matches||c.transparency===100)return;
  const demo=host!==document.body,canvas=document.createElement('canvas');
  canvas.id='gcSeasonAir';canvas.setAttribute('aria-hidden','true');
  canvas.style.cssText='position:'+(demo?'absolute':'fixed')+';inset:0;width:100%;height:100%;pointer-events:none;z-index:'+(demo?0:40);
  const ctx=canvas.getContext('2d');if(!ctx)return;
- host.append(canvas);
+ canvas.style.opacity=String(1-Math.min(100,Math.max(0,Number(c.transparency)||0))/100);host.append(canvas);
  const clamp=(v,min,max,d)=>Math.max(min,Math.min(max,Number(v)||d));
  const count=clamp(c.count,5,150,c.level===2?72:30),size=clamp(c.size,6,44,22),speed=clamp(c.speed,25,300,100)/100;
  const colors=palettes[key]||palettes.kids;
