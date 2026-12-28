@@ -91,6 +91,7 @@ function renderCounts(){var n=cartItems().reduce(function(s,item){return s+item.
  const mobile=$('cartFloat');
  mobile.querySelector('.gc-app-label').textContent=n?amount:'Cotizar';
  mobile.setAttribute('aria-label','Abrir mi cotización'+(n?', subtotal sin envío '+amount:''));
+ mobile.classList.toggle('gc-filled',n>0);
  mobile.title=n?'Subtotal sin envío '+amount:'Mi cotización';
  $('products').querySelectorAll('.gc-quick-add').forEach(updateQuickAdd);
 }
@@ -1605,7 +1606,7 @@ function detail(p,asPage){
   const price=document.createElement('strong'),buy=box.querySelector('.gc-add');
   price.className='gc-pinned-price';
   price.textContent=p.price===null?'Consultar':money(p.price);
-  buy.textContent=p.soldOut?unavailableLabel(p):'＋ Añadir';
+  buy.textContent=p.soldOut?unavailableLabel(p):'Añadir';
   buy.setAttribute('aria-label',p.soldOut?unavailableLabel(p):'Añadir al carrito');
   moreToggle.querySelector('span').textContent='Descargas';
   moreToggle.setAttribute('aria-label','Descargas, ficha y formatos');

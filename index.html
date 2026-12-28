@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tarjetas-127">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tarjetas-129">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -374,7 +374,92 @@ body.gc-picking #catalogo{padding-bottom:110px}
  :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:not(:first-child):hover{background:#f1f6fe!important}
 }
 </style>
-</head><body>
+<style>/* Navegación y compra */
+body header.top.gc-header{background:#102440!important;border:0;box-shadow:0 3px 12px #0a203019}
+body header.top.gc-header .brand .gc-brand-copy strong{color:white}
+body header.top.gc-header .brand .gc-brand-copy small{color:#ccdaed}
+body header.top.gc-header .gc-primary-nav :is(a,#bankNav){border:0;color:#e3ecf8!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important;font-weight:600}
+body header.top.gc-header .gc-primary-nav :is(a,#bankNav):hover{background:#273f5e!important}
+body header.top.gc-header .gc-primary-nav :is(a,#bankNav)[aria-current=page]{color:#102440!important;background:white!important}
+body header.top.gc-header #cartTop.navbtn{border-radius:13px;background:#c52347!important;color:white;border:0;min-height:44px}
+body header.top.gc-header #cartTop.navbtn #countTop{color:#a51c39;background:white}
+body header.top.gc-header #cartTop:not(.gc-filled) #countTop,body nav.gc-mobile-app-nav #cartFloat:not(.gc-filled) #countFloat{display:none}
+body header.top.gc-header .gc-primary-nav{border-color:#ffffff26}
+@media(min-width:1001px){
+ body header.top.gc-header .gc-header-layout{grid-template-columns:auto 1fr auto;min-height:76px}
+ body header.top.gc-header .gc-primary-nav{gap:3px}
+ body header.top.gc-header .gc-primary-nav :is(a,#bankNav){padding:0 clamp(7px,1vw,18px);min-height:41px}
+}
+#catalogo .gc-search-filters summary{color:white!important;background:#183658!important;border-color:#183658!important;border-radius:12px}
+#catalogo .gc-search-filters[open] summary{background:#ae183b!important}
+#catalogo .gc-results-bar .gc-quick-filters :is(.gc-stock-toggle,#gcQuickPick){border:1px solid #d9e2ed;background:white;color:#153252;border-radius:11px;font-weight:650}
+#catalogo .gc-results-bar .gc-quick-filters .gc-stock-toggle:before{content:'';display:block;width:8px;height:8px;background:#009576;border:0;box-shadow:0 0 0 3px #daf5ed;border-radius:50%;margin-right:4px}
+#catalogo .gc-results-bar .gc-quick-filters .gc-stock-toggle[aria-pressed=true]{background:#006654;color:white}
+#catalogo .gc-results-bar .gc-quick-filters .gc-stock-toggle[aria-pressed=true]:before{background:white;box-shadow:none}
+#catalogo .gc-results-bar .gc-layout button[aria-pressed=true]{background:#183658;color:white;box-shadow:none}
+@media(max-width:650px){
+ body header.top.gc-header .gc-header-layout{padding-block:9px;gap:4px}
+ body header.top.gc-header .brand .gc-brand-copy{flex-direction:column;align-items:start;gap:2px}
+ body header.top.gc-header .brand .gc-brand-copy small{padding:0;width:auto;border:0;font-size:11px}
+ body header.top.gc-header .gc-primary-nav{display:flex!important;padding:0;border:0;flex:none}
+ body header.top.gc-header .gc-primary-nav a{display:none}
+ body header.top.gc-header .gc-primary-nav #bankNav{background:#ffffff12!important;border:1px solid #ffffff2e;min-height:39px;padding:0 10px;gap:5px;font-size:12px}
+ body nav.gc-mobile-app-nav{background:white;border:1px solid #dce4ef;box-shadow:0 4px 24px #142d4926;gap:3px;padding:6px;border-radius:21px;grid-template-columns:1fr 1fr 1fr 1.22fr}
+ body nav.gc-mobile-app-nav :is(a.gc-app-tab,#cartFloat.gc-app-quote){border-radius:15px;min-height:55px;color:#425875!important;font-weight:650!important}
+ body nav.gc-mobile-app-nav a.gc-app-tab[aria-current=page][data-store-view]{background:#ffeef1!important;color:#b21c40!important}
+ body nav.gc-mobile-app-nav a.gc-app-tab[aria-current=page]:before{display:none}
+ body nav.gc-mobile-app-nav a.gc-app-tab[aria-current=page] svg{stroke:#b21c40}
+ body nav.gc-mobile-app-nav #cartFloat.gc-app-quote{background:#132c4a!important;color:white!important}
+ body nav.gc-mobile-app-nav .gc-app-tab:focus-visible{outline-color:#4981bd}
+ #catalogo .gc-results-bar{margin-block:12px;padding:12px;background:white;border:1px solid #e1e7ee;border-radius:17px;gap:11px}
+ #catalogo .gc-results-bar #resultsTitle{font-size:18px;letter-spacing:-.6px}
+ #catalogo .gc-results-bar #resultCount{font-size:12px}
+ #catalogo .gc-results-bar :is(#gcSaved,#gcViewed){background:#eff4fa;border:0;border-radius:12px}
+ #catalogo .gc-results-bar details.gc-catalog-options summary{font-size:12px;padding-inline:4px}
+ #catalogo .gc-results-bar .gc-quick-filters{gap:6px}
+ #catalogo .gc-results-bar .gc-quick-filters :is(.gc-stock-toggle,#gcQuickPick){font-size:12px;min-height:40px;flex:1}
+}
+@media(max-width:380px){
+ #catalogo .gc-results-bar{padding:8px;column-gap:3px}
+ #catalogo .gc-results-bar #resultsTitle{font-size:15px;margin:0}
+ #catalogo .gc-results-bar details.gc-catalog-options summary{font-size:11px}
+ #catalogo .gc-results-bar .gc-quick-filters #gcQuickPick{min-width:43px}
+}
+#dialog[data-view=product] .gc-fixed-product .gc-detail-primary{gap:10px;padding:12px 2.4%}
+#dialog[data-view=product] .gc-fixed-product .gc-detail-primary :is(.gc-add,.gc-detail-options-toggle){height:46px;justify-content:center;align-items:center;border-radius:13px;font:700 14px system-ui;gap:8px}
+#dialog[data-view=product] .gc-fixed-product .gc-detail-primary .gc-detail-options-toggle{color:#183859;background:#f2f6fb!important;border:1px solid #cedaea!important}
+#dialog[data-view=product] .gc-fixed-product .gc-detail-primary .gc-detail-options-toggle:is(:hover,[aria-expanded=true]){color:white;background:#193957!important}
+#dialog[data-view=product] .gc-fixed-product .gc-detail-primary .gc-detail-options-toggle:after{display:none}
+#dialog[data-view=product] .gc-detail-primary .gc-order-controls:not(.gc-has-units) .gc-add:before,#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle:before{
+ content:"";width:19px;height:19px;flex:none;background:currentColor;mask:var(--glyph) center/contain no-repeat;
+ --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h3l2.5 12h12l2-8h-3M12 3v8M8 7h8'/%3E%3Ccircle cx='9' cy='20' r='1'/%3E%3Ccircle cx='19' cy='20' r='1'/%3E%3C/svg%3E")
+}
+#dialog[data-view=product] .gc-detail-primary .gc-detail-options-toggle:before{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'/%3E%3C/svg%3E")}
+@media(min-width:651px){
+ #dialog[data-view=product] .gc-fixed-product .gc-detail-primary :is(.gc-order-controls:not(.gc-has-units) .gc-add,.gc-detail-options-toggle){min-width:158px}
+}
+@media(max-width:475px){
+ #dialog[data-view=product] .gc-fixed-product .gc-detail-primary{gap:6px}
+ #dialog[data-view=product] .gc-fixed-product .gc-detail-primary :is(.gc-add,.gc-detail-options-toggle){font-size:13px;padding-inline:10px;gap:5px}
+ #dialog[data-view=product] .gc-fixed-product .gc-detail-primary:has(.gc-has-units) .gc-detail-options-toggle span{display:none}
+}
+@media(max-width:365px){
+ #dialog[data-view=product] .gc-fixed-product .gc-detail-primary .gc-detail-options-toggle span{display:none}
+}
+@media(max-width:650px){
+ body header.top.gc-header #bankNav svg{display:block}
+ #catalogo .gc-results-bar #gcQuickPick span{display:inline}
+ #catalogo .gc-results-bar .gc-quick-filters #gcQuickPick{gap:4px}
+ body nav.gc-mobile-app-nav a.gc-app-tab[aria-current=page] .gc-app-label{color:#b21c40!important}
+ #catalogo .gc-results-bar .gc-quick-filters .gc-stock-toggle{white-space:nowrap}
+ #catalogo .gc-results-bar .gc-quick-filters{flex-wrap:nowrap!important}
+}
+@media(max-width:355px){
+ #catalogo .gc-results-bar #gcQuickPick span{display:none}
+ #catalogo .gc-results-bar .gc-quick-filters #gcQuickPick{flex:0 0 42px}
+}
+@media(max-width:355px){#catalogo #search::placeholder{font-size:11px}}
+</style></head><body>
 <header class="top gc-header">
  <div class="container gc-header-layout">
   <a class="brand" href="./"><span class="logo"><img id="brandLogo" alt="" src="assets/logo-gamer-comayagua.webp" width="44" height="44"></span><span class="gc-brand-copy"><strong>Gamer Comayagua</strong><small>Envíos a toda Honduras</small></span></a>
@@ -482,7 +567,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="data/combo-reference.js?v=20261119c"></script>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script>
 <script defer src="assets/js/fiestas.js?v=121"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-tarjetas-127"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-tarjetas-129"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-preview-101"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');
