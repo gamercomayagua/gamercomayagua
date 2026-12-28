@@ -759,10 +759,11 @@ function quotePages(quote,pdf,logo,mobile,photos){
   const hint=String(note||(!kind?'Sin recargo':'')).replace(/^Recargo:\s*/i,'Recargo de ');
   return {kind,value,hint,off,title:kind?name:'Depósito o transferencia'};
  });
- const compact=methodsToShow.length===3,split=compact&&!methodsToShow[2].off&&methodsToShow[2].hint.includes("\n"),extra=split?(mobile?94:72):0;
+ const compact=methodsToShow.length===3;
  const cardCount=methodsToShow.length-Number(compact);
- const cardH=mobile?246:cardCount===3?176:178,headH=mobile?86:66;
- const payH=options.length?headH+cardH+extra+(compact?(mobile?114:82):0):(mobile?164:139);
+ const cardH=mobile?246:178,headH=mobile?86:66;
+ const codGap=mobile?20:16,codHeight=compact&&methodsToShow[2].off?(mobile?96:68):cardH;
+ const payH=options.length?headH+cardH+(compact?codGap+codHeight:0):(mobile?164:139);
  const tail=deliveryH+summaryH+payH+(mobile?54:44);
  const fixed=pdf&&!mobile,limit=fixed?1584:mobile?4950:5200;
  const room=limit-bodyTop-foot;
@@ -880,23 +881,40 @@ function quotePages(quote,pdf,logo,mobile,photos){
     const gap=mobile?20:16,col=(B-gap*(cardCount-1))/cardCount,top=y+headH;
     methodsToShow.forEach(({kind,title,value,hint,off},i)=>{
      if(i===cardCount){
-      const t=top+cardH+(mobile?18:14),h=mobile?96:68,cy=t+h/2;
-      box(M,t,B,h+extra,mobile?22:15,off?'#f1f4f8':'#f2edfb');
-      const color=off?'#52647b':'#4c3073';
+      const t=top+cardH+codGap,h=codHeight,cy=t+h/2;
+      if(!off){
+       const accent=paymentCard(M,t,B,h,kind),pad=mobile?29:22;
+       const left=M+pad,mid=M+B/2,iconW=mobile?46:34;
+       const lines=hint.split('\n'),hasSplit=lines.length>=3;
+       const titleY=t+(mobile?52:39);
+       icon(truck,left+iconW/2,titleY,iconW,accent);
+       text(title,left+iconW+12,titleY,mobile?31:24,true,white,col-pad*2-iconW-12);
+       text(value,left,t+(mobile?129:94),mobile?65:48,true,white,col-pad*2);
+       text(lines[0],left,t+h-(mobile?45:32),mobile?30:23,true,accent,col-pad*2);
+       if(hasSplit){
+        const start=mid+pad,end=R-pad,width=end-start;
+        rect(mid,t+pad,2,h-pad*2,'rgba(255,255,255,.25)');
+        rect(start,cy,width,2,'rgba(255,255,255,.18)');
+        const deposit=lines[1].split(':').slice(1).join(':').split('(')[0].trim();
+        const cash=lines[2].split(':').slice(1).join(':').trim();
+        text('Depositar',start,t+h*.205,mobile?31:24,true,white,width*.49);
+        text('Envío + recargo',start,t+h*.355,mobile?24:19,false,accent,width*.51);
+        right(deposit,end,t+h*.265,mobile?41:32,true,white,width*.48);
+        text('En efectivo',start,t+h*.665,mobile?31:24,true,white,width*.49);
+        text('Al recibir',start,t+h*.815,mobile?24:19,false,accent,width*.51);
+        right(cash,end,t+h*.725,mobile?41:32,true,white,width*.48);
+       }
+       return;
+      }
+      box(M,t,B,h,mobile?27:20,'#f1f4f8');
+      const color='#52647b';
       icon(truck,M+(mobile?55:42),cy,mobile?48:35,color);
       text(title,M+(mobile?100:78),cy,mobile?32:25,true,color,B*.34);
-      if(split){
-       const lines=hint.split('\n');
-       text(lines[1],M+28,t+h+extra*.4,mobile?29:24,true,color,B*.54);
-       right(lines[2],R-28,t+h+extra*.4,mobile?29:24,true,color,B*.41);
-       rect(M+28,t+h,B-56,2,'#ddd6ed');
-      }
       if(off&&/^L/.test(value)){
        center(value,M+B*.54,cy,mobile?31:25,true,'#8493a5',B*.23);
        const width=Math.min(B*.23,c.measureText(value).width);
        rect(M+B*.54-width/2,cy,width,3,'#99516a');
       }
-      if(!off&&hint)center(hint.split('\n')[0],M+B*.54,cy,mobile?26:21,false,color,B*.29);
       right(off?'No disponible':value,R-28,cy,off?(mobile?30:24):(mobile?43:31),true,color,B*(off ? .49 : .26));
       return;
      }
