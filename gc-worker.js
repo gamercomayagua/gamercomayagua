@@ -1,7 +1,7 @@
 const files=[
   "assets/js/fiestas.js?v=121",
   "data/recargos.js", "assets/js/recargos.js",
-  "assets/js/catalogo-comercio.js?v=gc-pagos-123",
+  "assets/js/catalogo-comercio.js?v=gc-pagos-124",
   "assets/logo-compartir.png",
   "assets/css/catalogo-comercio.css?v=gc-product-photo-focus-20261213",
   "assets/css/store-mobile.css?v=gc-single-53",
@@ -13,7 +13,7 @@ const files=[
   "assets/js/honduras-locations.js",
   "assets/js/comayagua-tarifas.js?v=20261122-colonias",
   "assets/js/marks.js?v=gc-firma-64",
-  "assets/js/catalog-export-hd.js?v=gc-fichas-110",
+  "assets/js/catalog-export-hd.js?v=gc-fichas-124",
   "data/combo-reference.js?v=20261119c",
   "assets/js/fotos-cotizacion.js?v=gc-preview-101",
   "index.html",
@@ -23,7 +23,7 @@ const files=[
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-27';
+const version='gc-shell-28';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

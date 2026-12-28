@@ -170,8 +170,8 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
  const priced=options.prices!==false&&!product.soldOut&&product.price>0;
  const quote=priced&&options.shipping?options.nationalQuote(product):null;
  const methods=quote?[['Transferencia / Depósito',quote.prices.transfer,'#a6f3dc'],['Tigo Money',quote.prices.tigo,'#ffe296']]:[];
- if(quote?.codAllowed)methods.push(['Pagar al recibir',quote.prices.cod,white]);
- const ink='#102841',mint='#95f1d5',base=h-134-(quote?184:0);
+ if(quote?.prices.cod!=null)methods.push(['Pagar al recibir',quote.prices.cod,white]);
+ const ink='#102841',mint='#95f1d5',base=h-134-(quote?184:0)-(quote?.codAllowed?68:0);
  ctx.fillStyle='#edf2f8';ctx.fillRect(0,0,w,h);
  roundBox(ctx,36,36,w-72,h-72,44,navy);
  if(logo){roundBox(ctx,74,68,78,78,21,white);picture(ctx,logo,79,73,68,68)}
@@ -200,7 +200,12 @@ function drawProductCard(ctx,canvas,options,product,logo,photo,marks){
   methods.forEach(([label,value,color],i)=>{
    const x=72+i*col;roundBox(ctx,x+6,base+66,col-12,116,18,'#213e5d');
    print(label,x+col/2,base+98,25,600,white,col-34,'center');
-   print(options.money(value),x+col/2,base+148,43,800,color,col-34,'center');
+   if(i===2&&!quote.codAllowed){
+    print(options.money(value),x+col/2,base+133,29,700,'#a9b8cb',col-34,'center');
+    ctx.fillStyle='#e5a5b6';ctx.fillRect(x+col/2-64,base+132,128,3);
+    print('No disponible',x+col/2,base+163,22,700,white,col-34,'center');
+   }else print(options.money(value),x+col/2,base+148,43,800,color,col-34,'center');
+   if(i===2&&quote.codAllowed)print('Al recibir   ·   Recargo: '+options.money(quote.codFee)+'   ·   Depositar: '+options.money(quote.codDeposit)+'   ·   Efectivo: '+options.money(quote.codCash),540,base+220,26,700,white,920,'center');
   });
  }
  const digits=String(options.phone||'').replace(/\D/g,'');
@@ -581,6 +586,7 @@ function open(options){
     info.push('', '🚚 '+bold('Totales con envío nacional'),
      '🏦 Transferencia/Depósito: '+bold(amount(q.prices.transfer)),
      '📲 Tigo Money: '+bold(amount(q.prices.tigo)), '');
+    if(q.codAllowed)info.push('Pagar al recibir: '+amount(q.prices.cod),'Recargo: '+amount(q.codFee),'Depositar: '+amount(q.codDeposit)+' (envío + recargo)','Pagar en efectivo: '+amount(q.codCash),'');
    }
   }
   if(product.freeShipping)info.push('🚚 '+bold('ENVÍO GRATIS'));
@@ -753,10 +759,10 @@ function quotePages(quote,pdf,logo,mobile,photos){
   const hint=String(note||(!kind?'Sin recargo':'')).replace(/^Recargo:\s*/i,'Recargo de ');
   return {kind,value,hint,off,title:kind?name:'Depósito o transferencia'};
  });
- const compact=methodsToShow.length===3&&(mobile||methodsToShow[2].off);
+ const compact=methodsToShow.length===3,split=compact&&!methodsToShow[2].off&&methodsToShow[2].hint.includes("\n"),extra=split?(mobile?94:72):0;
  const cardCount=methodsToShow.length-Number(compact);
  const cardH=mobile?246:cardCount===3?176:178,headH=mobile?86:66;
- const payH=options.length?headH+cardH+(compact?(mobile?114:82):0):(mobile?164:139);
+ const payH=options.length?headH+cardH+extra+(compact?(mobile?114:82):0):(mobile?164:139);
  const tail=deliveryH+summaryH+payH+(mobile?54:44);
  const fixed=pdf&&!mobile,limit=fixed?1584:mobile?4950:5200;
  const room=limit-bodyTop-foot;
@@ -875,11 +881,22 @@ function quotePages(quote,pdf,logo,mobile,photos){
     methodsToShow.forEach(({kind,title,value,hint,off},i)=>{
      if(i===cardCount){
       const t=top+cardH+(mobile?18:14),h=mobile?96:68,cy=t+h/2;
-      box(M,t,B,h,mobile?22:15,off?'#f1f4f8':'#f2edfb');
+      box(M,t,B,h+extra,mobile?22:15,off?'#f1f4f8':'#f2edfb');
       const color=off?'#52647b':'#4c3073';
       icon(truck,M+(mobile?55:42),cy,mobile?48:35,color);
       text(title,M+(mobile?100:78),cy,mobile?32:25,true,color,B*.34);
-      if(!off&&hint)center(hint,M+B*.54,cy,mobile?26:21,false,color,B*.29);
+      if(split){
+       const lines=hint.split('\n');
+       text(lines[1],M+28,t+h+extra*.4,mobile?29:24,true,color,B*.54);
+       right(lines[2],R-28,t+h+extra*.4,mobile?29:24,true,color,B*.41);
+       rect(M+28,t+h,B-56,2,'#ddd6ed');
+      }
+      if(off&&/^L/.test(value)){
+       center(value,M+B*.54,cy,mobile?31:25,true,'#8493a5',B*.23);
+       const width=Math.min(B*.23,c.measureText(value).width);
+       rect(M+B*.54-width/2,cy,width,3,'#99516a');
+      }
+      if(!off&&hint)center(hint.split('\n')[0],M+B*.54,cy,mobile?26:21,false,color,B*.29);
       right(off?'No disponible':value,R-28,cy,off?(mobile?30:24):(mobile?43:31),true,color,B*(off ? .49 : .26));
       return;
      }
