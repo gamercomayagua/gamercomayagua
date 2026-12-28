@@ -99,7 +99,7 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <small><a href="#pedido">↑ Volver al pedido</a></small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-pagos-124"></iframe>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-tarjetas-131"></iframe>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
@@ -255,12 +255,13 @@ function list(){
  el('stockCopy').hidden=!order.length;el('stockFeedback').textContent=''
  if(!api)return
  const limit=Number(val('budget')),priority=val('priority')
- let words=norm(val('search')).split(/\s+/),box=el('results');box.replaceChildren();el('chosen').replaceChildren()
+ const searchText=val('search')
+ let words=norm(searchText).split(/\s+/),box=el('results');box.replaceChildren();el('chosen').replaceChildren()
  el('status').textContent=api.all.length+' productos'+(api.ownOffline?' · Propios sin confirmar':'')
  drawOrder()
  const pool=api.all.filter(x=>{
   if(!api.preview&&limit>0&&(!(x.price>0)||x.price>limit))return false
-  if(!val('search'))return true
+  if(!searchText)return true
   const s=quickIndex.get(x)||norm([x.name,api.displayProductCode(x),x.id,x.code,api.categoryName?.(x),api.subcategoryName?.(x),...(api.features?.(x)||[])].join(' '));quickIndex.set(x,s);return words.every(w=>s.includes(w))
  })
  if(api.preview){
@@ -284,7 +285,9 @@ function list(){
  const found=groups[stockTab]
  const rank={ok:0,check:1,out:2}
  const query=norm(val('search'))
- const score=x=>query&&[x.name,x.code,x.id,api.displayProductCode(x)].some(s=>norm(s)===query)?-1:rank[stateOf(x)]
+ const scores=new Map()
+ const rankItem=x=>query&&[x.name,x.code,x.id,api.displayProductCode(x)].some(s=>norm(s)===query)?-1:rank[stateOf(x)]
+ const score=x=>{if(!scores.has(x))scores.set(x,rankItem(x));return scores.get(x)}
  found.sort((a,b)=>(priority==='cheap'?(a.price||Infinity)-(b.price||Infinity):priority==='stock'?(api.confirmedStock(b)?b.stock:-1)-(api.confirmedStock(a)?a.stock:-1):0)||score(a)-score(b)||(stockTab==='low'?a.stock-b.stock:0))
  el('status').textContent=found.length+(found.length===1?' coincidencia':' coincidencias')+(stockTab==='check'?' · Sin confirmar o sin venta':'')
  if(!found.length)box.textContent='Sin coincidencias. Probá con otra palabra o cambiá a Todos.'
@@ -533,6 +536,7 @@ el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{
 function syncReply(){
  let a=el('source').contentWindow.gcRespuestas?.()
  if(!a||!a.all.length){if(Date.now()-start>20000)el('status').textContent='No se pudo cargar el catálogo. Tocá Actualizar catálogo.';return}
+ if(api&&api.all===a.all&&api.preview===a.preview&&api.ownOffline===a.ownOffline&&!order.length&&!waitingId)return
  let latest=order.map(r=>a.all.find(x=>x.id===r.p.id))
  let sig=JSON.stringify([a.ownOffline,latest])
  if(a.preview&&Date.now()-start>20000){el('status').textContent='Seguimos verificando precios. Si tarda, tocá Actualizar catálogo.';return}

@@ -7,16 +7,18 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tarjetas-130">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tarjetas-131">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
  if(!response.ok)throw Error('Catálogo no disponible');
  const meta=await response.json();
  const chunks=await Promise.all(meta.parts.map(async path=>{
+  try{
   const part=await fetch(path,{cache:'no-cache'});
   if(!part.ok)throw Error('Archivo faltante: '+path);
-  return part.json();
+  return await part.json();
+  }catch(error){return null;}
  }));
  return {meta,chunks};
 }).catch(()=>null);
@@ -590,7 +592,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="data/combo-reference.js?v=20261119c"></script>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script>
 <script defer src="assets/js/fiestas.js?v=121"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-tarjetas-130"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-tarjetas-131"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-preview-101"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');

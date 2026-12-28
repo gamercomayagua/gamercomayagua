@@ -25,13 +25,17 @@ var supplierEdits=new Map(),stockById=new Map();
 const extraCheckedAt='2026-12-23T08:21:05.732Z';
 const extraAvailability=Object.freeze({"3766":9,"11280":4,"11286":6,"11291":26,"11502":3,"11503":null,"11504":188,"11505":96,"11506":180,"11507":128,"11508":257,"11510":7,"11511":115});
 function readConfirmedInventory(rows){
- if(!Array.isArray(rows))return;
+ if(!Array.isArray(rows))return false;
+ let changed=false;
  for(const r of rows){
   if(!Array.isArray(r)||!Number.isFinite(r[2])||r[2]<1||r[2]>Date.now()+300000)continue;
   if(!['absent','pending'].includes(r[4])&&(!Number.isInteger(r[1])||r[1]<0))continue;
   const previous=stockById.get(String(r[0]));
-  if(!previous||previous[2]<=r[2])stockById.set(String(r[0]),r);
+  if(!previous||previous[2]<r[2]||previous[2]===r[2]&&(previous[1]!==r[1]||previous[3]!==r[3]||previous[4]!==r[4])){
+   stockById.set(String(r[0]),r);changed=true;
+  }
  }
+ return changed;
 }
 function readSupplierEdits(items){
  if(!Array.isArray(items))return;
@@ -899,36 +903,54 @@ function searchCategoryIntent(words){
  });
  return groups.size===1?groups.values().next().value:'';
 }
+const gcCodeIndex=new WeakMap();
 function displayedCodeScore(p,key){
  if(!key)return 0;
  var code=displayProductCode(p);
- if(compact(code)===key)return 8;
+ let cached=gcCodeIndex.get(p);
+ if(!cached||cached.code!==code){cached={code,short:compact(code)};gcCodeIndex.set(p,cached)}
+ if(cached.short===key)return 8;
  const series=key.match(/^mobilador(?:v)?(\d+)$/);
- if(series&&compact(code)==='mobilador'+String(Number(series[1])).padStart(3,'0'))return 8;
+ if(series&&cached.short==='mobilador'+String(Number(series[1])).padStart(3,'0'))return 8;
  if(!/^gc[0-9]{3,}/.test(key))return 0;
  var parts=code.split(/\s+\/\s+/).map(compact);
  if(parts.includes(key))return 8;
  return parts.some(function(part){return part.startsWith(key);})?6:0;
 }
-function searchScore(p,words,key){
- var match=displayedCodeScore(p,key);
- if(match)return match;
- if(/^mobiladorv?\d+$/.test(key)&&/^MOBILADOR-\d+$/.test(displayProductCode(p)))return 0;
+function searchEntry(p){
  var entry=searchIndex.get(p);
  if(!entry){
   var name=norm(p.name),codes=[p.sku,p.code,p.ref].map(searchKey),taxonomy=searchWords(categoryName(p)+' '+subcategoryName(p)).join(' ');
   if(subcategoryName(p)==='Enfriadores para celular')taxonomy+=' ventilador enfriador celular';
   taxonomy+=' '+searchWords(features(p).join(' ')).join(' ');
   var nameWords=name.split(' ');
-  entry={name:name,nameCompact:compact(name),nameWords:nameWords,codes:codes,taxonomy:taxonomy};
+  entry={name:name,nameCompact:compact(name),nameWords:nameWords,codes:codes,taxonomy:taxonomy.split(" ")};
   searchIndex.set(p,entry);
  }
+ return entry;
+}
+function warmSearch(rows){
+ if(!window.requestIdleCallback)return;
+ let i=0;
+ function next(deadline){
+  if(rows!==all)return;
+  let limit=60;
+  while(i<rows.length&&limit--&&deadline.timeRemaining()>2)searchEntry(rows[i++]);
+  if(i<rows.length)requestIdleCallback(next);
+ }
+ requestIdleCallback(next);
+}
+function searchScore(p,words,key){
+ var match=displayedCodeScore(p,key);
+ if(match)return match;
+ if(/^mobiladorv?\d+$/.test(key)&&/^MOBILADOR-\d+$/.test(displayProductCode(p)))return 0;
+ var entry=searchEntry(p);
  if(entry.name===norm(key)||entry.codes.includes(searchKey(key)))return 5;
  var compactQuery=compact(key);
  if(compactQuery&&entry.nameCompact.includes(compactQuery))return 5;
  if(entry.name.startsWith(norm(key)+' '))return 4;
  if(words.every(function(word){return entry.nameWords.some(function(nameWord){return nameWord===word||(word.length>=2&&nameWord.startsWith(word));});}))return 3;
- if(words.every(function(word){return entry.taxonomy.split(' ').includes(word);}))return 1;
+ if(words.every(function(word){return entry.taxonomy.includes(word);}))return 1;
  return 0;
 }
 var searchTimer,onlyAvailable=incomingLink.get('disponibles')==='1',showSoldOut=incomingLink.get('agotados')==='1';
@@ -944,9 +966,10 @@ function homeStockPriority(p){
 }
 function rotateHome(list,view){
  var previous=new Set(Array.isArray(previousHomeFront[view])?previousHomeFront[view]:[]);
+ const priorities=new Map(list.map(p=>[p,homeStockPriority(p)]));
  list.sort(function(a,b){
   var pinned=view==='todos'?((frontOrder.get(a.id)??100)-(frontOrder.get(b.id)??100)):0;
-  return pinned||homeStockPriority(a)-homeStockPriority(b)||
+  return pinned||priorities.get(a)-priorities.get(b)||
    Number(previous.has(a.id))-Number(previous.has(b.id))||
    homeRank(a)-homeRank(b);
  });
@@ -2496,7 +2519,7 @@ async function fetchStatic(){
  var early=await window.gcFirstCatalog;
  window.gcFirstCatalog=null;
  var meta=early?early.meta:await fetch('data/meta.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Catálogo no disponible');return r.json();});
-var chunks=early?early.chunks:await Promise.all(meta.parts.map(function(path){return fetch(path,{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error('Archivo faltante: '+path);return r.json();});}));
+var chunks=await Promise.all(meta.parts.map(function(path,i){if(early?.chunks[i])return early.chunks[i];return fetch(path,{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error('Archivo faltante: '+path);return r.json();});}));
 currentSupplierAdditions=chunks.flatMap(function(c){return c.supplemental?c.products||[]:[];});
 currentSupplierAdditions.forEach(function(p){recentProductIds.add(String(p.id));});
  meta.parts.map(function(path,index){
@@ -2641,6 +2664,7 @@ async function init(){
    listed.slice(0,24).forEach((p,i)=>frontOrder.set(p.id,i));
   }
   if(inventoryReady)renderCombos();
+  if(catalogReady&&!stockRefreshPending)warmSearch(all);
   if(catalogReady&&requestedProduct){
    var linked=all.find(function(product){return product.id===requestedProduct;});
    if(!linked){
@@ -2724,7 +2748,6 @@ async function init(){
   if(!response.ok)throw Error('Copia de productos propios no disponible');
   return response.json();
  }).then(async function(data){
-  await codesSnapshot;
   mirrors=data.mirrors||{};
   var backup=data.activeBackup;
   try{
@@ -2753,7 +2776,7 @@ async function init(){
    savedWatermark=fromAdmin.watermark;
    updateStore({watermark:savedWatermark});
   }
-  await Promise.all([ownSnapshot,pricingPolicy]);
+  await Promise.all([ownSnapshot,pricingPolicy,codesSnapshot]);
   if(!fromAdmin)return;
   acceptOwn(fromAdmin);
  })().catch(console.error);
@@ -2775,12 +2798,11 @@ async function init(){
   return response.json();
  }).then(function(data){supplierStockSnapshot=data;}).catch(function(){});
  var supplierSnapshot=fetchStatic().then(async function(rows){
-  if(!supplier.length&&rows.length){
+  if(!supplier.length&&rows.length&&!requestedProduct&&!requestedCategory){
    supplier=prepare(rows);updateCatalog();
   }
   await Promise.all([inventorySnapshot,codesSnapshot]);
   staticRows=rows;
-  supplier=prepare(rows);
   $('syncStatus').textContent='Catálogo Gamer Comayagua · existencias según última verificación';
  }).catch(function(e){console.error(e);if(!all.length)$('resultCount').textContent='Catálogo no disponible';});
  var ready=Promise.all([Promise.race([refreshOwn,new Promise(resolve=>setTimeout(resolve,9000))]),ownSnapshot,supplierSnapshot,pricingPolicy]).then(function(){
@@ -2877,8 +2899,7 @@ async function init(){
    if(admin){acceptOwn(admin);ownOffline=false;}
    else if(Date.now()-ownCheckedAt>=180000)ownOffline=true;
    if(policy?.ok&&Array.isArray(policy.supplierStock)){
-    readConfirmedInventory(policy.supplierStock);
-    if(staticRows.length)supplier=prepare(staticRows);
+    if(readConfirmedInventory(policy.supplierStock)&&staticRows.length)supplier=prepare(staticRows);
    }
    showSyncNotice();
    repaintInventory();
@@ -3078,7 +3099,7 @@ $('showSoldOut').onchange=function(){showSoldOut=this.checked;if(showSoldOut){$(
 $('search').addEventListener('input',function(){
  $('clearSearch').hidden=!this.value;
  clearTimeout(searchTimer);
- searchTimer=setTimeout(applySearch,140);
+ searchTimer=setTimeout(applySearch,95);
 });$('category').addEventListener('change',function(){$('subcategory').value='';filter();});$('subcategory').addEventListener('change',filter);$('sort').addEventListener('change',filter);$('more').onclick=function(){
  var firstNew=offset;
  offset+=24;render();
