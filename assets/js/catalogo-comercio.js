@@ -50,6 +50,24 @@ var requestedProduct=incomingLink.get('producto'),requestedCategory=incomingLink
 var sharePages;
 var pageProductId=requestedProduct;
 var productPageMode=Boolean(pageProductId);
+// undefined: waiting for pricing. null: original catalog settings.
+var codPolicy;
+function readCodPolicy(value){
+ if(value===null){codPolicy=null;return}
+ if(!value||!['all','only','off'].includes(value.mode)||!Array.isArray(value.ids))return;
+ codPolicy={mode:value.mode,keys:new Set(value.ids)};
+}
+function paymentBlock(items){
+ if(codPolicy===undefined)return 'Por confirmar con la tienda';
+ if(!codPolicy){
+  if(store.cod===false)return 'Suspendido por la tienda';
+  if(store.cod==null)return 'Por confirmar con la tienda';
+  return items.some(i=>i.p.cod===false)?'Un producto del pedido no admite este pago':'';
+ }
+ if(codPolicy.mode==='off')return 'Suspendido por la tienda';
+ if(codPolicy.mode==='all')return '';
+ return items.every(({p})=>codPolicy.keys.has(p.own?'own:'+String(p.id).replace(/^propio-/,''):'supplier:'+p.id))?'':'Un producto del pedido no admite este pago';
+}
 var store={cod:null,watermark:window.GC_BOOT_WATERMARK},selectedCatalog=new Set(),selectingCatalog=false,onlyPromos=false,onlyOwn=incomingLink.get('propios')==='1',all=[],listed=[],offset=24,cart=Object.create(null),shippingMode='national',localZone='',payMode='all',currentDialog='';
 var money=function(n){return n===null||n===undefined?'Consultar precio':'L '+Number(n).toLocaleString('es-HN',{minimumFractionDigits:Number.isInteger(Number(n))?0:2,maximumFractionDigits:2});};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -1303,7 +1321,7 @@ function calc(items,mode,discountCents=0,deliveryZone=null){
  var zone=mode==='local'?(deliveryZone||localDestination()):null;
  var shipping=mode==='pickup'?0:mode==='local'?(zone?(eligible?0:zone.price):null):(eligible?0:CONFIG.shipping);
  var base=shipping===null?null:subtotal+cents(shipping);
- var codReason=store.cod===false?'Suspendido por la tienda':store.cod===null?'Por confirmar con la tienda':items.some(function(i){return i.p.cod===false;})?'Un producto del pedido no admite este pago':subtotal<cents(CONFIG.codMin)?'Compra mínima L 350 en productos':'';
+ var codReason=paymentBlock(items)||(subtotal<cents(CONFIG.codMin)?'Compra mínima L 350 en productos':'');
  var tigoFee=window.gcFee('tigo',base);
  var tigoTotal=tigoFee===null?null:(base+tigoFee)/100;
  var cod=window.gcFee('cod',base);
@@ -2618,6 +2636,7 @@ async function init(){
  var policyEndpoint=catalogUrl(window.GC_OWN_LIVE_ENDPOINT);
  var pricingPolicy=policyEndpoint?jsonp(policyEndpoint,{action:'pricing'}).then(function(data){
   if(!data.ok||!Number.isFinite(data.effectiveMarkup)||data.effectiveMarkup<0||data.effectiveMarkup>200)return;
+  readCodPolicy(data.codPolicy);
   freshItems=Array.isArray(data.additions)?data.additions.filter(p=>p&&p.photo&&p.price>0&&p.id):[];
   freshItems.forEach((p,i)=>{recentProductIds.add(String(p.id));recentProductOrder.set(String(p.id),i-freshItems.length)});
   readConfirmedInventory(data.supplierStock);
@@ -2948,7 +2967,7 @@ $('cartFloat').onclick=cartView;$('cartTop').onclick=cartView;$('closeDialog').o
  }});
 if(window.GC_MARKS)window.GC_MARKS.applyStyles();
 if(window.parent!==window && incomingLink.get('respuestas')==='1'){
- window.gcRespuestas=()=>all.length?{preview:!catalogReady,all,ownOffline,stockText,confirmedStock,displayProductCode,categoryName,subcategoryName,features,quote:(p,qty,mode,zone)=>calc([{p,qty}],mode,0,zone)}:null;
+ window.gcRespuestas=()=>all.length?{preview:!catalogReady,all,ownOffline,stockText,confirmedStock,displayProductCode,categoryName,subcategoryName,features,codMode:codPolicy===null?'legacy':codPolicy?.mode,quoteOrder:(rows,mode,zone)=>calc(rows,mode,0,zone),quote:(p,qty,mode,zone)=>calc([{p,qty}],mode,0,zone)}:null;
 }
 document.addEventListener('keydown',event=>{
  if(event.key!=='/'||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.isComposing)return;

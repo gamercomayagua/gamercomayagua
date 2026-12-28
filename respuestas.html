@@ -99,7 +99,7 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <small><a href="#pedido">↑ Volver al pedido</a></small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
-<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-fiestas-117"></iframe>
+<iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-pagos-123"></iframe>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
@@ -354,17 +354,17 @@ function tmCalc(price,shipping){
  return {base,fee,total:base+fee}
 }
 let shortPayment=''
-function compareTotals(base,fee,total,delivery,warning){
+function compareTotals(base,fee,total,delivery,warning,localEnabled=api?.codMode==='legacy'){
  const out=el('tmTotal')
  const bank=document.createElement('span'),tigo=document.createElement('span')
- bank.textContent=isCity()?'Pagar al Recibir':'Transferencia'
+ bank.textContent=isCity()&&localEnabled?'Pagar al Recibir':'Transferencia'
  tigo.textContent='Tigo Money'
  for(const [cell,sum,hint] of [[bank,base,'Sin recargo'],[tigo,total,'Recargo de '+money(fee)]]){
   const b=document.createElement('b'),small=document.createElement('small')
   b.textContent=money(sum);small.textContent=hint;cell.append(b,small)
  }
  out.replaceChildren(bank,tigo)
- shortPayment=delivery+'\n'+(isCity()?localPayment(base):'🏦 Depósito o transferencia: *'+money(base)+'*')+'\n🟡 Tigo Money: *'+money(total)+'* (incluye '+money(fee)+' de recargo)'+(warning?'\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
+ shortPayment=delivery+'\n'+(isCity()&&localEnabled?localPayment(base):'🏦 Depósito o transferencia: *'+money(base)+'*')+'\n🟡 Tigo Money: *'+money(total)+'* (incluye '+money(fee)+' de recargo)'+(warning?'\nAntes de pagar, espere mi confirmación de disponibilidad.':'')
  el('tmShort').hidden=false
 }
 el('tmCopy').onclick=async()=>{
@@ -417,7 +417,7 @@ function message(){
  if(!mode&&topic===2)return 'Sí, hacemos envíos a toda Honduras. 📦 El envío nacional cuesta L 110. En la ciudad de Comayagua, el domicilio depende de la zona.\n\n¿A qué municipio sería la entrega?'
  if(!p&&topic===1)return '¿De qué producto le gustaría saber el precio? Puede enviarme el nombre o una foto.'
  if(!p&&topic===0&&!mode)return '¿Qué producto le interesa? Puede enviarme una foto o el nombre para revisar si lo tenemos disponible.'
- if(!p&&isCity()&&[3,4].includes(topic))return 'En Comayagua puede pagar al recibir vía depósito/transferencia. ¿Qué producto le interesa?'
+ if(!p&&isCity()&&api?.codMode==='legacy'&&[3,4].includes(topic))return 'En Comayagua puede pagar al recibir vía depósito/transferencia. ¿Qué producto le interesa?'
  if(!p&&topic===3)return 'Puede pagar por depósito, transferencia o Tigo Money. El pago al recibir depende del producto y el destino. ¿Qué producto le interesa y dónde lo recibiría?'
  if(!p&&topic===4)return 'Para confirmar si puede pagar al recibir, ¿me indica qué producto desea y en qué municipio lo recibiría?'
  if(topic===7&&mode==='pickup')return '¿A nombre de quién dejamos el pedido y a qué hora le gustaría pasar por la tienda?'
@@ -447,7 +447,8 @@ function message(){
  let mixed=order.length>1
  let text=(!ok?'Voy a confirmar las existencias.':topic===0?(mixed?'Sí, tenemos disponibles estos productos. ✅':'Sí, lo tenemos disponible. ✅'):'')
  const combined={price:subtotal(),freeShipping:includesDelivery(),cod:order.every(r=>r.p.cod!==false)}
- let q=api.quote(combined,1,mode==='national'?'national':area?'local':'pickup',area)
+ const deliveryMode=mode==='national'?'national':area?'local':'pickup'
+ let q=api.quoteOrder?api.quoteOrder(order,deliveryMode,area):api.quote(combined,1,deliveryMode,area)
  if(text)text+='\n\n'
  if(mixed){
   text+=order.map(({p:x,qty:k})=>x.name+'\n'+k+(pairs(x)?(k===1?' par':' pares'):(k===1?' unidad':' unidades'))+' × '+money(x.price)+' = '+money(k*x.price)).join('\n\n')
@@ -459,9 +460,11 @@ function message(){
  if(isCity()){
   const amount=q.prices.transfer
   if(!ok)return text+'\n\nTotal estimado: '+money(amount)+'\nEspere la confirmación de existencias antes de pagar.'
-  text+='\n\n'+localPayment(amount)
+  const allowLocal=api.codMode==='legacy'||q.codAllowed
+  text+='\n\n'+(allowLocal?localPayment(amount):'Depósito o transferencia: '+money(amount))
+  if(!allowLocal&&[3,4].includes(topic))text+='\nPago al recibir: '+q.codReason
   if(topic===3&&Number.isFinite(q.prices.tigo)){
-   compareTotals(amount,q.tigoFee,q.prices.tigo,mode==='pickup'?'Retiro en tienda':q.shipping?'Domicilio de '+money(q.shipping):'Domicilio sin costo',false)
+   compareTotals(amount,q.tigoFee,q.prices.tigo,mode==='pickup'?'Retiro en tienda':q.shipping?'Domicilio de '+money(q.shipping):'Domicilio sin costo',false,allowLocal)
    text+='\n🟡 Tigo Money: '+money(q.prices.tigo)
   }
   return text
@@ -470,7 +473,7 @@ function message(){
   if(topic===3){
    compareTotals(q.prices.transfer,q.tigoFee,q.prices.tigo,mode==='pickup'?'Retiro en tienda':!q.shipping?'Envío sin costo':(area?'Con domicilio de ':'Con envío nacional de ')+money(q.shipping),!ok)
   }
-  const cod=q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':'no disponible para este pedido.'
+  const cod=q.codAllowed?money(q.prices.cod):q.codReason.includes('confirmar')?'por confirmar':q.codReason.startsWith('Compra mínima')?q.codReason:'no disponible para este pedido.'
   text+='\n\n'+(topic===3?'🏦 Depósito o transferencia: '+money(q.prices.transfer)+'\n🟡 Tigo Money: '+money(q.prices.tigo)+'\n':'')+'Pago al recibir: '+cod
  }else if(mode!=='pickup')text+='\n\n🏦 Total por transferencia: '+money(q.prices.transfer)
  return text
