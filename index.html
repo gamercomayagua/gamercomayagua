@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-pagos-124">
+<link rel="preload" as="script" href="assets/js/catalogo-comercio.js?v=gc-tarjetas-125">
 <script>
 // Descargar el manifiesto y las partes del catálogo mientras se procesa la página.
 window.gcFirstCatalog=fetch('data/meta.json',{cache:'no-cache'}).then(async response=>{
@@ -301,7 +301,30 @@ body.gc-picking #catalogo{padding-bottom:110px}
 @media(min-width:850px){#gcBranches:not([hidden]){flex-wrap:wrap}}
 #gcBranches button[aria-pressed=true]{background:#112b49;color:white;border-color:#112b49}
 @media(max-width:540px){#categoryChoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#categoryChoices button{font-size:13px;padding:10px;min-height:78px}#categoryChoices small{font-size:11px}}
-</style></head><body>
+</style><style>
+#catalogo #products .product .gc-card-purchase{margin-top:auto;min-height:28px;padding:2px 0 0}
+#catalogo #products .product .gc-product-price{min-height:0;margin:0;line-height:1.2}
+#catalogo #products .product .gc-stock-line[class]{display:flex;align-items:center;gap:6px;min-height:19px;padding:0!important;margin:0;background:transparent!important;border:0;border-radius:0;font-size:12px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+#catalogo #products .product .gc-stock-line::before{content:'';display:inline-block;flex:none;width:6px;height:6px;background:currentColor;border-radius:100%;margin:0}
+#products .gcBuyActions{display:flex;align-items:center;gap:8px;margin-top:5px;width:100%;max-width:320px;min-width:0;container-type:inline-size}
+#catalogo #products .gcBuyActions .gc-qty-step{flex:1 1 0;min-width:0;margin:0;border-radius:12px}
+#catalogo #products .gcBuyActions .gc-qty-step button,#catalogo #products .gcBuyActions .gcAsk{height:44px;min-height:44px;box-shadow:none;margin:0;border-radius:12px}
+#catalogo #products .gcBuyActions .gc-qty-step:not(.has-qty) button.gc-quick-add{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;font:700 14px/1 system-ui;letter-spacing:-.2px}
+#products .gcBuyActions .gc-qty-step:not(.has-qty) button.gc-quick-add::after{content:'Añadir'}
+#catalogo #products .gcBuyActions .gcAsk{width:44px;flex:none;background:#e7f8ef;color:#087546;border:1px solid #beebd5;padding:0}
+#catalogo #products .gcBuyActions .gcAsk:is(:hover,:focus-visible){background:#076744;color:white}
+#products .gcBuyActions :focus-visible{outline:3px solid #5684b7;outline-offset:2px}
+@container (max-width:170px){
+ #catalogo #products .gcBuyActions .gc-qty-step.has-qty{grid-template-columns:1fr auto 1fr}
+ #catalogo #products .gcBuyActions .gc-qty-step.has-qty button{width:100%;min-width:0}
+ #products .gcBuyActions .gc-qty-step output{min-width:19px;font-size:13px}
+}
+@container (max-width:141px){
+ #catalogo #products .gcBuyActions .gc-qty-step:not(.has-qty) button.gc-quick-add svg{display:none}
+ #catalogo #products .gcBuyActions .gc-qty-step.has-qty button{font-size:18px}
+}
+</style>
+</head><body>
 <header class="top gc-header">
  <div class="container gc-header-layout">
   <a class="brand" href="./"><span class="logo"><img id="brandLogo" alt="" src="assets/logo-gamer-comayagua.webp" width="44" height="44"></span><span class="gc-brand-copy"><strong>Gamer Comayagua</strong><small>Envíos a toda Honduras</small></span></a>
@@ -409,7 +432,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="data/combo-reference.js?v=20261119c"></script>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script>
 <script defer src="assets/js/fiestas.js?v=121"></script>
-<script defer src="assets/js/catalogo-comercio.js?v=gc-pagos-124"></script>
+<script defer src="assets/js/catalogo-comercio.js?v=gc-tarjetas-125"></script>
 <script defer src="assets/js/fotos-cotizacion.js?v=gc-preview-101"></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const input=document.getElementById('inStockOnly'),button=document.querySelector('.gc-stock-toggle');

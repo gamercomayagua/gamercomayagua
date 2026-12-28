@@ -1222,9 +1222,9 @@ function render(){
   '<div class="details"><p class="category">'+esc([...new Set([categoryName(p),subcategoryName(p)])].filter(v=>v&&v!=='Otros').join(' › '))+'</p>'+
   '<button class="name gc-product-title gc-open-product" type="button">'+esc(p.name)+'</button>'+
   '<div class="gc-card-purchase"><button class="price gc-product-price gc-open-product" type="button">'+productPrice(p)+'</button></div>'+
-  '<p class="gc-stock-line '+stockTone(p)+'">'+esc(stockText(p))+'</p></div>';
+  '<p class="gc-stock-line '+stockTone(p)+'">'+esc(stockText(p).replace(/^(Existencias|Disponibilidad) por confirmar$/,'Por confirmar').replace(/^Quedan ([23]) unidades$/,'Solo quedan $1'))+'</p></div>';
  if(!selectingCatalog)attachHeart(card,p);
- var purchaseRow=card.querySelector('.gc-card-purchase');
+ var purchaseRow=document.createElement('div');purchaseRow.className='gcBuyActions';
  if(!p.soldOut&&p.price!==null&&!selectingCatalog){
   var quickAdd=document.createElement('button');
   quickAdd.type='button';
@@ -1268,10 +1268,12 @@ function render(){
  if(img&&index<4){img.loading='eager';if(index<2)img.fetchPriority='high';}
  if(!selectingCatalog&&catalogReady&&!p.soldOut){
   const link=document.createElement('a');link.className='gcAsk';link.target='_blank';link.rel='noopener';
-  link.textContent='Consultar por WhatsApp';link.setAttribute('aria-label','Consultar por WhatsApp sobre '+p.name);
+  link.title='Consultar por WhatsApp';
+  link.innerHTML='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a11 11 0 0 0-9.56 16.44L1 23l5.7-1.48A11 11 0 1 0 12 1Zm0 2a9 9 0 1 1-4.67 16.7l-.36-.22-3.19.83.84-3.1-.24-.38A9 9 0 0 1 12 3Z"/><path d="M8.2 6.5c-.4 0-.7.2-1 .5-.5.5-1 1.3-1 2.4 0 1.4 1 2.9 2.5 4.6 1.9 2.1 4.6 3.4 6.3 3.5 1.2.1 2.4-.8 2.7-1.6.2-.6.2-1.1.1-1.3l-3-1.5c-.3-.1-.5 0-.7.3l-1 1.2c-.2.2-.4.2-.7.1a8.4 8.4 0 0 1-3.3-3c-.2-.3-.2-.5.1-.8l.8-1c.1-.2.1-.5 0-.7L9 6.8c-.1-.3-.4-.3-.8-.3Z"/></svg>';link.setAttribute('aria-label','Consultar por WhatsApp sobre '+p.name);
   link.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent('Hola, me interesa '+p.name+'. ¿Me confirman disponibilidad y envío?\n'+new URL('./?producto='+encodeURIComponent(p.id),location.href));
-  link.onclick=e=>e.stopPropagation();card.querySelector('.details').append(link);
+  link.onclick=e=>e.stopPropagation();purchaseRow.append(link);
  }
+ if(purchaseRow.childElementCount)card.querySelector('.details').append(purchaseRow);
  if(img){
   handlePhotoError(img,p);
  }
