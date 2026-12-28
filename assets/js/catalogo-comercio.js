@@ -1360,30 +1360,35 @@ function paymentComparison(q){
   ['Pagar al recibir',paymentAmount(q.prices.cod,'cod'),q.codAllowed?splitCod(q).join('\n'):'No disponible','cod',q.codAllowed?'':'NO DISPONIBLE']
  ];
 }
-function paymentComparisonMarkup(q){
+function paymentComparisonMarkup(q,displayOnly=false){
  if(q.localPay)return localCard(q);
  const paths={transfer:'M3 9h18L12 3 3 9Zm2 3v5m5-5v5m4-5v5m5-5v5M3 21h18',tigo:'M7 2h10v20H7zM10 5h4m-3 14h2',cod:'M2 5h12v12H8m-5 0H2V5m12 4h4l4 5v3h-1m-5 0h-2M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z'};
- const allMethods=payMode==='all';
+ const allMethods=displayOnly||payMode==='all';
  const choices=paymentComparison(q).filter(row=>allMethods||row[3]===payMode).map(function([label,amount,note,id]){
-  const off=id==='cod'&&!q.codAllowed,locked=off||q.shipping===null||!allMethods;
+  const off=id==='cod'&&!q.codAllowed,locked=displayOnly||off||q.shipping===null||!allMethods;
   const title=id==='transfer'?'Depósito o transferencia':label;
   const icon='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[id]+'"/></svg>';
   const hint=off?q.codReason:id==='transfer'?'Sin recargo':note.replace('Recargo: ','Recargo de ');
-  const figure=off?'<s style="opacity:.56;font-size:18px;text-decoration-color:#9b2443">'+esc(amount)+'</s><br>No disponible':esc(amount);
-  const body='<span>'+icon+esc(title)+'</span><b>'+figure+'</b><small>'+esc(hint.split('\n')[0])+'</small>'+
-   (id==='cod'&&!off?'<small style="grid-column:1/-1;white-space:normal;border-top:1px solid #ffffff42;padding-top:9px;margin-top:5px;line-height:1.7;color:white">'+splitCod(q).slice(1).map(esc).join('<br>')+'</small>':'');
-  const cls='class="gc-method gc-m-'+id+(off?' is-off':'')+'"';
+  const info='<span class="paTitle">'+icon+esc(title)+'</span>';
+  let body='<span class="paMain">'+info+'<strong>'+esc(amount)+'</strong><small>'+esc(hint.split('\n')[0])+'</small></span>';
+  if(off){
+   body='<span class="paMain">'+info+'<small>'+esc(q.codReason)+'</small></span><span class="paUnavailable">'+(q.prices.cod==null?'':'<s>'+esc(amount)+'</s>')+'<b>No disponible</b></span>';
+  }else if(id==='cod'){
+   body+='<span class="paParts"><span><span>Depositar<small>Envío + recargo</small></span><b>'+money(q.codDeposit)+'</b></span>'+
+    '<span><span>En efectivo<small>Al recibir</small></span><b>'+money(q.codCash)+'</b></span></span>';
+  }
+  const cls='class="paCard pa-'+id+(off?' paOff':'')+'"';
   return locked?'<div '+cls+'>'+body+'</div>':'<button type="button" '+cls+' data-method="'+id+'">'+body+'</button>';
  }).join('');
- return '<div class="gc-method-heading"><b>'+(allMethods?'Opciones de pago':'Total a pagar')+'</b>'+
- (!allMethods?'<button type="button" data-method="all">Comparar de nuevo</button>':'')+'</div>'+
- '<div class="gc-method-grid'+(allMethods?'':' is-single')+'">'+choices+'</div>'+
- (allMethods&&q.shipping!==null?'<small class="gc-method-help">Tocá una opción para cotizar solo con ese pago.</small>':'');
+ const header=displayOnly?'':'<div class="gc-method-heading"><b>'+(allMethods?'Opciones de pago':'Total a pagar')+'</b>'+
+ (!allMethods?'<button type="button" data-method="all">Comparar de nuevo</button>':'')+'</div>';
+ return header+'<div class="paWrap"><div class="paGrid">'+choices+'</div></div>'+
+ (!displayOnly&&allMethods&&q.shipping!==null?'<small class="gc-method-help">Tocá una opción para cotizar solo con ese pago.</small>':'');
 }
 function tigoFeeLine(q){
  return '<div class="gc-tigo-fee"><span>'+tigoFeeLabel+'</span><strong>'+tigoFeeAmount(q)+'</strong></div>';
 }
-function paymentRows(q){if(q.localPay)return '<div class="gc-paygrid">'+localCard(q)+'</div>';var quoteAmount=function(amount){return amount===null?'Por confirmar':money(amount);};return '<div class="gc-paygrid"><div class="gc-payrow"><div><strong>Depósito / Transferencia</strong><small>Sin comisión</small></div><b>'+quoteAmount(q.prices.transfer)+'</b></div><div class="gc-payrow gc-payrow-tigo"><strong>Tigo Money</strong><b>'+paymentAmount(q.prices.tigo,'tigo')+'</b>'+tigoFeeLine(q)+'</div><div class="gc-payrow '+(!q.codAllowed?'gc-pay-disabled':'')+'"><div><strong>Pagar al recibir</strong><small>'+(q.codAllowed?splitCod(q).map(esc).join('<br>'):esc(q.codReason))+'</small></div><b><span class="gc-cod-amount" style="display:inline-block!important">'+((q.codAllowed?quoteAmount(q.prices.cod):'<s style="display:inline-block;opacity:.55">'+quoteAmount(q.prices.cod)+'</s>')+'</span><small class="gc-cod-state">'+(q.codAllowed?'DISPONIBLE':'NO DISPONIBLE')+'</small>')+'</b></div></div>';}
+function paymentRows(q){return '<div class="gc-paygrid paView">'+paymentComparisonMarkup(q,true)+'</div>';}
 function displayProductCode(product){
  return [productCodes[product.id],product.code,product.sku,product.ref,product.id].map(function(code){return String(code||'').trim();}).find(Boolean)?.toUpperCase()||'';
 }
@@ -1608,8 +1613,9 @@ function detail(p,asPage){
  }
  primaryActions.append(moreToggle);
  detailControls(box,p);
- var cards=wrap('<button type="button" class="gc-card-download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3"/></svg><span>Crear fichas</span><small>Una o todas · Con o sin envío</small></button>').firstElementChild;
+ var cards=wrap('<button type="button" class="gc-card-download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11 M8 10l4 4 4-4 M5 17v3h14v-3"/></svg><span>Crear fichas</span><small>Elegí las fotos y si incluís el envío</small></button>').firstElementChild;
  cards.onclick=function(){openCards([all.find(item=>item.id===p.id)||p]);};
+ cards.querySelector('svg').innerHTML='<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 5 5 3-3 5 5M8 7h.01"/>';
  secondaryActions.appendChild(cards);
  secondaryButtons.forEach(function(button){secondaryActions.appendChild(button);});
  moreToggle.onclick=function(){
