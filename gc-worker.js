@@ -13,7 +13,7 @@ const files=[
   "assets/js/honduras-locations.js",
   "assets/js/comayagua-tarifas.js?v=20261122-colonias",
   "assets/js/marks.js?v=gc-firma-64",
-  "assets/js/catalog-export-hd.js?v=gc-fichas-126",
+  "assets/js/catalog-export-hd.js?v=gc-fichas-128",
   "data/combo-reference.js?v=20261119c",
   "assets/js/fotos-cotizacion.js?v=gc-preview-101",
   "index.html",
@@ -23,7 +23,7 @@ const files=[
   "assets/gc-192.png",
   "assets/gc-512.png"
 ];
-const version='gc-shell-31';
+const version='gc-shell-32';
 const root=self.registration.scope;
 const url=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

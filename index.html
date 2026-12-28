@@ -323,7 +323,7 @@ body.gc-picking #catalogo{padding-bottom:110px}
 .paGrid .paCard{--light:#99f6d6;--from:#006b5b;--to:#00463e;display:grid;align-items:center;background:radial-gradient(circle at 104% 112%,transparent 0 24%,#ffffff0d 24% 30%,transparent 30% 36%,#ffffff0d 36% 42%,transparent 42%),linear-gradient(125deg,var(--from),var(--to));border:0;border-radius:14px;color:white;text-align:left;padding:clamp(10px,3.2cqi,18px);margin:0;width:100%;min-width:0;font:700 clamp(12px,3.25cqi,15px)/1.25 system-ui;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
 .paGrid .pa-tigo{--light:#ffdf84;--from:#194886;--to:#0b2352}
 .paGrid .pa-cod,.paGrid .paCard:only-child{grid-column:1/-1}
-.paGrid .pa-cod{--light:#ead2ff;--from:#64418a;--to:#382459;grid-template-columns:46% 54%}
+.paGrid .pa-cod{--light:#ffe0ad;--from:#a34a17;--to:#69270f;grid-template-columns:46% 54%}
 .paMain{display:flex;flex-direction:column;gap:7px;height:100%;justify-content:space-between}
 .paTitle{display:flex;gap:6px;align-items:center}
 .paTitle svg{color:var(--light);flex:none}
@@ -351,6 +351,28 @@ body.gc-picking #catalogo{padding-bottom:110px}
 #gcDetailMoreActions button:first-child:after{content:'›';grid-area:1/3/3/4;font-size:26px}
 #gcDetailMoreActions button:is(:hover,:focus-visible){outline:2px solid #86a9cc;outline-offset:-2px}
 @supports(grid-template-rows:subgrid){.paGrid .paCard:not(.pa-cod),.paGrid .paCard:not(.pa-cod) .paMain{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:7px}}
+@media(min-width:800px){
+ :is(#dialog,#productPageBody) .gc-detail-menu{container:downloads / inline-size}
+}
+@container downloads (min-width:760px){
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions:not([hidden]){
+  max-width:none;width:100%;padding:8px 2.4% 20px!important;grid-template-columns:1.18fr repeat(3,minmax(0,1fr))!important;gap:10px!important
+ }
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:not(:first-child){
+  display:grid!important;grid-template-columns:36px 1fr;grid-template-rows:auto auto;align-content:center;gap:3px 9px!important;text-align:left;justify-items:start;padding:10px!important;min-height:66px!important;background:white!important
+ }
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:not(:first-child) svg{grid-area:1/1/3/2;background:#ecf3fc!important;border-radius:11px;width:36px!important;height:36px!important;padding:8px!important}
+ #gcDetailMoreActions button:not(:first-child) span{align-self:end;grid-area:1/2}
+ #gcDetailMoreActions button:not(:first-child) small{align-self:start;grid-area:2/2}
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:first-child{
+  grid-area:1/1/3/2!important;grid-column:1!important;grid-template-columns:1fr 24px!important;grid-template-rows:1fr auto auto!important;gap:6px!important;padding:16px!important
+ }
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:first-child svg{grid-area:1/1}
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:first-child span{grid-area:2/1/3/3;font-size:17px}
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:first-child small{grid-area:3/1/4/3;font-size:12px!important;text-align:left}
+ #gcDetailMoreActions button:first-child:after{grid-area:1/2}
+ :is(#dialog,#productPageBody) .gc-detail-menu #gcDetailMoreActions button:not(:first-child):hover{background:#f1f6fe!important}
+}
 </style>
 </head><body>
 <header class="top gc-header">
@@ -456,7 +478,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="data/live-config.js?v=gc-galeria-descarga-20261213"></script><script defer src="assets/js/honduras-locations.js"></script>
 <script defer src="assets/js/comayagua-tarifas.js?v=20261122-colonias"></script>
 <script defer src="assets/js/marks.js?v=gc-firma-64"></script>
-<script defer src="assets/js/catalog-export-hd.js?v=gc-fichas-126"></script>
+<script defer src="assets/js/catalog-export-hd.js?v=gc-fichas-128"></script>
 <script defer src="data/combo-reference.js?v=20261119c"></script>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script>
 <script defer src="assets/js/fiestas.js?v=121"></script>

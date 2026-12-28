@@ -860,7 +860,7 @@ function quotePages(quote,pdf,logo,mobile,photos){
    const themes=[
     ['#006b5b','#00463e','#8ef5cb'],
     ['#194886','#0b2352','#ffda6b'],
-    ['#64418a','#382459','#ead2ff'],
+    ['#a34a17','#69270f','#ffe0ad'],
     ['#203e65','#10233f','#dbeafe']
    ];
    function paymentCard(x,top,w,h,kind){
