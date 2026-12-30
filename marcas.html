@@ -2,7 +2,7 @@
 <html lang="es-HN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src blob:; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Marcas de agua · Gamer Comayagua</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Montserrat:wght@400;700&display=swap');
@@ -75,22 +75,24 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 }
 @media(max-width:450px){.wrap span{max-width:105px;text-align:right}.intro h1{font-size:21px}.intro button{font-size:12px}.row{gap:6px}}
 </style>
-<header><div class="wrap"><svg viewBox="0 0 32 32"><path d="M2 10 16 3l14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></svg><b>GAMER COMAYAGUA</b><span class="end">Tus fotos se quedan en tu dispositivo</span></div></header>
+<header><div class="wrap"><svg viewBox="0 0 32 32"><path d="M2 10 16 3l14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></svg><b>GAMER COMAYAGUA</b><span class="end">Tus archivos se quedan en tu dispositivo</span></div></header>
 <main>
 <div class="intro row"><div><h1>Marcas de agua</h1><p>Una plantilla para todo el lote. Arrastrá cada marca para moverla.</p></div>
-<button id="add" class="primary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>Agregar fotos</button></div>
-<input hidden type="file" multiple id="files" accept="image/png,image/jpeg,image/webp,image/avif">
+<button id="add" class="primary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>Agregar archivos</button></div>
+<input hidden type="file" multiple id="files" accept="image/png,image/jpeg,image/webp,image/avif,video/*,.mov,.m4v">
 <div class="grid">
 <article>
 <div class="row"><h2>Vista previa</h2><small id="total"></small><button class="link end" id="compare">Ver original</button></div>
 <div id="frame"><canvas id="preview" width="1440" height="900"></canvas><span id="tag">Ejemplo</span></div>
+<div class="row" id="controls" hidden style="margin-bottom:10px;flex-wrap:wrap"><button id="play">▶ Ver</button><input class="full" type="range" id="seek" min="0" step="0.01" aria-label="Posición del video"><small id="time"></small><button id="sound" class="link">Oír</button></div>
 <div class="row"><small id="info" class="full">Mové las marcas con el dedo o el mouse.</small><button class="link" id="remove" hidden>Quitar</button><button class="link" id="clear" hidden>Vaciar lote</button></div>
 <div id="strip"></div>
-<button id="drop">＋ Arrastrá fotos aquí o seleccioná varias</button>
+<button id="drop">＋ Seleccioná o arrastrá fotos y videos</button>
 <div class="foot"><select id="format" aria-label="Formato de descarga"><option value="auto">Original</option><option>JPG</option><option>PNG</option><option>WebP</option></select>
 <button id="one" disabled>Descargar foto</button>
 <button id="all" class="dark" disabled><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Descargar ZIP</button></div>
-<p class="top">Se conserva la resolución. JPG, PNG y WebP mantienen su formato. AVIF se convierte a PNG.</p>
+<p class="top">Fotos · Se conserva la resolución. JPG, PNG y WebP mantienen su formato. AVIF se convierte a PNG.</p>
+<p class="top" id="videoNote">Videos · MP4, MOV y WebM según el navegador. Se exportan con audio en tiempo real. Mantené la pestaña visible.</p>
 </article>
 <aside>
 <section>
@@ -116,6 +118,7 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <button class="link top" id="delete">Eliminar plantilla</button>
 <div class="row equal top"><button id="backup">Exportar todas</button><button id="restore">Importar</button></div><input hidden id="json" type="file" accept=".json">
 <button class="end top" id="close">Cerrar</button></dialog>
+<dialog id="working"><h2 id="step">Preparando archivos…</h2><progress id="progress" max="100" style="width:100%;margin:14px 0"></progress><p>Dejá esta pestaña visible y la pantalla encendida. Cada video tarda aproximadamente lo que dura.</p><button class="top end" id="cancel">Cancelar</button></dialog>
 <div id="status" role="status"></div>
 <script>
 'use strict';
@@ -271,25 +274,128 @@ canvas.onpointermove=e=>{
  drag.p.x=clamp((drag.x+x-drag.u)*100/canvas.width,0,100);drag.p.y=clamp((drag.y+y-drag.v)*100/canvas.height,0,100);draw()
 };
 canvas.onlostpointercapture=()=>{drag=null;save()};
+const isVideo=f=>!!f&&(f.type.startsWith('video/')||/\.(mp4|mov|m4v|webm)$/i.test(f.name));
+const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+let player,animation,job;
+function release(v){
+ if(!v)return;
+ v.pause();URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load()
+}
+function openClip(f,signal){
+ return new Promise((resolve,reject)=>{
+ const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.muted=true;
+ const timeout=setTimeout(fail,30000);
+ function done(){clearTimeout(timeout);v.onseeked=v.onloadeddata=v.onerror=null;signal?.removeEventListener('abort',fail)}
+ function fail(){done();release(v);reject(Error('El navegador no pudo leer el video.'))}
+ v.onerror=fail;
+ function ready(){
+ if(!v.videoWidth||!Number.isFinite(v.duration)||!v.duration)return fail();
+ done();resolve(v)
+ };
+ v.onloadeddata=()=>{
+ if(v.duration!==Infinity)return ready();
+ v.onseeked=()=>{v.onseeked=ready;v.currentTime=0};v.currentTime=1e9
+ };
+ signal?.addEventListener('abort',fail,{once:true});v.src=URL.createObjectURL(f)
+ })
+}
+function stopPreview(){
+ cancelAnimationFrame(animation);$('controls').hidden=true;
+ if(player){player.onpause=player.onseeked=null;release(player);player=null}
+}
+function refresh(){
+ cancelAnimationFrame(animation);if(!player)return;
+ $('seek').value=player.currentTime;
+ $('time').textContent=clock(player.currentTime)+' / '+clock(player.duration);
+ $('play').textContent=player.paused?'▶ Ver':'Ⅱ Pausa';
+ draw();if(!player.paused)animation=requestAnimationFrame(refresh)
+}
+$('play').onclick=async()=>{
+ if(!player)return;
+ if(player.paused){try{await player.play();refresh()}catch{say('No se pudo reproducir.')}}else player.pause()
+};
+$('seek').oninput=e=>{if(player)player.currentTime=+e.target.value};
+$('sound').onclick=()=>{if(player){player.muted=!player.muted;$('sound').textContent=player.muted?'Oír':'Silenciar'}};
+function outputType(){
+ if(!window.MediaRecorder||!canvas.captureStream)return '';
+ return ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.420033,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/mp4'].find(type=>MediaRecorder.isTypeSupported(type))||''
+}
+$('cancel').onclick=()=>job?.abort();
+async function recordClip(f,a,ac,label,signal){
+ const mimeType=outputType();
+ if(!mimeType||!ac||ac.state!=='running')throw Error('Probá con Chrome o Edge actualizado.');
+ signal.throwIfAborted();const v=await openClip(f,signal),c=document.createElement('canvas'),overlay=document.createElement('canvas');
+ let stream,rec,src,dest,raf,limit,abort;
+ try{
+ signal.throwIfAborted();
+ c.width=overlay.width=v.videoWidth;c.height=overlay.height=v.videoHeight;
+ marks(overlay.getContext('2d'),a);
+ const g=c.getContext('2d',{alpha:false});
+ function paint(){g.drawImage(v,0,0);g.drawImage(overlay,0,0)}
+ paint();stream=c.captureStream(30);
+ src=ac.createMediaElementSource(v);dest=ac.createMediaStreamDestination();
+ src.connect(dest);v.muted=false;stream.addTrack(dest.stream.getAudioTracks()[0]);
+ rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:clamp(c.width*c.height*5,2000000,40000000),audioBitsPerSecond:192000});
+ const chunks=[];
+ await new Promise((resolve,reject)=>{
+ let ended=false,last=-1;
+ function fail(){reject(Error('No se pudo codificar el video. Probá otro formato o un clip más corto.'))}
+ abort=()=>reject(Error('Cancelado'));signal.addEventListener('abort',abort,{once:true});
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onerror=v.onerror=fail;rec.onstop=()=>ended?resolve():fail();
+ function frame(){
+ if(ended)return;
+ paint();
+ const pct=Math.floor(v.currentTime/v.duration*100);
+ if(last!==pct){last=pct;$('progress').value=pct;$('step').textContent=label+' · '+pct+'%'}
+ raf=requestAnimationFrame(frame)
+ }
+ v.onended=()=>{ended=true;paint();if(rec.state==='recording')rec.stop();else fail()};
+ limit=setTimeout(fail,(v.duration*1.5+45)*1000);
+ rec.start(1000);frame();v.play().catch(fail)
+ });
+ if(!chunks.length)throw Error('El video quedó vacío.');
+ const ext=mimeType.startsWith('video/mp4')?'mp4':'webm';
+ return {blob:new Blob(chunks,{type:'video/'+ext}),name:f.name.replace(/\.[^.]+$/,'')+'-marca.'+ext}
+ }finally{
+ clearTimeout(limit);cancelAnimationFrame(raf);if(abort)signal.removeEventListener('abort',abort);
+ v.onended=v.onerror=null;if(rec?.state==='recording')rec.stop();
+ stream?.getTracks().forEach(track=>track.stop());src?.disconnect();dest?.disconnect();release(v);c.width=overlay.width=1
+ }
+}
+
 let token=0;
 async function show(i){
- const id=++token;current=i;original=false;source=null;
+ stopPreview();const id=++token;current=i;original=false;source=null;
  const f=photos[i];
+ $('one').textContent=isVideo(f)?'Descargar video':'Descargar foto';
+ $('format').hidden=photos.length>0&&photos.every(isVideo);
+ $('videoNote').textContent=photos.some(isVideo)?'Videos · '+(outputType()?'Salida '+(outputType().includes('mp4')?'MP4':'WebM')+' con audio, hasta 30 fps. El selector de formato solo cambia las fotos.':'Este navegador no admite la exportación. Probá con Chrome o Edge.'):'Videos · MP4, MOV y WebM según el navegador. Se exportan con audio en tiempo real.';
  $('remove').hidden=$('clear').hidden=!f;
  $('one').disabled=$('all').disabled=!f||busy;
  $('tag').textContent=f?(i+1)+' / '+photos.length:'Ejemplo';
- $('total').textContent=f?photos.length+' foto'+(photos.length>1?'s':''):'';
+ $('total').textContent=f?photos.length+' archivo'+(photos.length>1?'s':''):'';
  $('info').textContent=f?f.name:'Mové las marcas con el dedo o el mouse.';
  $('strip').replaceChildren();
  photos.forEach((file,j)=>{
  const b=button('strip','',()=>show(j));b.title=file.name;
  if(i===j)b.className='active';
- if(file.thumb){const im=new Image();im.src=file.thumb;im.alt=file.name;b.append(im)}else b.textContent=j+1
+ if(isVideo(file))b.textContent="▶ "+(j+1);else if(file.thumb){const im=new Image();im.src=file.thumb;im.alt=file.name;b.append(im)}else b.textContent=j+1
  });
  const active=$('strip').children[i];if(active)$('strip').scrollLeft=active.offsetLeft-$('strip').clientWidth/2;
  canvas.width=1440;canvas.height=900;draw();
  if(!f)return;
  try{
+ if(isVideo(f)){
+ const v=await openClip(f);
+ if(id!==token){release(v);return}
+ player=source=v;
+ const w=v.videoWidth,h=v.videoHeight,k=Math.min(1,1600/Math.max(w,h));
+ canvas.width=Math.round(w*k);canvas.height=Math.round(h*k);
+ $('controls').hidden=false;$('seek').max=v.duration;$('sound').textContent='Oír';
+ $('info').textContent=w+' × '+h+' · '+f.name;
+ v.onseeked=v.onpause=refresh;refresh();return
+ }
  const bitmap=await createImageBitmap(f);
  if(id!==token){bitmap.close();return}
  const {width:w,height:h}=bitmap,k=Math.min(1,1800/Math.max(w,h));
@@ -303,7 +409,7 @@ async function thumbs(){
  if(making)return;making=true;
  const c=document.createElement('canvas');c.width=c.height=110;
  while(true){
- const f=photos.find(a=>!a.thumb&&!a.failed);if(!f)break;
+ const f=photos.find(a=>!isVideo(a)&&!a.thumb&&!a.failed);if(!f)break;
  try{
  const im=await createImageBitmap(f),d=Math.min(im.width,im.height);
  c.getContext('2d').drawImage(im,(im.width-d)/2,(im.height-d)/2,d,d,0,0,110,110);im.close();
@@ -315,8 +421,8 @@ async function thumbs(){
 }
 function add(files){
  if(busy)return;
- const valid=Array.from(files).filter(f=>/^image\/(jpeg|png|webp|avif)$/.test(f.type));
- if(valid.length!==files.length)say('Se omitieron archivos incompatibles. Usá JPG, PNG, WebP o AVIF.');
+ const valid=Array.from(files).filter(f=>isVideo(f)||/^image\/(jpeg|png|webp|avif)$/.test(f.type));
+ if(valid.length!==files.length)say('Se omitieron archivos incompatibles. Elegí fotos o videos.');
  if(valid.length){const i=photos.length;photos.push(...valid);show(i);thumbs()}
 }
 $('add').onclick=$('drop').onclick=()=>$('files').click();
@@ -326,7 +432,7 @@ window.ondragleave=()=>$('frame').classList.remove('over');
 window.ondrop=e=>{e.preventDefault();window.ondragleave();add(e.dataTransfer.files)};
 $('remove').onclick=()=>{photos.splice(current,1);show(Math.max(0,Math.min(current,photos.length-1)))};
 $('clear').onclick=()=>{photos=[];show(0)};
-window.onpagehide=()=>$('clear').click();
+window.onpagehide=()=>{job?.abort();photos=[];show(0)};
 // ZIP sin recompresión para imágenes ya comprimidas.
 const crcTable=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n});
 function header(...values){
@@ -335,8 +441,8 @@ function header(...values){
 function archive(){
  const parts=[],directory=[];let offset=0,count=0;
  return {async append(blob,name){
- const bytes=new Uint8Array(await blob.arrayBuffer()),file=new TextEncoder().encode(name);
- let crc=-1;for(let j=0;j<bytes.length;j++)crc=(crc>>>8)^crcTable[(crc^bytes[j])&255];
+ const file=new TextEncoder().encode(name);
+ let crc=-1;for(let pos=0;pos<blob.size;pos+=4194304){job.signal.throwIfAborted();const bytes=new Uint8Array(await blob.slice(pos,pos+4194304).arrayBuffer());for(let j=0;j<bytes.length;j++)crc=(crc>>>8)^crcTable[(crc^bytes[j])&255]}
  const d=new Date(),date=(d.getFullYear()-1980)*512+(d.getMonth()+1)*32+d.getDate();
  const common=header([20,2],[2048,2],[0,2],[0,2],[date,2],[~crc,4],[blob.size,4],[blob.size,4],[file.length,2],[0,2]);
  if(offset+blob.size+file.length+30>0xf0000000||count>=65534)throw Error('El ZIP es demasiado grande. Dividí el lote.');
@@ -362,19 +468,25 @@ async function exportPhotos(batch){
  if(busy||!photos.length)return;
  if(!t.title.trim()&&!t.sub.trim()||!t.opacity)return say('Agregá texto y aumentá la opacidad para descargar.');
  const queue=batch?photos.slice():[photos[current]],a=structuredClone(t),format=$('format').value,zip=archive(),failed=[];
+ player?.pause();job=new AbortController();const {signal}=job,video=queue.some(isVideo);
+ let ac;
+ if(video){$('working').showModal();$('working').oncancel=e=>{e.preventDefault();job.abort()};$('progress').removeAttribute('value');$('step').textContent='Preparando archivos…'}
  busy=true;$('one').disabled=$('all').disabled=true;document.querySelector('main').inert=true;
  try{
+ if(video&&window.AudioContext){ac=new AudioContext();await ac.resume()}
  await loadFont();
  for(const [i,f] of queue.entries()){
- say('Procesando '+(i+1)+' de '+queue.length+'…',0);
- let result;try{result=await render(f,a,format)}catch{failed.push(f.name);continue}
+ signal.throwIfAborted();const label='Procesando '+(i+1)+' de '+queue.length;
+ if(video){$('step').textContent=label;$('progress').removeAttribute('value')}else say(label+'…',0);
+ let result;try{result=isVideo(f)?await recordClip(f,a,ac,label,signal):await render(f,a,format)}catch(e){signal.throwIfAborted();failed.push(f.name+(isVideo(f)?' · '+e.message:''));continue}
+ signal.throwIfAborted();
  if(batch)await zip.append(result.blob,String(i+1).padStart(3,'0')+'-'+result.name);
  else download(result.blob,result.name)
  }
- if(batch&&failed.length<queue.length)download(zip.finish(),'fotos-con-marca.zip');
- say(failed.length?'No se pudieron procesar '+failed.length+' fotos. Revisá '+failed.slice(0,3).join(', '):'Descarga preparada · '+queue.length+' de '+queue.length,6000)
- }catch(e){say(e.message||'Probá con un lote más pequeño.')}
- finally{busy=false;document.querySelector('main').inert=false;$('one').disabled=$('all').disabled=!photos.length}
+ signal.throwIfAborted();if(batch&&failed.length<queue.length)download(zip.finish(),'archivos-con-marca.zip');
+ say(failed.length?'No se pudieron procesar '+failed.length+' archivos. Revisá '+failed.slice(0,3).join(', '):'Descarga preparada · '+queue.length+' de '+queue.length,6000)
+ }catch(e){say(signal.aborted?'Exportación cancelada':e.message||'Probá con un lote más pequeño.')}
+ finally{job=null;ac?.close();$('working').close();busy=false;document.querySelector('main').inert=false;$('one').disabled=$('all').disabled=!photos.length}
 }
 $('one').onclick=()=>exportPhotos(false);$('all').onclick=()=>exportPhotos(true);
 sync();
