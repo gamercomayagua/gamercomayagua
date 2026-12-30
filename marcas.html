@@ -2,7 +2,7 @@
 <html lang="es-HN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src blob:; img-src blob: data:; connect-src https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd/; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src blob:; img-src blob: data:; connect-src https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/ https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd/; base-uri 'none'; form-action 'none'">
 <title>Marcas de agua · Gamer Comayagua</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Montserrat:wght@400;700&display=swap');
@@ -77,7 +77,7 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 </style>
 <header><div class="wrap"><svg viewBox="0 0 32 32"><path d="M2 10 16 3l14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></svg><b>GAMER COMAYAGUA</b><span class="end">Tus archivos se quedan en tu dispositivo</span></div></header>
 <main>
-<div class="intro row"><div><h1>Marcas de agua</h1><p>Una plantilla para todo el lote. Arrastrá cada marca para moverla.</p></div>
+<div class="intro row"><div><h1>Marcas de agua</h1><p>Fotos y videos · Descarga por separado. Arrastrá cada marca para moverla.</p></div>
 <button id="add" class="primary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>Agregar archivos</button></div>
 <input hidden type="file" multiple id="files" accept="image/png,image/jpeg,image/webp,image/avif,video/*,.mp4,.mov,.m4v,.webm,.avi,.mkv,.wmv,.flv,.mts,.m2ts,.vob,.mpg,.mpeg,.ts,.mxf,.hevc,.h265,.3gp,.3g2,.asf,.ogv,.f4v,.m2v,.divx,.qt">
 <div class="grid">
@@ -122,7 +122,7 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <button class="link top" id="delete">Eliminar plantilla</button>
 <div class="row equal top"><button id="backup">Exportar todas</button><button id="restore">Importar</button></div><input hidden id="json" type="file" accept=".json">
 <button class="end top" id="close">Cerrar</button></dialog>
-<dialog id="working"><h2 id="step">Preparando archivos…</h2><progress id="progress" max="100" style="width:100%;margin:14px 0"></progress><p>Dejá esta pestaña visible y la pantalla encendida. El tiempo depende del formato y del dispositivo.</p><button class="top end" id="cancel">Cancelar</button></dialog>
+<dialog id="working"><h2 id="step">Preparando archivos…</h2><progress id="progress" max="100" style="width:100%;margin:14px 0"></progress><p>Dejá esta pestaña visible y la pantalla encendida. Se procesa en tu dispositivo. Puede tardar más que la duración del video.</p><button class="top end" id="cancel">Cancelar</button></dialog>
 <div id="status" role="status"></div>
 <script>
 'use strict';
@@ -450,7 +450,7 @@ window.ondrop=e=>{e.preventDefault();window.ondragleave();add(e.dataTransfer.fil
 $('remove').onclick=()=>{photos.splice(current,1);show(Math.max(0,Math.min(current,photos.length-1)))};
 $('clear').onclick=()=>{photos=[];$('report').textContent='';show(0)};
 window.onpagehide=()=>{job?.abort();photos=[];$('report').textContent='';show(0)};
-// Conversión local. Solo se solicitan los dos componentes fijos del motor.
+// Conversión local. Los motores se cargan sin enviar archivos del usuario.
 let engine,previewJob;
 const compatSizes=new WeakMap();
 async function component(ext,hash){
@@ -513,7 +513,53 @@ async function still(f,signal){
 function forceConvert(f){
  return $('compat').checked||compatSizes.has(f)||/\.(avi|wmv|flv|mts|m2ts|vob|mpg|mpeg|ts|mxf|hevc|h265|3gp|3g2|asf|mkv)$/i.test(f.name)
 }
+// Codificación por cuadro para mantener los tiempos originales independientemente del equipo.
+let mediaModule;
+async function mediaTools(){
+ const base='https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs';
+ const res=await fetch(base,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+ if(!res.ok)throw Error();
+ const bytes=await res.arrayBuffer();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ if(hash!=='e3792bdb58f6ea8de3d74a30b380057661a7621447a54df21090a0b3c8da8d8b')throw Error();
+ const url=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+ try{return await import(url)}finally{URL.revokeObjectURL(url)}
+}
+async function timedVideo(f,a,label,signal){
+ mediaModule??=mediaTools().catch(e=>{mediaModule=null;throw e});
+ const m=await mediaModule;
+ signal.throwIfAborted();
+ const input=new m.Input({source:new m.BlobSource(f),formats:m.ALL_FORMATS});
+ let abort;
+ try{
+ const track=await input.getPrimaryVideoTrack(),audio=await input.getPrimaryAudioTrack();
+ const width=await track.getDisplayWidth(),height=await track.getDisplayHeight();
+ const bitrate=clamp(width*height*6,3000000,40000000);
+ const mp4=await m.canEncodeVideo('avc',{width,height,bitrate})&&(!audio||await audio.getCodec()==='aac'||await m.canEncodeAudio('aac'));
+ if(!mp4&&$('compat').checked)throw Error();
+ const target=new m.BufferTarget(),ext=mp4?'mp4':'webm';
+ const output=new m.Output({target,format:mp4?new m.Mp4OutputFormat():new m.WebMOutputFormat()});
+ const c=document.createElement('canvas'),overlay=document.createElement('canvas');
+ c.width=overlay.width=width;c.height=overlay.height=height;
+ const g=c.getContext('2d',{alpha:false});
+ marks(overlay.getContext('2d'),a);
+ const task=await m.Conversion.init({input,output,tracks:'primary',video:{
+ codec:mp4?'avc':'vp8',bitrate,allowTransformationMetadata:false,forceTranscode:true,
+ process(frame){frame.draw(g,0,0,width,height);g.drawImage(overlay,0,0);return c}
+ },audio:mp4?{}:{codec:'opus',bitrate:192000}});
+ if(!task.isValid||!task.utilizedTracks.includes(track)||(audio&&!task.utilizedTracks.includes(audio)))throw Error();
+ signal.throwIfAborted();abort=()=>task.cancel().catch(()=>{});signal.addEventListener('abort',abort,{once:true});
+ let last=-1;
+ task.onProgress=p=>{const pct=Math.floor(p*100);if(pct!==last){last=pct;$('step').textContent=label+' · '+ext.toUpperCase()+' · '+pct+'%';$('progress').value=pct}};
+ await task.execute();
+ if(!target.buffer?.byteLength)throw Error();
+ return {blob:new Blob([target.buffer],{type:'video/'+ext}),name:f.name.replace(/\.[^.]+$/,'')+'-marca.'+ext}
+ }finally{if(abort)signal.removeEventListener('abort',abort);input.dispose()}
+}
 async function videoFile(f,a,ac,label,signal){
+ if(window.VideoEncoder&&window.VideoDecoder){
+ try{return await timedVideo(f,a,label,signal)}catch(e){signal.throwIfAborted();console.warn('Conversión alternativa',e.message)}
+ }
  if(!forceConvert(f)&&outputType()&&ac?.state==='running'){
   try{return await recordClip(f,a,ac,label,signal)}catch{signal.throwIfAborted()}
  }
