@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src blob:; img-src blob: data:; connect-src https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/ https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd/; base-uri 'none'; form-action 'none'">
-<title>Marcas de agua · Gamer Comayagua</title>
+<title>Video y marcas de agua · Gamer Comayagua</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Montserrat:wght@400;700&display=swap');
 *{box-sizing:border-box}
@@ -84,10 +84,43 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 #options input,#resolution{display:block;width:100%;margin-top:4px;font-weight:500}
 #weight{color:#006458;font-weight:650}
 #report{max-height:145px;overflow:auto}
+.tabs{padding:7px;background:#e8eff3;border-radius:16px 16px 0 0}
+.tabs button,.modes button{border-color:transparent;background:transparent;color:#516279}
+.tabs button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 2px 7px #15253d15}
+.modes{background:#f0f5f6;padding:4px;border-radius:12px}
+.modes button[aria-pressed=true],#ratios button[aria-pressed=true]{background:var(--green);color:white}
+#ratios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#ratios button{flex-direction:column;gap:5px;padding:10px 1px;font-size:12px}
+#ratios small{font-size:11px;color:inherit}
+#ratios i{display:block;width:21px;height:21px;border:1.8px solid currentColor;border-radius:3px}
+#ratios button:first-child i{border-style:dashed}
+#ratios [data-shape=portrait] i{width:13px}
+#ratios [data-shape=land] i{width:26px;height:15px;margin:3px 0}
+#stampTab,#videoTab{padding:10px 4px}
+#videoTab:before{content:"▶ ";font-size:10px}
+#editing .line{grid-template-columns:94px minmax(0,1fr) 40px}
+#editing section+section{border-top:1px solid var(--line)}
+@media(max-width:400px){#ratios button{font-size:11px}}
+@media(max-width:850px){
+ .grid.hasClip{gap:6px}
+ .hasClip article{display:contents}
+ .hasClip aside{order:1}
+ .hasClip #frame{position:sticky;top:4px;z-index:2;min-height:0;margin:0;box-shadow:0 2px 10px #11233c20}
+ .hasClip canvas{max-height:32vh}
+ .hasClip #strip{margin:0 0 6px}
+ .hasClip #drop{display:none}
+ .hasClip .compression,.hasClip .compression~*{order:2}
+ .hasClip .compression{margin-bottom:0}
+ .hasClip .foot{padding-top:6px}
+ .hasClip .foot button{min-height:44px}
+ .hasClip .foot~p:last-child{padding-bottom:35vh}
+ .hasClip input,.hasClip select,.hasClip button{scroll-margin-top:36vh}
+ .hasClip #controls{margin:0!important}
+}
 </style>
 <header><div class="wrap"><svg viewBox="0 0 32 32"><path d="M2 10 16 3l14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></svg><b>GAMER COMAYAGUA</b><span class="end">Tus archivos se quedan en tu dispositivo</span></div></header>
 <main>
-<div class="intro row"><div><h1>Marcas de agua</h1><p>De 1 a 12 marcas por foto o video. Arrastrá cada marca para moverla.</p></div>
+<div class="intro row"><div><h1>Video y marcas de agua</h1><p>Mejorá la imagen, cambiá el formato y agregá hasta 12 marcas.</p></div>
 <button id="add" class="primary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>Agregar archivos</button></div>
 <input hidden type="file" multiple id="files" accept="image/png,image/jpeg,image/webp,image/avif,video/*,.mp4,.mov,.m4v,.webm,.avi,.mkv,.wmv,.flv,.mts,.m2ts,.vob,.mpg,.mpeg,.ts,.mxf,.hevc,.h265,.3gp,.3g2,.asf,.ogv,.f4v,.m2v,.divx,.qt">
 <div class="grid">
@@ -105,7 +138,7 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <div id="options" hidden>
 <div class="row equal top"><label>Máximo en MB<input id="limit" type="number" min="0.1" step="any" max="10000" required value="100" inputmode="decimal"></label>
 <label>Video hasta<select id="resolution"><option value="0">Original</option><option value="2160">2160p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label></div>
-<p class="top">Máximos sugeridos por archivo, editables. Para cumplir el máximo se puede reducir la calidad o resolución. Se conserva el encuadre completo.</p>
+<p class="top">Máximos sugeridos por archivo, editables. Para cumplir el máximo se puede reducir la calidad o resolución. El encuadre se elige en Editar video.</p>
 </div><p class="top" id="weight" aria-live="polite">Sin límite de peso</p></div>
 <div class="foot"><select id="format" aria-label="Formato de descarga"><option value="auto">Original</option><option>JPG</option><option>PNG</option><option>WebP</option></select>
 <button id="one" disabled>Descargar foto</button>
@@ -118,6 +151,29 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <p class="top" id="videoNote">Videos · MP4, MOV de iPhone, WebM, AVI, MKV y más.</p>
 </article>
 <aside>
+<div class="row equal tabs"><button id="stampTab" aria-pressed="true">Marcas de agua</button><button id="videoTab" aria-pressed="false">Editar video</button></div>
+<div id="editing" hidden>
+<section>
+<div class="row"><h2>Corrección de imagen</h2><button class="link end" id="undoEdit">Restablecer</button></div>
+<div class="row equal top modes"><button id="autoEdit" aria-pressed="false">✦ Automático</button><button id="manualEdit" aria-pressed="true">Manual</button></div>
+<p id="autoInfo" class="top" role="status"></p>
+<div id="colorTools"></div>
+<div class="row top"><label for="videoQuality">Calidad de salida</label><select id="videoQuality" class="full"><option value="1.45">Alta</option><option value="1" selected>Equilibrada</option><option value="0.62">Ligera</option></select></div>
+<p class="top">El límite de MB tiene prioridad. Una calidad más alta conserva más detalle al exportar.</p>
+</section>
+<section>
+<h2>Formato del video</h2>
+<div id="ratios" class="top"><button data-shape="same" aria-pressed="true"><i></i>Original</button><button data-shape="portrait"><i></i>Vertical<small>9:16</small></button><button data-shape="land"><i></i>Horizontal<small>16:9</small></button><button data-shape="square"><i></i>Cuadrado<small>1:1</small></button></div>
+<div id="fitTools" hidden>
+<label class="row top">Encuadre<select class="full" id="fit"><option value="blur">Fondo desenfocado</option><option value="black">Fondo negro</option><option value="crop">Recortar para llenar</option></select></label>
+<div id="anchorBox" hidden><label class="line">Posición<input type="range" id="anchor" min="0" max="100" value="50"><output id="anchorOut">50%</output></label></div>
+<p class="top" id="frameNotice"></p></div>
+<div class="top"><label><input type="checkbox" id="useStamp" checked> Incluir marca de agua en videos</label></div>
+<div class="top"><label><input type="checkbox" id="muteClip"> Exportar sin audio</label></div>
+<p class="top">Estos ajustes se aplican a los videos del lote. Las fotos conservan su formato y sus marcas.</p>
+</section></div>
+<div id="stamping">
+
 <section>
 <div class="row"><h2>Plantilla</h2><span id="saved" class="end"></span></div>
 <div class="row top"><select id="templates" class="full" aria-label="Plantilla"></select><button id="new">＋ Nueva</button><button id="manage" aria-label="Gestionar plantillas">•••</button></div>
@@ -136,7 +192,7 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <div class="row top"><select id="font" class="full" aria-label="Tipografía"><option>Arial</option><option>Poppins</option><option>Times New Roman</option><option>Georgia</option><option>Montserrat</option><option>Verdana</option><option>Courier New</option></select>
 <label><input type="checkbox" id="bold"> Negrita</label><input type="color" id="color" aria-label="Color"></div>
 <div id="typography"></div><label><input type="checkbox" id="shadow"> Sombra para fondos claros</label></details>
-</aside></div></main>
+</div></aside></div></main>
 <dialog id="dialog"><h2>Mis plantillas</h2><p class="top">Se guardan en este navegador. Exportalas para usarlas en otro dispositivo.</p>
 <input class="top" type="text" id="name" maxlength="60" aria-label="Nombre de la plantilla" placeholder="Nombre de la plantilla">
 <div class="row equal top"><button id="rename">Renombrar</button><button id="duplicate" class="dark">Crear copia</button></div>
@@ -147,7 +203,7 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <div id="status" role="status"></div>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), canvas=$('preview'), ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id), canvas=$('preview'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 const defaults={title:'GAMER COMAYAGUA',sub:'3151-7755',font:'Arial',bold:true,color:'#ffffff',shadow:true,count:6,opacity:21,angle:0,size:100,leading:120,spacing:0,secondary:82};
 const positions=[[],[[50,50]],[[26,21],[74,79]],[[25,17],[50,50],[75,83]],[[26,18],[74,18],[26,82],[74,82]],[[26,18],[74,18],[50,50],[26,82],[74,82]],[[26,17],[74,17],[26,50],[74,50],[26,83],[74,83]]];
 const MAX_MARKS=12;
@@ -320,10 +376,162 @@ function marks(g,a){
  });
  g.restore();return boxes
 }
+const neutral={light:0,contrast:0,saturation:0,warmth:0,sharp:0};
+let videoEdit={...neutral},shape='same',automatic=false;
+const analyses=new WeakMap(),inFlight=new WeakMap();
+const hasVideo=()=>isVideo(photos[current]);
+function targetSize(w,h,mode=shape){
+ if(mode==='same')return [w,h];
+ const longest=Math.max(w,h),side=Math.max(2,2*Math.round(longest*9/32));
+ return mode==='square'?[Math.min(w,h),Math.min(w,h)]:mode==='land'?[longest,side]:[side,longest]
+}
+function editOptions(f){
+ return {...(automatic?(analyses.get(f)||neutral):videoEdit),shape,fit:$('fit').value,anchor:+$('anchor').value/100,quality:+$('videoQuality').value,stamp:$('useStamp').checked,mute:$('muteClip').checked}
+}
+function measure(image){
+ const c=document.createElement('canvas');c.width=96;c.height=54;
+ const g=c.getContext('2d');g.drawImage(image,0,0,c.width,c.height);
+ const bytes=g.getImageData(0,0,c.width,c.height).data;
+ let sum=0,sq=0,color=0,n=0;
+ for(let i=0;i<bytes.length;i+=4){
+ const r=bytes[i],green=bytes[i+1],b=bytes[i+2],l=r*.213+green*.715+b*.072;
+ if(l<5||l>251)continue;
+ n++;sum+=l;sq+=l*l;color+=Math.max(r,green,b)-Math.min(r,green,b)
+ }
+ if(n<100)return null;
+ const avg=sum/n;
+ return {light:clamp((123-avg)*.34,-22,28),contrast:clamp((57-Math.sqrt(Math.max(0,sq/n-avg*avg)))*.48,-9,23),saturation:clamp((52-color/n)*.24,-8,15)}
+}
+async function analyze(f){
+ if(analyses.has(f))return analyses.get(f);
+ if(inFlight.has(f))return inFlight.get(f);
+ const task=(async()=>{
+ const samples=[];let v;
+ try{
+ v=await openClip(f);
+ for(const pct of [.14,.5,.84]){
+ if(!photos.includes(f))break;
+ await new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(Error()),3500);
+ v.onseeked=()=>{clearTimeout(timer);resolve()};
+ v.currentTime=v.duration*pct
+ });
+ samples.push(measure(v))
+ }
+ }catch{
+ if(!samples.length&&photos.includes(f)){
+ const img=await still(f,new AbortController().signal);
+ try{samples.push(measure(img))}finally{img.close()}
+ }
+ }finally{release(v)}
+ const usable=samples.filter(Boolean),out={...neutral};
+ for(const id of ['light','contrast','saturation'])if(usable.length)out[id]=Math.round(usable.reduce((sum,s)=>sum+s[id],0)/usable.length);
+ out.sharp=usable.length?12:0;
+ analyses.set(f,out);return out
+ })();
+ inFlight.set(f,task);
+ try{return await task}finally{inFlight.delete(f)}
+}
+function editChanged(){
+ original=false;$('report').textContent='';weightInfo();draw()
+}
+const colorInputs={};
+for(const [id,label,min,max] of [['light','Brillo',-60,60],['contrast','Contraste',-65,80],['saturation','Saturación',-100,100],['warmth','Temperatura',-50,50],['sharp','Nitidez',0,100]]){
+ const row=document.createElement('label');row.className='line';row.textContent=label;
+ const r=document.createElement('input'),out=document.createElement('output');
+ Object.assign(r,{id,type:'range',min,max,value:0});row.append(r,out);$('colorTools').append(row);colorInputs[id]={r,out};
+ r.oninput=()=>{if(automatic){videoEdit={...(analyses.get(photos[current])||neutral)};automatic=false}
+ videoEdit[id]=+r.value;syncColor();editChanged()}
+}
+function syncColor(){
+ const f=photos[current],vals=automatic?(analyses.get(f)||neutral):videoEdit;
+ for(const [id,{r,out}] of Object.entries(colorInputs)){r.value=vals[id];out.value=(vals[id]>0?'+':'')+vals[id]}
+ $('autoEdit').setAttribute('aria-pressed',automatic);$('manualEdit').setAttribute('aria-pressed',!automatic);
+ $('autoInfo').textContent=automatic?(hasVideo()?(analyses.has(f)?'Corrección calculada para este video. Mové un control para afinarla en modo manual.':'Analizando luz y color…'):'Agregá un video para analizarlo.'): 'Ajustá los controles o elegí Automático para analizar cada video.'
+}
+async function autoPreview(){
+ syncColor();const f=photos[current];if(!automatic||!isVideo(f))return;
+ try{await analyze(f);if(automatic&&f===photos[current]){syncColor();draw()}}
+ catch{if(automatic&&f===photos[current])$('autoInfo').textContent='No se pudo analizar. Probá con los controles manuales.'}
+}
+function tabVideo(active){
+ $('editing').hidden=!active;$('stamping').hidden=active;
+ $('videoTab').setAttribute('aria-pressed',active);$('stampTab').setAttribute('aria-pressed',!active);
+ if(active&&!hasVideo()&&photos.some(isVideo))show(photos.findIndex(isVideo));
+ if(active)autoPreview();draw()
+}
+$('videoTab').onclick=()=>tabVideo(true);$('stampTab').onclick=()=>tabVideo(false);
+$('autoEdit').onclick=()=>{automatic=true;editChanged();autoPreview()};
+$('manualEdit').onclick=()=>{if(automatic&&analyses.has(photos[current]))videoEdit={...analyses.get(photos[current])};automatic=false;syncColor();editChanged()};
+function syncFormat(){
+ for(const b of $('ratios').children)b.setAttribute('aria-pressed',b.dataset.shape===shape);
+ $('fitTools').hidden=shape==='same';$('anchorBox').hidden=$('fit').value!=='crop';
+ $('anchorOut').value=$('anchor').value+'%';
+ $('frameNotice').textContent=$('fit').value==='crop'?'Se cortan los bordes. Mové la posición para elegir qué parte conservar.':'Se conserva el cuadro completo, sin estirarlo.';
+ editChanged()
+}
+for(const b of $('ratios').children)b.onclick=()=>{shape=b.dataset.shape;syncFormat()};
+for(const id of ['anchor','fit','useStamp','muteClip','videoQuality'])$(id).oninput=syncFormat;
+$('undoEdit').onclick=()=>{
+ videoEdit={...neutral};automatic=false;shape='same';$('fit').value='blur';$('anchor').value=50;$('videoQuality').value='1';
+ $('muteClip').checked=false;$('useStamp').checked=true;syncColor();syncFormat()
+};
+function correct(g,w,h,e){
+ if(!e.light&&!e.contrast&&!e.warmth&&!e.saturation&&!e.sharp)return;
+ const pixels=g.getImageData(0,0,w,h),d=pixels.data,contrast=1+e.contrast/100,offset=128*(1-contrast)+e.light*1.75,sat=e.saturation/100,sharp=e.sharp/180;
+ const src=sharp?d.slice():d,stride=w*4;
+ for(let i=0;i<d.length;i+=4){
+ let r=src[i],green=src[i+1],b=src[i+2];
+ if(sharp&&i>=stride&&i<d.length-stride&&i%stride!==0&&i%stride!==stride-4){
+ r+=sharp*(4*r-src[i-4]-src[i+4]-src[i-stride]-src[i+stride]);
+ green+=sharp*(4*green-src[i-3]-src[i+5]-src[i+1-stride]-src[i+1+stride]);
+ b+=sharp*(4*b-src[i-2]-src[i+6]-src[i+2-stride]-src[i+2+stride])
+ }
+ const l=r*.213+green*.715+b*.072;
+ d[i]=(r+(r-l)*sat)*contrast+offset+e.warmth*.65;
+ d[i+1]=(green+(green-l)*sat)*contrast+offset;
+ d[i+2]=(b+(b-l)*sat)*contrast+offset-e.warmth*.65
+ }
+ g.putImageData(pixels,0,0)
+}
+const backgrounds=new WeakMap();
+function paintVideo(g,s,w,h,e){
+ const W=g.canvas.width,H=g.canvas.height;
+ const put=(context,x,y,width,height)=>typeof s.draw==='function'?s.draw(context,x,y,width,height):context.drawImage(s,x,y,width,height);
+ if(e.shape==='same'||Math.abs(w/h-W/H)<.001)put(g,0,0,W,H);
+ else{
+ const cover=Math.max(W/w,H/h),contain=Math.min(W/w,H/h);
+ if(e.fit==='crop')put(g,(W-w*cover)*e.anchor,(H-h*cover)*e.anchor,w*cover,h*cover);
+ else{
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ if(e.fit==='blur'){
+ let bg=backgrounds.get(g);if(!bg){bg=document.createElement('canvas');backgrounds.set(g,bg)}
+ const k=120/Math.max(W,H);bg.width=Math.max(4,Math.round(W*k));bg.height=Math.max(4,Math.round(H*k));
+ const ctx=bg.getContext('2d'),zoom=cover*k*1.25;
+ ctx.filter='blur(3px)';put(ctx,(bg.width-w*zoom)/2,(bg.height-h*zoom)/2,w*zoom,h*zoom);
+ g.save();g.globalAlpha=.74;g.drawImage(bg,0,0,W,H);g.restore()
+ }
+ put(g,(W-w*contain)/2,(H-h*contain)/2,w*contain,h*contain)
+ }
+ }
+ correct(g,W,H,e)
+ if(e.fit==='black'&&e.shape!=='same'){
+ const k=Math.min(W/w,H/h),padX=Math.floor((W-w*k)/2),padY=Math.floor((H-h*k)/2);
+ g.fillStyle='black';g.fillRect(0,0,padX,H);g.fillRect(W-padX,0,padX,H);
+ g.fillRect(0,0,W,padY);g.fillRect(0,H-padY,W,padY)
+ }
+}
+
 function draw(){
- const s=source||sample,w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);ctx.drawImage(s,0,0,w,h);
- hits=original?[]:marks(ctx,t);
+ const s=source||sample,sw=s.videoWidth||s.width,sh=s.videoHeight||s.height;
+ const vid=hasVideo()&&source,active=vid||!photos.length&&!$('editing').hidden;
+ const e=editOptions(photos[current]);
+ const [tw,th]=targetSize(sw,sh,active&&!original?e.shape:'same'),k=Math.min(1,(active?1000:1800)/Math.max(tw,th));
+ const w=Math.max(1,Math.round(tw*k)),h=Math.max(1,Math.round(th*k));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ ctx.clearRect(0,0,w,h);
+ if(active&&!original)paintVideo(ctx,s,sw,sh,e);else ctx.drawImage(s,0,0,w,h);
+ hits=original||(active&&!e.stamp)?[]:marks(ctx,t);
  $('tag').hidden=$('guides').checked&&hits.length>0;
  if($('guides').checked&&hits.length){
   ctx.save();
@@ -337,7 +545,7 @@ function draw(){
   });
   ctx.restore()
  }
- $('compare').textContent=original?'Mostrar marcas':'Ver original'
+ $('compare').textContent=original?'Ver edición':'Ver original'
 }
 function change(){original=false;save();draw()}
 $('compare').onclick=()=>{original=!original;draw()};
@@ -374,13 +582,13 @@ function weightInfo(){
  const limited=$('profile').value!=='original',f=photos[current];
  $('options').hidden=!limited;$('fullSize').hidden=limited;
  const prefix=f?'Original · '+mb(f.size)+'   /   ':'';
- let desc='Sin límite de peso';
+ let desc=player?'Salida · '+targetSize(player.videoWidth,player.videoHeight).join(' × ')+' · Sin límite de peso':'Sin límite de peso';
  if(limited){
  desc='Máximo por archivo · '+$('limit').value+' MB';
  if(!$('limit').validity.valid)desc='Ingresá un valor entre 0.1 y 10 000 MB';
  else if(isVideo(f)&&player){
  try{
- const {width,height,rate,sound}=plan(player.videoWidth,player.videoHeight,player.duration,bytesLimit());
+ const {width,height,rate,sound}=plan(...targetSize(player.videoWidth,player.videoHeight),player.duration,bytesLimit());
  desc='Estimado · '+mb((rate+sound)*player.duration/8)+' · '+width+' × '+height
  }catch(e){desc=e.message}
  }
@@ -459,14 +667,14 @@ async function recordClip(f,a,ac,label,signal){
  let stream,rec,src,dest,raf,limit,abort;
  try{
  signal.throwIfAborted();
- c.width=overlay.width=v.videoWidth;c.height=overlay.height=v.videoHeight;
- marks(overlay.getContext('2d'),a);
- const g=c.getContext('2d',{alpha:false});
- function paint(){g.drawImage(v,0,0);g.drawImage(overlay,0,0)}
+ [c.width,c.height]=targetSize(v.videoWidth,v.videoHeight,a.edit.shape);overlay.width=c.width;overlay.height=c.height;
+ if(a.edit.stamp)marks(overlay.getContext('2d'),a);
+ const g=c.getContext('2d',{alpha:false,willReadFrequently:true});
+ function paint(){paintVideo(g,v,v.videoWidth,v.videoHeight,a.edit);g.drawImage(overlay,0,0)}
  paint();stream=c.captureStream(30);
- src=ac.createMediaElementSource(v);dest=ac.createMediaStreamDestination();
- src.connect(dest);v.muted=false;stream.addTrack(dest.stream.getAudioTracks()[0]);
- rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:clamp(c.width*c.height*5,2000000,40000000),audioBitsPerSecond:192000});
+ if(!a.edit.mute){src=ac.createMediaElementSource(v);dest=ac.createMediaStreamDestination();
+ src.connect(dest);v.muted=false;stream.addTrack(dest.stream.getAudioTracks()[0])}
+ rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:clamp(c.width*c.height*5*a.edit.quality,2000000,40000000),audioBitsPerSecond:192000});
  const chunks=[];
  await new Promise((resolve,reject)=>{
  let ended=false,last=-1;
@@ -499,6 +707,10 @@ let token=0;
 async function show(i){
  previewJob?.abort();previewJob=new AbortController();const previewSignal=previewJob.signal;stopPreview();const id=++token;current=i;original=false;source=null;
  const f=photos[i];weightInfo();
+ document.querySelector('.grid').classList.toggle('hasClip',isVideo(f));
+ if(isVideo(f)&&photos.length===1)tabVideo(true);
+ else if(f&&!isVideo(f))tabVideo(false);
+ autoPreview();
  $('one').textContent=isVideo(f)?'Descargar video':'Descargar foto';
  $('format').hidden=photos.length>0&&photos.every(isVideo);
  $('remove').hidden=$('clear').hidden=!f;
@@ -592,6 +804,21 @@ async function component(ext,hash){
  }
  throw Error('No se pudo cargar el convertidor. Revisá tu conexión e intentá de nuevo.')
 }
+function videoGraph(e,w,h){
+ const size=w+':'+h;
+ let graph='[0:v:0]';
+ if(e.shape==='same')graph+='scale='+size;
+ else if(e.fit==='crop')graph+='scale='+size+':force_original_aspect_ratio=increase,crop='+size+':(iw-ow)*'+e.anchor+':(ih-oh)*'+e.anchor;
+ else if(e.fit==='black')graph+='scale='+size+':force_original_aspect_ratio=decrease';
+ else graph+='split=2[b0][f0];[b0]scale='+size+':force_original_aspect_ratio=increase,crop='+size+',boxblur=10:2,eq=brightness=-0.08[bg];[f0]scale='+size+':force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2';
+ graph+=',setsar=1';
+ if(e.light||e.contrast||e.saturation)graph+=',eq=brightness='+e.light/145+':contrast='+(1+e.contrast/100)+':saturation='+(1+e.saturation/100);
+ if(e.warmth)graph+=',colorbalance=rm='+e.warmth/200+':bm='+(-e.warmth/200);
+ if(e.sharp)graph+=',unsharp=5:5:'+e.sharp/80;
+ if(e.shape!=='same'&&e.fit==='black')graph+=',pad='+size+':(ow-iw)/2:(oh-ih)/2:black';
+ return graph+'[base];[1:v:0]scale='+size+'[stamp];[base][stamp]'
+}
+
 function codecWorker(){
  self.onmessage=async({data:{file,wasmBinary,overlay,config}})=>{
   try{
@@ -602,13 +829,16 @@ function codecWorker(){
    if(overlay){
     name='final.mp4';
     fs.writeFile('stamp.png',new Uint8Array(overlay));
-    if(config?.budget){
+    const {edit,w,h}=config;
+    if(config.budget){
     core.ffprobe('-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1','-o','duration.txt','/input/clip');
     const duration=Number(fs.readFile('duration.txt',{encoding:'utf8'}));core.reset();
     config=plan(config.w,config.h,duration,config.budget,config.side);
     }
-    const src=config?'[0:v:0]scale='+config.width+':'+config.height+'[base];[1:v:0]scale='+config.width+':'+config.height+'[stamp];[base][stamp]':'[0:v:0][1:v:0]';
-    args.push('-i','stamp.png','-filter_complex',src+'overlay=0:0:repeatlast=1,pad=ceil(iw/2)*2:ceil(ih/2)*2[out]','-map','[out]','-map','0:a:0?','-c:v','libx264','-preset','ultrafast',...(config?['-b:v',String(config.rate),'-maxrate',String(config.rate),'-bufsize',String(config.rate*2)]:['-crf','18']),'-pix_fmt','yuv420p','-threads','1','-c:a','aac','-b:a',config?String(config.sound):'256k','-movflags','+faststart');
+    else config=null;
+    if(config)config.rate=Math.min(config.rate,Math.round(config.width*config.height*6*edit.quality));
+    const src=videoGraph(edit,config?.width||w,config?.height||h);
+    args.push('-i','stamp.png','-filter_complex',src+'overlay=0:0:repeatlast=1,pad=ceil(iw/2)*2:ceil(ih/2)*2[out]','-map','[out]',...(edit.mute?['-an']:['-map','0:a:0?']),'-c:v','libx264','-preset','ultrafast',...(config?['-b:v',String(config.rate),'-maxrate',String(config.rate),'-bufsize',String(config.rate*2)]:['-crf',edit.quality>1?'16':edit.quality<1?'24':'18']),'-pix_fmt','yuv420p','-threads','1','-c:a','aac','-b:a',config?String(config.sound):'256k','-movflags','+faststart');
     let last=-1;core.setProgress(({progress})=>{const pct=Math.min(99,Math.floor(progress*100));if(pct>=0&&pct!==last){last=pct;postMessage({pct})}})
    }else args.push('-map','0:v:0','-frames:v','1','-an');
    if(core.exec(...args,name)!==0)throw Error();
@@ -622,7 +852,7 @@ async function convert(f,signal,overlay,label,config){
  engine??=Promise.all([component('js','b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21'),component('wasm','9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7')]).catch(e=>{engine=null;throw e});
  const [js,wasmBinary]=await engine;
  signal.throwIfAborted();
- const url=URL.createObjectURL(new Blob([js,'\n;const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));',plan.toString(),'\n;(',codecWorker.toString(),')();'],{type:'text/javascript'}));
+ const url=URL.createObjectURL(new Blob([js,'\n;const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));',plan.toString(),videoGraph.toString(),'\n;(',codecWorker.toString(),')();'],{type:'text/javascript'}));
  let worker,abort;
  try{
   worker=new Worker(url);
@@ -667,22 +897,23 @@ async function timedVideo(f,a,label,signal,budget){
  try{
  const track=await input.getPrimaryVideoTrack(),audio=await input.getPrimaryAudioTrack();
  const w=await track.getDisplayWidth(),h=await track.getDisplayHeight();
- const config=budget?plan(w,h,await input.computeDuration(),budget):null;
- const {width,height}=config||{width:w,height:h};
- const bitrate=config?.rate||clamp(width*height*6,3000000,40000000);
- const mp4=await m.canEncodeVideo('avc',{width,height,bitrate})&&(!audio||await audio.getCodec()==='aac'||await m.canEncodeAudio('aac'));
+ const [tw,th]=targetSize(w,h,a.edit.shape);
+ const config=budget?plan(tw,th,await input.computeDuration(),budget):null;
+ const {width,height}=config||{width:tw,height:th};
+ const bitrate=Math.round(Math.min(config?.rate||40000000,clamp(width*height*6*a.edit.quality,500000,40000000)));
+ const mp4=await m.canEncodeVideo('avc',{width,height,bitrate})&&(a.edit.mute||!audio||await audio.getCodec()==='aac'||await m.canEncodeAudio('aac'));
  if(!mp4&&(budget||$('compat').checked))throw Error();
  const target=new m.BufferTarget(),ext=mp4?'mp4':'webm';
  const output=new m.Output({target,format:mp4?new m.Mp4OutputFormat():new m.WebMOutputFormat()});
  const c=document.createElement('canvas'),overlay=document.createElement('canvas');
  c.width=overlay.width=width;c.height=overlay.height=height;
- const g=c.getContext('2d',{alpha:false});
- marks(overlay.getContext('2d'),a);
+ const g=c.getContext('2d',{alpha:false,willReadFrequently:true});
+ if(a.edit.stamp)marks(overlay.getContext('2d'),a);
  const task=await m.Conversion.init({input,output,tracks:'primary',video:{
  codec:mp4?'avc':'vp8',bitrate,processedWidth:width,processedHeight:height,allowTransformationMetadata:false,forceTranscode:true,
- process(frame){frame.draw(g,0,0,width,height);g.drawImage(overlay,0,0);return c}
- },audio:mp4?(budget&&audio&&await m.canEncodeAudio('aac')?{codec:'aac',bitrate:config.sound,forceTranscode:true}:{}):{codec:'opus',bitrate:192000}});
- if(!task.isValid||!task.utilizedTracks.includes(track)||(audio&&!task.utilizedTracks.includes(audio)))throw Error();
+ process(frame){paintVideo(g,frame,w,h,a.edit);g.drawImage(overlay,0,0);return c}
+ },audio:a.edit.mute?{discard:true}:mp4?(budget&&audio&&await m.canEncodeAudio('aac')?{codec:'aac',bitrate:config.sound,forceTranscode:true}:{}):{codec:'opus',bitrate:192000}});
+ if(!task.isValid||!task.utilizedTracks.includes(track)||(!a.edit.mute&&audio&&!task.utilizedTracks.includes(audio)))throw Error();
  signal.throwIfAborted();abort=()=>task.cancel().catch(()=>{});signal.addEventListener('abort',abort,{once:true});
  let last=-1;
  task.onProgress=p=>{const pct=Math.floor(p*100);if(pct!==last){last=pct;$('step').textContent=label+' · '+ext.toUpperCase()+' · '+pct+'%';$('progress').value=pct}};
@@ -700,12 +931,12 @@ async function videoFile(f,a,ac,label,signal,budget){
  }
  $('step').textContent=label+' · Conversión local a MP4';
  if(!compatSizes.has(f))(await still(f,signal)).close();
- const c=document.createElement('canvas');[c.width,c.height]=compatSizes.get(f);
- marks(c.getContext('2d'),a);
+ const c=document.createElement('canvas');const [w,h]=targetSize(...compatSizes.get(f),a.edit.shape);
+ c.width=w;c.height=h;if(a.edit.stamp)marks(c.getContext('2d'),a);
  const overlay=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
  c.width=c.height=1;
  if(!overlay)throw Error('No se pudo crear la marca.');
- return {blob:await convert(f,signal,await overlay.arrayBuffer(),label,budget?{budget,side:+$('resolution').value,w:compatSizes.get(f)[0],h:compatSizes.get(f)[1]}:null),name:f.name.replace(/\.[^.]+$/,'')+'-marca.mp4'}
+ return {blob:await convert(f,signal,await overlay.arrayBuffer(),label,{budget,side:+$('resolution').value,w,h,edit:a.edit}),name:f.name.replace(/\.[^.]+$/,'')+'-marca.mp4'}
 }
 async function writeFile(dir,blob,name){
  const file=await dir.getFileHandle(name,{create:true});
@@ -735,7 +966,7 @@ async function render(f,a,format,budget){
 }
 async function exportPhotos(batch,folder=false){
  if(busy||!photos.length)return;
- if(!t.title.trim()&&!t.sub.trim()||!t.opacity)return say('Agregá texto y aumentá la opacidad para descargar.');
+ if(($('useStamp').checked||(batch?photos.some(f=>!isVideo(f)):!hasVideo()))&&((!t.title.trim()&&!t.sub.trim())||!t.opacity))return say('Agregá texto y aumentá la opacidad para descargar.');
  if($('profile').value!=='original'&&!$('limit').reportValidity())return;
  const max=bytesLimit(),results=[];
  const queue=batch?photos.slice():[photos[current]],a=structuredClone(t),format=$('format').value,failed=[];let dir,completed=0;
@@ -755,8 +986,11 @@ async function exportPhotos(batch,folder=false){
  for(const [i,f] of queue.entries()){
  signal.throwIfAborted();const label='Procesando '+(i+1)+' de '+queue.length+(max?' · Máx. '+mb(max):'');
  if(video){$('step').textContent=label;$('progress').removeAttribute('value')}else say(label+'…',0);
- let result;try{result=await prepareFile(f,a,format,ac,label,signal,max)}catch(e){signal.throwIfAborted();failed.push(f.name+' · '+e.message);continue}
+ let result;try{
+ if(isVideo(f)){if(automatic)await analyze(f);signal.throwIfAborted();a.edit=editOptions(f)}
+ result=await prepareFile(f,a,format,ac,label,signal,max)}catch(e){signal.throwIfAborted();failed.push(f.name+' · '+e.message);continue}
  signal.throwIfAborted();
+ if(isVideo(f)&&!a.edit.stamp)result.name=result.name.replace('-marca.'+result.name.split('.').pop(),'-editado.'+result.name.split('.').pop());
  const name=(batch?String(i+1).padStart(3,'0')+'-':'')+result.name.replace(/[\\/:*?"<>|]/g,'_');
  if(dir)await writeFile(dir,result.blob,name);
  else{download(result.blob,name);if(batch)await new Promise(r=>setTimeout(r,350))}
@@ -773,5 +1007,5 @@ $('compat').onchange=()=>{if(isVideo(photos[current]))show(current)};
 $('folder').hidden=!window.showDirectoryPicker;
 $('folder').onclick=()=>exportPhotos(true,true);
 $('one').onclick=()=>exportPhotos(false);$('all').onclick=()=>exportPhotos(true);
-sync();
+syncColor();sync();
 </script></html>
