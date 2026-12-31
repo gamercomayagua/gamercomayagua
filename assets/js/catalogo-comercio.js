@@ -1144,6 +1144,7 @@ function filter(reset){
  const today=hnDay(Date.now());
  const freeOnly=$('gcFree').checked;
  $('gcRangeError').hidden=low<=high;
+ for(const b of caps)b.setAttribute('aria-pressed',String(b.dataset.cap===$('gcMax').value));
  photoToggle.setAttribute('aria-pressed',String(photoOnly));
  if($('inStockOnly'))$('inStockOnly').checked=onlyAvailable;
 var q=$('search').value.trim(),words=searchWords(q),key=words.join(''),cat=$('category').value,sort=$('sort').value,scores=new Map();
@@ -3065,6 +3066,13 @@ $('clearSearch').onclick=function(){
  $('search').focus({preventScroll:true});
 };
 let budgetTimer;
+const caps=document.querySelectorAll('.budgetSteps button[data-cap]');
+for(const b of caps)b.onclick=()=>{
+ clearTimeout(budgetTimer);
+ $('gcMax').value=b.dataset.cap;
+ if(b.dataset.cap && +$('gcMin').value>+b.dataset.cap)$('gcMin').value='';
+ filter();
+};
 for(const field of [$('gcMin'),$('gcMax')]){
  field.oninput=function(){clearTimeout(budgetTimer);budgetTimer=setTimeout(()=>filter(),180)};
  field.onkeydown=function(e){if(e.key==='Enter'){clearTimeout(budgetTimer);filter();if($('gcRangeError').hidden)field.closest('details').open=false}};

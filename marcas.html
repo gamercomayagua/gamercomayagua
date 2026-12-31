@@ -130,8 +130,9 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <div id="frame"><canvas id="preview" width="1440" height="900"></canvas><span id="tag">Ejemplo</span></div>
 <div class="row" id="controls" hidden style="margin-bottom:10px;flex-wrap:wrap"><button id="play">▶ Ver</button><input class="full" type="range" id="seek" min="0" step="0.01" aria-label="Posición del video"><small id="time"></small><button id="sound" class="link">Oír</button></div>
 <div class="row"><small id="info" class="full">Mové las marcas con el dedo o el mouse.</small><button class="link" id="remove" hidden>Quitar</button><button class="link" id="clear" hidden>Vaciar lote</button></div>
-<div id="strip"></div>
-<button id="drop">＋ Seleccioná o arrastrá fotos y videos</button>
+<div class="row" id="batchNav" hidden><button id="prevFile" aria-label="Archivo anterior">←</button><small id="batchInfo" class="full" aria-live="polite" style="text-align:center"></small><button id="nextFile" aria-label="Archivo siguiente">→</button></div>
+<div id="strip"></div><button id="undoBatch" class="link" hidden>Deshacer</button>
+<button id="drop">＋ Elegí, arrastrá o pegá fotos y videos</button>
 <div class="compression">
 <div class="row"><label for="profile">Peso de salida</label><select id="profile" class="full">
 <option value="original">Sin límite</option><option value="wa">WhatsApp</option><option value="fb">Facebook</option><option value="yt">YouTube</option><option value="stories">Historias</option><option value="tt">TikTok</option><option value="custom">Personalizado</option></select></div>
@@ -704,7 +705,35 @@ async function recordClip(f,a,ac,label,signal){
 }
 
 let token=0;
+let removed=null
+function remember(files,at){
+ removed={files,at,current}
+ $('undoBatch').hidden=false
+ $('undoBatch').textContent=files.length>1?'↶ Restaurar lote':'↶ Restaurar archivo'
+}
+$('undoBatch').onclick=()=>{
+ if(!removed||busy)return
+ const {files,at,current:pos}=removed
+ photos.splice(at,0,...files)
+ removed=null;$('undoBatch').hidden=true;show(pos);thumbs()
+}
+$('prevFile').onclick=()=>{if(current>0)show(current-1)}
+$('nextFile').onclick=()=>{if(current+1<photos.length)show(current+1)}
+document.addEventListener('keydown',e=>{
+ if(busy||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,dialog,[contenteditable]'))return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+ if(photos.length<2)return
+ e.preventDefault();$(e.key==='ArrowLeft'?'prevFile':'nextFile').click()
+ }
+})
+document.addEventListener('paste',e=>{
+ if(busy||e.target.closest('input,textarea,select,dialog,[contenteditable]'))return
+ if(e.clipboardData?.files.length){e.preventDefault();add(e.clipboardData.files)}
+})
 async function show(i){
+ $('batchNav').hidden=photos.length<2
+ $('prevFile').disabled=i===0;$('nextFile').disabled=i>=photos.length-1
+ $('batchInfo').textContent=(i+1)+' de '+photos.length+' · '+mb(photos.reduce((s,f)=>s+f.size,0))+' en originales'
  previewJob?.abort();previewJob=new AbortController();const previewSignal=previewJob.signal;stopPreview();const id=++token;current=i;original=false;source=null;
  const f=photos[i];weightInfo();
  document.querySelector('.grid').classList.toggle('hasClip',isVideo(f));
@@ -786,9 +815,9 @@ $('files').onchange=e=>{add(e.target.files);e.target.value=''};
 window.ondragover=e=>{e.preventDefault();$('frame').classList.add('over')};
 window.ondragleave=()=>$('frame').classList.remove('over');
 window.ondrop=e=>{e.preventDefault();window.ondragleave();add(e.dataTransfer.files)};
-$('remove').onclick=()=>{photos.splice(current,1);show(Math.max(0,Math.min(current,photos.length-1)))};
-$('clear').onclick=()=>{photos=[];$('report').textContent='';show(0)};
-window.onpagehide=()=>{job?.abort();photos=[];$('report').textContent='';show(0)};
+$('remove').onclick=()=>{remember([photos[current]],current);photos.splice(current,1);show(Math.max(0,Math.min(current,photos.length-1)))};
+$('clear').onclick=()=>{remember(photos,0);photos=[];$('report').textContent='';show(0)};
+window.onpagehide=()=>{removed=null;$('undoBatch').hidden=true;job?.abort();photos=[];$('report').textContent='';show(0)};
 // Conversión local. Los motores se cargan sin enviar archivos del usuario.
 let engine,previewJob;
 const compatSizes=new WeakMap();

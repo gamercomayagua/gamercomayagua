@@ -78,8 +78,8 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <div class="row"><input id="cost" type="number" min="0" step="1" placeholder="Lempiras" aria-label="Tarifa manual"><button id="useCost">Aplicar</button></div></details></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
-<section id="answers"><h2><b>02</b>Mensaje al cliente</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
-<div id="topics"></div><small id="current"></small>
+<section id="answers"><h2><b>02</b>Mensaje al cliente</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Favoritas</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
+<div id="topics"></div><div class="row" style="flex-wrap:wrap;align-items:center"><small id="current"></small><button id="pinReply" type="button" style="margin-left:auto;background:#eef4fc;color:#15375d;border:1px solid #d4e2f1;border-radius:10px;min-height:40px;padding:7px 12px"></button></div>
 <div id="tmPanel" hidden>
 <strong id="tmHeading">Tigo Money</strong>
 <div class="row">
@@ -123,19 +123,32 @@ for(const [group,title,t] of [
 const isCity=()=>val('zone')==='city'&&['local','pickup'].includes(val('mode'))
 const localPayment=amount=>'Pagar al Recibir: '+money(amount)+'\n(Puede pagar vía depósito/transferencia)'
 const quickIndex=new WeakMap()
+let pins=new Set()
+try{pins=new Set(JSON.parse(localStorage.getItem('gcReplyPins1')||'[]'))}catch{}
+el('pinReply').onclick=()=>{
+ const name=topics[topic]
+ if(pins.has(name))pins.delete(name);else pins.add(name)
+ try{localStorage.setItem('gcReplyPins1',JSON.stringify([...pins]))}catch{}
+ menu()
+}
 function menu(){
  const term=norm(val('findText')),group=val('group'),box=el('topics')
  box.replaceChildren()
  const ids=term||group!=='Frecuentes'?topics.map((_,i)=>i):[0,1,2,3,14,18,8,42,usualEnd-4,usualEnd-3,usualEnd-2,usualEnd-1,4,usualEnd,usualEnd+1,usualEnd+2]
+ if(!term&&group==='Frecuentes')ids.unshift(...topics.map((_,i)=>i).filter(i=>pins.has(topics[i])&&!ids.includes(i)))
+ if(!term)ids.sort((a,b)=>Number(pins.has(topics[b]))-Number(pins.has(topics[a])))
  for(const i of ids){
- if(term?!norm([topics[i],groups[i],templates[i-14]?.[2],i===14?'cuentas bancos billeteras transferencia depósito':''].join(' ')).includes(term):group!=='Frecuentes'&&groups[i]!==group)continue
- let b=button('topics',topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
+ if(term?!norm([topics[i],groups[i],templates[i-14]?.[2],i===14?'cuentas bancos billeteras transferencia depósito':''].join(' ')).includes(term):group==='Favoritas'?!pins.has(topics[i]):group!=='Frecuentes'&&groups[i]!==group)continue
+ let b=button('topics',(pins.has(topics[i])?'★ ':'')+topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
  b.dataset.id=i
  }
- if(!box.children.length)box.textContent='Sin resultados. Probá otra palabra.'
+ if(!box.children.length)box.textContent=!term&&group==='Favoritas'?'Elegí una respuesta en Frecuentes y tocá Guardar favorita.':'Sin resultados. Probá otra palabra.'
  highlight()
 }
 function highlight(){
+ const pinned=pins.has(topics[topic])
+ el('pinReply').textContent=pinned?'★ Quitar de favoritas':'☆ Guardar favorita'
+ el('pinReply').setAttribute('aria-pressed',String(pinned))
  for(const b of el('topics').children)b.classList.toggle('active',Number(b.dataset.id)===topic)
  el('current').textContent='Respuesta · '+topics[topic]
  el('bankBox').hidden=topic!==14
