@@ -303,6 +303,16 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 #soundPanel #priorityAudio label{color:#00675e;font-weight:700}
 #soundPanel .line input[type=range]{min-height:30px}
 #soundPanel #audioSliders label:first-child{border-top:1px solid var(--line);padding-top:10px}
+#bassBox{background:#f1f7f7;border-radius:12px;margin:8px 0;padding:6px}
+#bassPower{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 13px;gap:10px;font-size:13px}
+#bassPower[aria-pressed=true]{background:#00776b;color:white;border-color:#00776b}
+#bassPower svg{width:22px;height:22px}
+#bassState{margin-left:auto;font-size:12px;font-weight:500}
+#bassDetails{padding:0 5px 6px}
+#bassFreq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#bassFreq button{font-size:12px;line-height:1.4}
+#bassFreq button[aria-pressed=true]{background:#d4f5ed;border-color:#008675;color:#005648}
+#bassDetails p{margin:9px 0 0;font-size:12px}
 </style>
 <body data-panel="files"><header><div class="wrap"><svg viewBox="0 0 32 32"><path d="M2 10 16 3l14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></svg><b>GAMER COMAYAGUA</b><span class="end">Tus archivos se quedan en tu dispositivo</span></div></header>
 <main>
@@ -357,6 +367,13 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 </div>
 <div id="manualSound" hidden>
 <div id="priorityAudio"></div><div class="row equal top" id="soundPresets"><button data-preset="speech">Voz</button><button data-preset="outside">Exterior</button><button data-preset="live">Concierto</button><button data-preset="singer">Voz al frente</button><button data-preset="rock">Rock en vivo</button><button data-preset="soft">Acústico</button><button data-preset="loud">Más volumen</button><button data-preset="boom">Menos retumbe</button><button data-preset="tame">Agudos suaves</button></div>
+<div id="bassBox">
+<button id="bassPower" aria-pressed="false" aria-controls="bassDetails" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/></svg>BAJO<span id="bassState">Activar</span></button>
+<div id="bassDetails" hidden>
+<label class="line">Intensidad<input type="range" min="1" max="8" step="1" value="3" id="bassAmount"><output id="bassDb">+3 dB</output></label>
+<div id="bassFreq"><button data-hz="60">Profundo<br>60 Hz</button><button data-hz="90">Cuerpo<br>90 Hz</button><button data-hz="125">Pegada<br>125 Hz</button></div>
+<p id="bassTip"></p>
+</div></div>
 <div id="audioSliders"></div>
 <p>Para destacar al cantante, subí Presencia y Claridad de voz. Si los platillos molestan, aumentá Suavizar agudos. El limitador suaviza los picos.</p>
 </div>
@@ -1311,6 +1328,7 @@ function soundChain(p){
  }
  if(p.focus)chain.push('equalizer=f=1550:t=q:w=0.85:g='+p.focus);
  if(p.harsh)chain.push('equalizer=f=5400:t=q:w=1.45:g='+(-p.harsh));
+ if(p.boost)chain.push('equalizer=f='+p.hz+':t=q:w=1.15:g='+p.boost);
  if(p.bass)chain.push('bass=f=140:g='+p.bass);
  if(p.air)chain.push('treble=f=7400:g='+p.air);
 
@@ -1591,7 +1609,7 @@ function analyzeLive(){
  .finally(()=>{if(analysisJob===ctrl){analysisJob=null;updateRack()}})
 }
 function liveParams(){
- if(soundMode!=='auto')return {...manualAudio,floor:analysisData?.floor??-48};
+ if(soundMode!=='auto')return {...manualMix(),floor:analysisData?.floor??-48};
  const p={...(analysisData||soundProfiles.speech)};
  for(const key of ['gain','voice','noise','level','cut'])p[key]=Math.round(p[key]*Number($('audioMix').value)/65);
  return p
@@ -1609,7 +1627,7 @@ function updateRack(){
  const p=liveParams(),a=rack;
  const set=(param,value)=>param.setTargetAtTime(value,monitorCtx.currentTime,.018);
  set(a.dry.gain,wet?0:1);set(a.wet.gain,wet?1:0);
- set(a.hp.frequency,Math.max(5,p.cut));set(a.bass.gain,p.bass);set(a.air.gain,p.air);
+ set(a.hp.frequency,Math.max(5,p.cut));set(a.low.frequency,p.hz||90);set(a.low.gain,p.boost||0);set(a.bass.gain,p.bass);set(a.air.gain,p.air);
  set(a.mud.gain,-p.voice*.027);set(a.focus.gain,p.focus||0);set(a.edge.gain,-(p.harsh||0));set(a.presence.gain,p.voice*.044);
  set(a.comp.ratio,1+p.level*.032);set(a.volume.gain,Math.pow(10,(p.gain-10.8*(1-1/(1+p.level*.032)))/20)*(1+p.level*.006));
  a.params=p
@@ -1622,7 +1640,7 @@ function enableLive(){
  if(!rack){
  const nodes=[],node=n=>{nodes.push(n);return n},gain=()=>node(c.createGain());
  const eq=(type,f,q=1)=>{const n=node(c.createBiquadFilter());n.type=type;n.frequency.value=f;n.Q.value=q;return n};
- const dry=gain(),wet=gain(),volume=gain(),gate=gain(),hp=eq('highpass',50,-3),bass=eq('lowshelf',140),mud=eq('peaking',290,1.1),focus=eq('peaking',1550,.85),presence=eq('peaking',3100),edge=eq('peaking',5400,1.45),air=eq('highshelf',7400);
+ const dry=gain(),wet=gain(),volume=gain(),gate=gain(),hp=eq('highpass',50,-3),low=eq('peaking',90,1.15),bass=eq('lowshelf',140),mud=eq('peaking',290,1.1),focus=eq('peaking',1550,.85),presence=eq('peaking',3100),edge=eq('peaking',5400,1.45),air=eq('highshelf',7400);
  const comp=node(c.createDynamicsCompressor());comp.threshold.value=-18;comp.knee.value=4;comp.attack.value=.016;comp.release.value=.18;
  const limit=node(c.createWaveShaper());
  limit.curve=Float32Array.from({length:4097},(_,i)=>{const x=i/2048-1;const m=Math.abs(x);return Math.sign(x)*(m<=.76?m:.76+.12*Math.tanh((m-.76)/.12))});
@@ -1630,8 +1648,8 @@ function enableLive(){
  const buffer=new Float32Array(input.fftSize),src=node(c.createMediaElementSource(player));
  wet.gain.value=0;
  src.connect(dry).connect(meter);meter.connect(c.destination);
- src.connect(hp).connect(input).connect(gate).connect(bass).connect(mud).connect(focus).connect(presence).connect(edge).connect(air).connect(comp).connect(volume).connect(limit).connect(wet).connect(meter);
- rack={dry,wet,hp,bass,mud,focus,presence,edge,air,comp,volume,nodes};
+ src.connect(hp).connect(input).connect(gate).connect(low).connect(bass).connect(mud).connect(focus).connect(presence).connect(edge).connect(air).connect(comp).connect(volume).connect(limit).connect(wet).connect(meter);
+ rack={dry,wet,hp,low,bass,mud,focus,presence,edge,air,comp,volume,nodes};
  let last=0;
  rack.timer=setInterval(()=>{
   if(!player||player.paused||player.muted){
@@ -1665,8 +1683,22 @@ $('compareLive').onclick=()=>{bypass=!bypass;enableLive();if(player.muted||playe
 
 let soundMode='raw',manualAudio={...soundProfiles.speech},sampleJob=null,auditionUrls=[],heard=1,lastAudio=null;
 const soundValues={};
+let bassOn=false,bassHz=90;
+function manualMix(){return {...manualAudio,hz:bassHz,boost:bassOn?+$('bassAmount').value:0}}
+function showBass(){
+ const power=$('bassPower'),amount=+$('bassAmount').value;
+ power.setAttribute('aria-pressed',bassOn);power.setAttribute('aria-expanded',bassOn);
+ $('bassDetails').hidden=!bassOn;
+ $('bassState').textContent=bassOn?'Activo · +'+amount+' dB · '+bassHz+' Hz':'Activar';
+ $('bassDb').value='+'+amount+' dB';
+ for(const b of $('bassFreq').children)b.setAttribute('aria-pressed',+b.dataset.hz===bassHz);
+ $('bassTip').textContent=manualAudio.cut>=bassHz?'El filtro de graves atenúa esta frecuencia. Bajá el filtro o elegí una frecuencia mayor.':manualAudio.bass+amount>6?'Si el bajo tapa la voz, reducí la intensidad o bajá Graves.':'Este refuerzo se suma al perfil elegido. Tocá BAJO para quitarlo sin cambiar la mezcla.'
+}
+$('bassPower').onclick=()=>{bassOn=!bassOn;setSoundMode('manual')};
+$('bassAmount').oninput=()=>setSoundMode('manual');
+for(const b of $('bassFreq').children)b.onclick=()=>{bassHz=+b.dataset.hz;setSoundMode('manual')};
 function audioSettings(){
- return {mode:soundMode,mix:+$('audioMix').value,values:{...manualAudio}}
+ return {mode:soundMode,mix:+$('audioMix').value,values:manualMix()}
 }
 function audioEnabled(settings){return settings.mode==='manual'||(settings.mode==='auto'&&settings.mix>0)}
 function audioName(){
@@ -1681,6 +1713,7 @@ function discardSample(){
  $('listenSample').textContent='Preparar muestra'
 }
 function syncAudio(){
+ showBass();
  for(const b of $('soundModes').children)b.setAttribute('aria-pressed',b.dataset.mode===soundMode);
  $('smartSound').hidden=soundMode!=='auto';$('manualSound').hidden=soundMode!=='manual';
  $('mixLabel').value=$('audioMix').value+'%';
@@ -1713,7 +1746,7 @@ for(const [k,title,min,max,unit] of [['gain','Volumen',-18,12,' dB'],['voice','C
  r.oninput=()=>{manualAudio[k]=+r.value;setSoundMode('manual')}
 }
 $('audioMix').oninput=()=>setSoundMode('auto');
-$('soundReset').onclick=()=>{manualAudio={...soundProfiles.speech};$('audioMix').value=65;setSoundMode('raw')};
+$('soundReset').onclick=()=>{bassOn=false;bassHz=90;$('bassAmount').value=3;manualAudio={...soundProfiles.speech};$('audioMix').value=65;setSoundMode('raw')};
 $('soundMute').onchange=()=>{$('muteClip').checked=$('soundMute').checked;syncAudio()};
 $('muteClip').addEventListener('change',syncAudio);
 function audioTab(){
