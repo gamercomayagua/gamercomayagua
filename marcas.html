@@ -117,6 +117,11 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
  .hasClip input,.hasClip select,.hasClip button{scroll-margin-top:36vh}
  .hasClip #controls{margin:0!important}
 }
+#naturalBox{margin-top:10px;padding:4px 10px 10px;border-radius:10px;background:#f0f8f7}
+#naturalBox .line{grid-template-columns:77px minmax(0,1fr) 44px}
+#naturalBox button{padding:6px 3px;font-size:12px}
+#naturalBox button[aria-pressed=true]{background:var(--green);color:white}
+#beforeTone{width:100%}
 </style>
 <header><div class="wrap"><svg viewBox="0 0 32 32"><path d="M2 10 16 3l14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></svg><b>GAMER COMAYAGUA</b><span class="end">Tus archivos se quedan en tu dispositivo</span></div></header>
 <main>
@@ -157,6 +162,11 @@ canvas{max-height:44vh}.foot button{padding:8px;font-size:12px}
 <section>
 <div class="row"><h2>Corrección de imagen</h2><button class="link end" id="undoEdit">Restablecer</button></div>
 <div class="row equal top modes"><button id="autoEdit" aria-pressed="false">✦ Automático</button><button id="manualEdit" aria-pressed="true">Manual</button></div>
+<div id="naturalBox" hidden>
+<label class="line">Intensidad<input type="range" id="strength" min="0" max="100" value="65"><output id="strengthValue">65%</output></label>
+<div class="row equal"><button id="softTone">Suave</button><button id="normalTone">Natural</button><button id="fullTone">Intenso</button></div>
+<button id="beforeTone" class="link top" aria-pressed="false">Comparar sin corrección</button>
+</div>
 <p id="autoInfo" class="top" role="status"></p>
 <div id="colorTools"></div>
 <div class="row top"><label for="videoQuality">Calidad de salida</label><select id="videoQuality" class="full"><option value="1.45">Alta</option><option value="1" selected>Equilibrada</option><option value="0.62">Ligera</option></select></div>
@@ -387,21 +397,62 @@ function targetSize(w,h,mode=shape){
  return mode==='square'?[Math.min(w,h),Math.min(w,h)]:mode==='land'?[longest,side]:[side,longest]
 }
 function editOptions(f){
- return {...(automatic?(analyses.get(f)||neutral):videoEdit),shape,fit:$('fit').value,anchor:+$('anchor').value/100,quality:+$('videoQuality').value,stamp:$('useStamp').checked,mute:$('muteClip').checked}
+ return {...(automatic?naturalSettings(f):videoEdit),shape,fit:$('fit').value,anchor:+$('anchor').value/100,quality:+$('videoQuality').value,stamp:$('useStamp').checked,mute:$('muteClip').checked}
+}
+// Ajustar los medios tonos sin desplazar el negro ni el blanco.
+function naturalSettings(f){
+ const base=analyses.get(f)||neutral,k=+$('strength').value/100;
+ return {...neutral,light:Math.round(base.light*k*10)/10,contrast:Math.round(base.contrast*k*10)/10,natural:true}
 }
 function measure(image){
- const c=document.createElement('canvas');c.width=96;c.height=54;
- const g=c.getContext('2d');g.drawImage(image,0,0,c.width,c.height);
- const bytes=g.getImageData(0,0,c.width,c.height).data;
- let sum=0,sq=0,color=0,n=0;
+ const c=document.createElement('canvas'),w=image.videoWidth||image.width,h=image.videoHeight||image.height;
+ const scale=144/Math.max(w,h);
+ c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+ const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(image,0,0,c.width,c.height);
+ const bytes=g.getImageData(0,0,c.width,c.height).data,hist=new Uint32Array(256);
+ let n=0;
  for(let i=0;i<bytes.length;i+=4){
- const r=bytes[i],green=bytes[i+1],b=bytes[i+2],l=r*.213+green*.715+b*.072;
- if(l<5||l>251)continue;
- n++;sum+=l;sq+=l*l;color+=Math.max(r,green,b)-Math.min(r,green,b)
+ const l=Math.round(bytes[i]*.213+bytes[i+1]*.715+bytes[i+2]*.072);
+ if(l<=3||l>=252)continue;
+ hist[l]++;n++
  }
- if(n<100)return null;
- const avg=sum/n;
- return {light:clamp((123-avg)*.34,-22,28),contrast:clamp((57-Math.sqrt(Math.max(0,sq/n-avg*avg)))*.48,-9,23),saturation:clamp((52-color/n)*.24,-8,15)}
+ if(n<bytes.length*.05)return null;
+ function percentile(q){
+ let sum=0;
+ for(let j=0;j<256;j++){sum+=hist[j];if(sum>=n*q)return j}
+ return 255
+ }
+ const lo=percentile(.05),hi=percentile(.95),mid=percentile(.5);
+ if(hi-lo<16)return null;
+ return {lo,hi,mid}
+}
+function balance(samples){
+ const out={...neutral};
+ if(!samples.length)return out;
+ const median=key=>{
+ const v=samples.map(s=>s[key]).sort((a,b)=>a-b);
+ return (v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2
+ };
+ const mid=median('mid'),lo=median('lo'),hi=median('hi');
+ const spread=Math.max(...samples.map(s=>s.mid))-Math.min(...samples.map(s=>s.mid));
+ // Un mismo ajuste suave para todo el clip evita cambios bruscos entre tomas.
+ const strength=spread>85 ? .65 : spread>55 ? .82 : 1;
+ const exposure=mid<95?(95-mid)*.22:mid>162?(162-mid)*.16:0;
+ out.light=Math.round(clamp(exposure,-6,10)*strength*(hi<85 ? .35 : 1));
+ out.contrast=lo>16&&hi<235?Math.round(clamp((170-(hi-lo))*.13,0,9)*strength):0;
+ return out
+}
+let toneKey='',toneTable;
+function toneCurve(light,contrast){
+ const key=light+'|'+contrast;
+ if(toneKey!==key){
+ toneKey=key;toneTable=new Uint8ClampedArray(256);
+ for(let i=0;i<256;i++){
+ const x=i/255;
+ toneTable[i]=i+4*x*(1-x)*(light*1.75+(i-127.5)*contrast/100)
+ }
+ }
+ return toneTable
 }
 async function analyze(f){
  if(analyses.has(f))return analyses.get(f);
@@ -410,7 +461,7 @@ async function analyze(f){
  const samples=[];let v;
  try{
  v=await openClip(f);
- for(const pct of [.14,.5,.84]){
+ for(const pct of (v.duration<2?[.2,.5,.8]:[.06,.2,.35,.5,.65,.8,.94])){
  if(!photos.includes(f))break;
  await new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>reject(Error()),3500);
@@ -425,30 +476,40 @@ async function analyze(f){
  try{samples.push(measure(img))}finally{img.close()}
  }
  }finally{release(v)}
- const usable=samples.filter(Boolean),out={...neutral};
- for(const id of ['light','contrast','saturation'])if(usable.length)out[id]=Math.round(usable.reduce((sum,s)=>sum+s[id],0)/usable.length);
- out.sharp=usable.length?12:0;
+ const out=balance(samples.filter(Boolean));
  analyses.set(f,out);return out
  })();
  inFlight.set(f,task);
  try{return await task}finally{inFlight.delete(f)}
 }
+let compareTone=false;
+function setCompare(v){
+ compareTone=v;$('beforeTone').setAttribute('aria-pressed',v);
+ $('beforeTone').textContent=v?'Volver a la corrección':'Comparar sin corrección'
+}
+$('beforeTone').onclick=()=>{original=false;setCompare(!compareTone);draw()};
+$('strength').oninput=()=>{syncColor();editChanged()};
+for(const [id,k] of [['softTone',30],['normalTone',65],['fullTone',100]])$(id).onclick=()=>{$('strength').value=k;$('strength').oninput()};
 function editChanged(){
+ setCompare(false);
  original=false;$('report').textContent='';weightInfo();draw()
 }
 const colorInputs={};
 for(const [id,label,min,max] of [['light','Brillo',-60,60],['contrast','Contraste',-65,80],['saturation','Saturación',-100,100],['warmth','Temperatura',-50,50],['sharp','Nitidez',0,100]]){
  const row=document.createElement('label');row.className='line';row.textContent=label;
  const r=document.createElement('input'),out=document.createElement('output');
- Object.assign(r,{id,type:'range',min,max,value:0});row.append(r,out);$('colorTools').append(row);colorInputs[id]={r,out};
- r.oninput=()=>{if(automatic){videoEdit={...(analyses.get(photos[current])||neutral)};automatic=false}
+ Object.assign(r,{id,type:'range',min,max,step:1,value:0});row.append(r,out);$('colorTools').append(row);colorInputs[id]={r,out};
+ r.oninput=()=>{if(automatic){videoEdit=naturalSettings(photos[current]);automatic=false;setCompare(false)}
  videoEdit[id]=+r.value;syncColor();editChanged()}
 }
 function syncColor(){
- const f=photos[current],vals=automatic?(analyses.get(f)||neutral):videoEdit;
- for(const [id,{r,out}] of Object.entries(colorInputs)){r.value=vals[id];out.value=(vals[id]>0?'+':'')+vals[id]}
+ const f=photos[current],vals=automatic?naturalSettings(f):videoEdit;
+ for(const [id,{r,out}] of Object.entries(colorInputs)){r.step=automatic||!Number.isInteger(vals[id])?'0.1':'1';r.value=vals[id];out.value=(vals[id]>0?'+':'')+vals[id]}
  $('autoEdit').setAttribute('aria-pressed',automatic);$('manualEdit').setAttribute('aria-pressed',!automatic);
- $('autoInfo').textContent=automatic?(hasVideo()?(analyses.has(f)?'Corrección calculada para este video. Mové un control para afinarla en modo manual.':'Analizando luz y color…'):'Agregá un video para analizarlo.'): 'Ajustá los controles o elegí Automático para analizar cada video.'
+ $('naturalBox').hidden=!automatic;
+ $('strengthValue').value=$('strength').value+'%';
+ for(const [id,k] of [['softTone',30],['normalTone',65],['fullTone',100]])$(id).setAttribute('aria-pressed',+$('strength').value===k);
+ $('autoInfo').textContent=automatic?(hasVideo()?(analyses.has(f)?(vals.light||vals.contrast?'Ajuste de luz suave. Se conservan el color y la nitidez originales.':+$('strength').value===0?'Sin corrección.':'La imagen no necesita cambios de luz. Se conserva el original.'):'Analizando luz y color…'):'Agregá un video para analizarlo.'): 'Ajustá los controles o elegí Automático para analizar cada video.'
 }
 async function autoPreview(){
  syncColor();const f=photos[current];if(!automatic||!isVideo(f))return;
@@ -456,6 +517,7 @@ async function autoPreview(){
  catch{if(automatic&&f===photos[current])$('autoInfo').textContent='No se pudo analizar. Probá con los controles manuales.'}
 }
 function tabVideo(active){
+ setCompare(false);
  $('editing').hidden=!active;$('stamping').hidden=active;
  $('videoTab').setAttribute('aria-pressed',active);$('stampTab').setAttribute('aria-pressed',!active);
  if(active&&!hasVideo()&&photos.some(isVideo))show(photos.findIndex(isVideo));
@@ -463,7 +525,7 @@ function tabVideo(active){
 }
 $('videoTab').onclick=()=>tabVideo(true);$('stampTab').onclick=()=>tabVideo(false);
 $('autoEdit').onclick=()=>{automatic=true;editChanged();autoPreview()};
-$('manualEdit').onclick=()=>{if(automatic&&analyses.has(photos[current]))videoEdit={...analyses.get(photos[current])};automatic=false;syncColor();editChanged()};
+$('manualEdit').onclick=()=>{if(automatic&&analyses.has(photos[current]))videoEdit=naturalSettings(photos[current]);automatic=false;syncColor();editChanged()};
 function syncFormat(){
  for(const b of $('ratios').children)b.setAttribute('aria-pressed',b.dataset.shape===shape);
  $('fitTools').hidden=shape==='same';$('anchorBox').hidden=$('fit').value!=='crop';
@@ -474,12 +536,18 @@ function syncFormat(){
 for(const b of $('ratios').children)b.onclick=()=>{shape=b.dataset.shape;syncFormat()};
 for(const id of ['anchor','fit','useStamp','muteClip','videoQuality'])$(id).oninput=syncFormat;
 $('undoEdit').onclick=()=>{
- videoEdit={...neutral};automatic=false;shape='same';$('fit').value='blur';$('anchor').value=50;$('videoQuality').value='1';
+ $('strength').value=65;videoEdit={...neutral};automatic=false;shape='same';$('fit').value='blur';$('anchor').value=50;$('videoQuality').value='1';
  $('muteClip').checked=false;$('useStamp').checked=true;syncColor();syncFormat()
 };
 function correct(g,w,h,e){
  if(!e.light&&!e.contrast&&!e.warmth&&!e.saturation&&!e.sharp)return;
- const pixels=g.getImageData(0,0,w,h),d=pixels.data,contrast=1+e.contrast/100,offset=128*(1-contrast)+e.light*1.75,sat=e.saturation/100,sharp=e.sharp/180;
+ const light=e.natural?clamp(e.light,-10,10):0,soft=e.natural?clamp(e.contrast,-9,9):0;
+ const pixels=g.getImageData(0,0,w,h),d=pixels.data,contrast=1+(e.contrast-soft)/100,offset=128*(1-contrast)+(e.light-light)*1.75,sat=e.saturation/100,sharp=e.sharp/180;
+ if(light||soft){
+ const lut=toneCurve(light,soft);
+ for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
+ if(!e.warmth&&!sat&&!sharp&&contrast===1&&!offset){g.putImageData(pixels,0,0);return}
+ }
  const src=sharp?d.slice():d,stride=w*4;
  for(let i=0;i<d.length;i+=4){
  let r=src[i],green=src[i+1],b=src[i+2];
@@ -526,7 +594,7 @@ function paintVideo(g,s,w,h,e){
 function draw(){
  const s=source||sample,sw=s.videoWidth||s.width,sh=s.videoHeight||s.height;
  const vid=hasVideo()&&source,active=vid||!photos.length&&!$('editing').hidden;
- const e=editOptions(photos[current]);
+ const e=editOptions(photos[current]);if(compareTone&&automatic)Object.assign(e,neutral);
  const [tw,th]=targetSize(sw,sh,active&&!original?e.shape:'same'),k=Math.min(1,(active?1000:1800)/Math.max(tw,th));
  const w=Math.max(1,Math.round(tw*k)),h=Math.max(1,Math.round(th*k));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -549,7 +617,7 @@ function draw(){
  $('compare').textContent=original?'Ver edición':'Ver original'
 }
 function change(){original=false;save();draw()}
-$('compare').onclick=()=>{original=!original;draw()};
+$('compare').onclick=()=>{setCompare(false);original=!original;draw()};
 function coords(e){
  const b=canvas.getBoundingClientRect(),k=Math.min(b.width/canvas.width,b.height/canvas.height);
  return [(e.clientX-b.left-b.width/2)/k+canvas.width/2,(e.clientY-b.top-b.height/2)/k+canvas.height/2,k]
@@ -734,7 +802,7 @@ async function show(i){
  $('batchNav').hidden=photos.length<2
  $('prevFile').disabled=i===0;$('nextFile').disabled=i>=photos.length-1
  $('batchInfo').textContent=(i+1)+' de '+photos.length+' · '+mb(photos.reduce((s,f)=>s+f.size,0))+' en originales'
- previewJob?.abort();previewJob=new AbortController();const previewSignal=previewJob.signal;stopPreview();const id=++token;current=i;original=false;source=null;
+ setCompare(false);previewJob?.abort();previewJob=new AbortController();const previewSignal=previewJob.signal;stopPreview();const id=++token;current=i;original=false;source=null;
  const f=photos[i];weightInfo();
  document.querySelector('.grid').classList.toggle('hasClip',isVideo(f));
  if(isVideo(f)&&photos.length===1)tabVideo(true);
@@ -841,6 +909,12 @@ function videoGraph(e,w,h){
  else if(e.fit==='black')graph+='scale='+size+':force_original_aspect_ratio=decrease';
  else graph+='split=2[b0][f0];[b0]scale='+size+':force_original_aspect_ratio=increase,crop='+size+',boxblur=10:2,eq=brightness=-0.08[bg];[f0]scale='+size+':force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2';
  graph+=',setsar=1';
+ if(e.natural&&(e.light||e.contrast)){
+ const light=clamp(e.light,-10,10),soft=clamp(e.contrast,-9,9);
+ const expr='val+4*(val/255)*(1-val/255)*('+light*1.75+'+(val-127.5)*'+soft/100+')+0.5';
+ graph+=',lutrgb=r='+expr+':g='+expr+':b='+expr;
+ e={...e,light:e.light-light,contrast:e.contrast-soft}
+ }
  if(e.light||e.contrast||e.saturation)graph+=',eq=brightness='+e.light/145+':contrast='+(1+e.contrast/100)+':saturation='+(1+e.saturation/100);
  if(e.warmth)graph+=',colorbalance=rm='+e.warmth/200+':bm='+(-e.warmth/200);
  if(e.sharp)graph+=',unsharp=5:5:'+e.sharp/80;
@@ -995,6 +1069,7 @@ async function render(f,a,format,budget){
 }
 async function exportPhotos(batch,folder=false){
  if(busy||!photos.length)return;
+ if(compareTone){setCompare(false);draw()}
  if(($('useStamp').checked||(batch?photos.some(f=>!isVideo(f)):!hasVideo()))&&((!t.title.trim()&&!t.sub.trim())||!t.opacity))return say('Agregá texto y aumentá la opacidad para descargar.');
  if($('profile').value!=='original'&&!$('limit').reportValidity())return;
  const max=bytesLimit(),results=[];
