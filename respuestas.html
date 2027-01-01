@@ -1,4 +1,13 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title><style>
+#answers #fastTopics,#answers #quickEmoji{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:8px 0;max-width:100%}
+#answers #fastTopics{flex-wrap:wrap}
+#answers #fastTopics button,#answers #quickEmoji button{background:#eef4fb;border:1px solid #d5e2ef;color:#133753;border-radius:12px;flex:none;padding:8px 10px;font-weight:650;font-size:13px;min-height:40px}
+#answers #quickEmoji button{font-size:19px;background:white;width:42px;padding:5px}
+#answers #fastTopics button:hover,#answers #quickEmoji button:hover{background:#daf4ee;border-color:#79beac}
+#answers #replyCount{color:#46627d;font-size:12px}
+#answers #topics button{min-height:43px;line-height:1.28}
+#answers #topics{margin-top:6px}
+</style><style>
 #destinationCard{margin:12px 0;padding:14px;border:1px solid #cfe4e4;background:#f1faf8;border-radius:15px;display:grid;gap:9px;grid-column:1/-1}
 #destinationCard[hidden],#missingBox[hidden]{display:none!important}
 #destinationCard strong{font-size:14px;color:#075e53}
@@ -91,8 +100,8 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <small id="questionState" role="status"></small></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
-<section id="answers"><h2><b>02</b>Mensaje al cliente</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Favoritas</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
-<div id="topics"></div><div class="row" style="flex-wrap:wrap;align-items:center"><small id="current"></small><button id="pinReply" type="button" style="margin-left:auto;background:#eef4fc;color:#15375d;border:1px solid #d4e2f1;border-radius:10px;min-height:40px;padding:7px 12px"></button></div>
+<section id="answers"><h2><b>02</b>Mensaje al cliente</h2><div class="row"><input id="findText" type="search" placeholder="Buscar palabra, frase o emoji…" title="Ctrl + K para buscar · Enter para elegir" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Favoritas</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
+<div id="fastTopics" aria-label="Atajos de respuestas"></div><small id="replyCount" role="status"></small><div id="topics"></div><div class="row" style="flex-wrap:wrap;align-items:center"><small id="current"></small><button id="pinReply" type="button" style="margin-left:auto;background:#eef4fc;color:#15375d;border:1px solid #d4e2f1;border-radius:10px;min-height:40px;padding:7px 12px"></button></div>
 <div id="tmPanel" hidden>
 <strong id="tmHeading">Tigo Money</strong>
 <div class="row">
@@ -106,7 +115,7 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <div id="bankBox" hidden><label for="account">Datos para compartir</label><select id="account"></select><small id="bankStatus" role="status"></small><button id="reloadBanks">Actualizar cuentas</button></div>
 <label id="greetBox"><span>Incluir saludos<small>Solo para el primer mensaje.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
 <label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlaces de productos</label>
-<textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
+<div id="quickEmoji" role="group" aria-label="Insertar emoji en la respuesta"></div><textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
 <div id="editHint"><small><span id="charCount"></span> · Mensaje editable</small><button id="undoReply" type="button" hidden>Recuperar edición</button></div><div id="notice" role="status"></div>
 <div id="actions" class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
 <small><a href="#pedido">↑ Volver al pedido</a></small>
@@ -133,6 +142,105 @@ for(const [group,title,t] of [
  ['Envíos','Confirmar recepción','¿Recibió el pedido completo y en buen estado? Si hace falta algo, escríbame por aquí para revisarlo.'],
  ['Atención','Foto del producto','¿Qué detalle le gustaría ver en la foto? Puedo revisar el conector, el tamaño o el empaque.']
 ]){topics.push(title);groups.push(group);templates.push([group,title,t])}
+const extraStart=topics.length,extraReplies=[
+ [
+  "Envíos",
+  "Punto en la CA-5",
+  "🛣️ ¿En qué parte de la CA-5 sería la entrega? ¿Me comparte una referencia cercana o la ubicación por WhatsApp para revisar la ruta?",
+  "ca5 carretera pepsi desvio conejo kilometro"
+ ],
+ [
+  "Envíos",
+  "Entrega hoy",
+  "🛵 ¿Hasta qué hora puede recibir el pedido hoy? Voy a revisar la ruta y le confirmo si podemos entregárselo a tiempo.",
+  "hoy mismo horario entrega urgente ca5 comayagua puede hacer"
+ ],
+ [
+  "Envíos",
+  "Costo del domicilio",
+  "🛵 El costo del domicilio depende de la zona. ¿Me indica el barrio o la colonia y un punto de referencia para darle el precio exacto?",
+  "cuanto cobran vale delivery tarifa barrio abajo cual costo envio"
+ ],
+ [
+  "Envíos",
+  "Horario para recibir",
+  "🕒 ¿En qué horario le queda mejor recibir el pedido? Si hay alguna hora en la que no pueda atender, me avisa para tomarlo en cuenta.",
+  "hasta que hora estara ahi mediodia"
+ ],
+ [
+  "Envíos",
+  "Confirmar el punto",
+  "📍 ¿Me confirma de qué lado de la carretera queda y qué negocio o rótulo se ve desde la entrada?",
+  "pepsi desvio conejo referencia carretera ca5"
+ ],
+ [
+  "Ventas",
+  "Pares de dedales",
+  "🎮 ¿Cuántos pares de dedales necesita? Así le calculo el total.",
+  "par cantidad dedos cuantos"
+ ],
+ [
+  "Ventas",
+  "Elegir modelo",
+  "🎮 ¿Para qué modelo de celular lo necesita? Así le ayudo a elegir una opción compatible.",
+  "telefono dispositivo android iphone"
+ ],
+ [
+  "Atención",
+  "Disculpa por la demora",
+  "🙏 Disculpe la demora en responder. Gracias por esperar. Con gusto le ayudo con su consulta.",
+  "perdon tarde atraso disculpas"
+ ],
+ [
+  "Envíos",
+  "Retiro y horario",
+  "🏪 Puede retirar su pedido en nuestra tienda en Comayagua sin pagar envío. ¿Qué día y a qué hora le gustaría pasar?",
+  "recoger recogerlo pasar local"
+ ],
+ [
+  "Envíos",
+  "Aviso antes de salir",
+  "🛵 ¿Le parece bien que le escriba antes de salir para confirmar que puede recibir el pedido?",
+  "avisar salir ruta"
+ ],
+ [
+  "Envíos",
+  "Encomienda a Siguatepeque",
+  "🚌 Para Siguatepeque podemos revisar la opción de encomienda en bus o por empresa de envíos. ¿Cuál prefiere para consultarle el costo y el horario?",
+  "siguatepeque sigua etul terminal"
+ ],
+ [
+  "Ventas",
+  "Foto del modelo",
+  "📸 ¿Me envía una foto del producto que vio en la publicación? Así reviso el modelo, el precio y la disponibilidad.",
+  "marketplace captura foto enlace"
+ ],
+ [
+  "Ventas",
+  "Otra opción disponible",
+  "🔎 ¿Le gustaría que le muestre opciones similares? Si me indica su presupuesto, puedo buscarle una alternativa.",
+  "agotado reemplazo economico"
+ ],
+ [
+  "Pagos",
+  "Confirmar comprobante",
+  "🧾 ¿Me comparte el comprobante con el monto y la fecha visibles? Le aviso en cuanto confirme el pago.",
+  "voucher recibo deposito transferencia"
+ ],
+ [
+  "Atención",
+  "Confirmar dirección",
+  "📍 ¿Me comparte un punto de referencia cerca de la dirección de entrega? Puede ser una farmacia, un negocio o el color del portón.",
+  "referencias casa centro salud"
+ ],
+ [
+  "Envíos",
+  "Destino del cliente",
+  "📦 ¿Me indica el departamento y el municipio donde recibiría su pedido?",
+  "donde vive colonia barrio municipio departamento ubicacion cliente"
+ ]
+]
+for(const [g,t,v] of extraReplies){topics.push(t);groups.push(g);templates.push([g,t,v])}
 const isCity=()=>val('zone')==='city'&&['local','pickup'].includes(val('mode'))
 const localPayment=amount=>'Pagar al Recibir: '+money(amount)+'\n(Puede pagar vía depósito/transferencia)'
 const quickIndex=new WeakMap()
@@ -144,19 +252,51 @@ el('pinReply').onclick=()=>{
  try{localStorage.setItem('gcReplyPins1',JSON.stringify([...pins]))}catch{}
  menu()
 }
+const replyIcons=['✅','💰','📦','💳','🚚','📍','🔢','🛍️','🎮','👋','💬','🙏','📱','🔎','🏦']
+const tags=['stock existencia tienen hay disponible unidades','cuanto vale costo cuesta precio lempiras','envio domicilio delivery envios entregan','formas pago transferencia efectivo','contra entrega contraentrega cod pagar al recibir','ubicacion donde estan ubicados direccion local tienda como llegar mapa regis piedras bonitas comayagua farmacia','cantidad cuantos pares','datos pedido encargar comprar','catalogo tienda web pagina productos','hola saludo buenos dias','seguimiento','gracias','modelo compatible','alternativa presupuesto','banco cuentas deposito']
+const iconFor=i=>replyIcons[i]||extraReplies[i-extraStart]?.[2].split(' ')[0]||({Ventas:'🛍️',Atención:'💬',Envíos:'📦',Pagos:'💳'})[groups[i]]||'💬'
+const queryText=x=>norm(x).replace(/ca[\s-]*5/g,'ca5').replace(/[¿?¡!.,;:/_-]/g,' ').replace(/\s+/g,' ').trim()
 function menu(){
  const term=norm(val('findText')),group=val('group'),box=el('topics')
  box.replaceChildren()
  const ids=term||group!=='Frecuentes'?topics.map((_,i)=>i):[0,1,2,3,14,18,8,42,usualEnd-4,usualEnd-3,usualEnd-2,usualEnd-1,4,usualEnd,usualEnd+1,usualEnd+2]
  if(!term&&group==='Frecuentes')ids.unshift(...topics.map((_,i)=>i).filter(i=>pins.has(topics[i])&&!ids.includes(i)))
  if(!term)ids.sort((a,b)=>Number(pins.has(topics[b]))-Number(pins.has(topics[a])))
+ const words=queryText(term).split(' ').filter(w=>w&&!/^(el|la|las|los|en|de|del|un|una|que|por|a|me|y|para|se|es|al|estoy|puede|hacer|pero|buen|dia|y|seria|son|su|favor)$/.test(w))
+ const results=[]
  for(const i of ids){
- if(term?!norm([topics[i],groups[i],templates[i-14]?.[2],i===14?'cuentas bancos billeteras transferencia depósito':''].join(' ')).includes(term):group==='Favoritas'?!pins.has(topics[i]):group!=='Frecuentes'&&groups[i]!==group)continue
- let b=button('topics',(pins.has(topics[i])?'★ ':'')+topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
+ const fav=pins.has(topics[i])
+ if(!term){
+ 
+ if(group==='Favoritas'?!fav:group!=='Frecuentes'&&groups[i]!==group)continue
+ }
+ const title=queryText(topics[i]),keys=queryText([tags[i],extraReplies[i-extraStart]?.[3],iconFor(i)].join(' '))
+ const body=queryText([groups[i],templates[i-14]?.[2]].join(' '))
+ const match=words.map(w=>title.includes(w)?8:keys.includes(w)?5:body.includes(w)?1:0)
+ if(match.includes(0))continue
+ results.push({i,score:match.reduce((a,b)=>a+b,0)+(fav?1:0)})
+ }
+ if(term)results.sort((a,b)=>b.score-a.score)
+ el('replyCount').textContent=results.length+(results.length===1?' respuesta':' respuestas')+(term?' · Todos los temas':'')
+ box.scrollTop=0
+ for(const {i} of results){
+ let b=button('topics',(pins.has(topics[i])?'★ ':'')+iconFor(i)+' '+topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
  b.dataset.id=i
  }
  if(!box.children.length)box.textContent=!term&&group==='Favoritas'?'Elegí una respuesta en Frecuentes y tocá Guardar favorita.':'Sin resultados. Probá otra palabra.'
  highlight()
+}
+for(const [label,term] of [['📍 Tienda','donde estan ubicados'],['🛵 Hoy','entrega hoy'],['🛣️ CA-5','ca5'],['🎮 Pares','pares dedales'],['🏦 Bancos','bancos'],['🙏 Demora','demora'],['✕ Limpiar','']]){
+ button('fastTopics',label,()=>{el('findText').value=term;el('group').value='Frecuentes';el('findText').oninput();if(!term)el('findText').focus();else el('topics').querySelector('button')?.click()})
+}
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+ e.preventDefault();el('findText').focus();el('findText').select()
+ }
+})
+el('findText').onkeydown=e=>{
+ if(e.key==='Enter'){e.preventDefault();el('topics').querySelector('button')?.click()}
+ if(e.key==='Escape'){e.preventDefault();el('findText').value='';menu()}
 }
 function highlight(){
  const pinned=pins.has(topics[topic])
@@ -441,7 +581,7 @@ function tmUpdate(){
 el('tmPrice').oninput=()=>{tmManual=true;render()}
 el('tmRestore').onclick=()=>{tmManual=false;render()}
 function askDestination(){
- if(!val('zone'))return '📍 ¿Dónde le gustaría recibir su pedido?\n\nEn la ciudad de Comayagua, ¿me indica su barrio o colonia?\nSi es fuera de la ciudad, ¿me comparte el departamento y el municipio? Así le confirmo las opciones de envío.'
+ if(!val('zone'))return '📍 ¿Dónde le gustaría recibir su pedido?\n\n🛵 En la ciudad de Comayagua, ¿me indica su barrio o colonia?\n📦 Si es fuera de la ciudad, ¿me comparte el departamento y el municipio? Así le confirmo las opciones de envío.'
  if(val('mode')==='pickup')return ''
  if(val('zone')==='city')return area?'':'📍 ¿En qué barrio o colonia de Comayagua recibiría su pedido? Así le confirmo el costo del domicilio.'
  return ({both:'📍 ¿Me indica el departamento y el municipio donde recibiría su pedido? Así le confirmo las opciones de envío.',town:'📍 ¿En qué municipio de ese departamento recibiría su pedido?',dept:'📍 ¿A qué departamento pertenece ese municipio?',done:''})[val('missing')]
@@ -463,6 +603,8 @@ function message(){
  if(topic===14)return bankMessage()
  if(topic>14){
   const [,title,body]=templates[topic-14],q=askDestination(),extra=q?'\n\n'+q:''
+  if(title==='Destino del cliente')return q||(val('mode')==='pickup'?'🏪 ¿A qué hora le gustaría pasar por la tienda?':'🕒 ¿A qué hora puede recibir su pedido?')
+  if(title==='Costo del domicilio'&&area)return '🛵 '+(includesDelivery()?'El domicilio a '+area.name+' es gratis.':'El domicilio a '+area.name+' cuesta '+money(area.price)+'.')
   if(title==='Tiempo de entrega')return '¿Para qué fecha necesita su pedido? Así puedo revisar las opciones de entrega.'+extra
   if(title==='Cotización')return '¿Me comparte los productos y las cantidades que necesita? Le preparo una cotización.'+extra
   if(title==='Confirmar pedido')return '¿Me confirma el producto y la cantidad para revisar el total?'+extra
@@ -479,7 +621,7 @@ function message(){
  const ask=askDestination(),tail=ask?'\n\n'+ask:''
  if(!mode&&topic===2)return 'Sí, hacemos envíos a toda Honduras. 📦'+tail
  if(!p&&topic===1)return '¿De qué producto le gustaría saber el precio? Puede enviarme el nombre o una foto.'
- if(!p&&topic===0&&!mode)return '¿Qué producto le interesa? Puede enviarme una foto o el nombre para revisar si lo tenemos disponible.'+tail
+ if(!p&&topic===0&&!mode)return '🎮 ¿Qué producto le interesa?\n📸 Puede enviarme una foto o el nombre para revisar la disponibilidad.'+tail
  if(!p&&['pickup','local'].includes(val('mode'))&&[3,4].includes(topic))return 'Puede pagar en efectivo, por transferencia o depósito, sin comisión. ¿Qué producto le interesa?'
  if(!p&&topic===3)return '¿Qué producto le interesa? Con ese dato y el destino le confirmo las formas de pago.'+tail
  if(!p&&topic===4)return '¿Qué producto desea comprar? Así reviso si admite pago al recibir.'+tail
@@ -491,7 +633,7 @@ function message(){
  const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
  if(!mode&&[2,3,4,7].includes(topic))return ask
  if((!p&&mode==='local'&&topic===0)||(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area))))return info
- if(topic===5)return mode==='pickup'?'📍 Puede retirar su pedido en nuestra tienda en Comayagua. ¿A qué hora le gustaría pasar?':'Nuestra tienda está en la ciudad de Comayagua.'+(ask?tail:'\n\n'+info)
+ if(topic===5)return '📍 Estamos en la colonia Piedras Bonitas, Comayagua, contiguo a Farmacia Regis.\n\n🏪 Quedamos a un costado de la Clínica de Licores, cerca del Mercadito Los Almendros y casi enfrente de Baleadas Los Almendros.'
  if(topic===6&&order.length>1)return '¿Cuántos de cada modelo le gustaría pedir?'
  if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan? Así le calculo el total con envío. 📦'
  if(topic===7&&mode==='bus')return ask||'¿Me confirma el nombre y teléfono de quien recibirá la encomienda y la terminal de destino?'
@@ -571,7 +713,7 @@ function render(){
  dirty=false;highlight()
  const tm=tmUpdate()
  let t=tm!==undefined?tm:message()
- if(t&&p&&el('link').checked&&topic<8)t+='\n\n'+order.map(r=>new URL('./?producto='+encodeURIComponent(r.p.id),location.href)).join('\n')
+ if(t&&p&&el('link').checked&&topic<8&&topic!==5)t+='\n\n'+order.map(r=>new URL('./?producto='+encodeURIComponent(r.p.id),location.href)).join('\n')
  el('reply').value=withGreeting(t);el('notice').textContent=t||topic===14||topic===18||topic===3?'':p?'Usá una cantidad de 1 a 99.':'Elegí un producto o escribí tu mensaje.'
  refresh()
 }
@@ -579,6 +721,12 @@ async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').t
 el('copy').onclick=async()=>{const t=val('reply');if(await copy(t)&&t===val('reply'))used()}
 el('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener');used()}
 el('reply').oninput=()=>{dirty=true;refresh()}
+for(const emoji of ['😊','👋','🎮','✅','📍','🛵','📦','💰','💳','🕒','📸','🙏','🔥','🤝','👍','🚚','🛍️','❤️']){
+ const b=button('quickEmoji',emoji,()=>{
+ const a=el('reply');a.focus({preventScroll:true});a.setRangeText(emoji,a.selectionStart,a.selectionEnd,'end');a.oninput()
+ })
+ b.setAttribute('aria-label','Insertar '+emoji)
+}
 let delayed
 el('search').oninput=()=>{waitingId='';clearTimeout(delayed);delayed=setTimeout(list,95)}
 el('budget').oninput=el('priority').onchange=()=>{waitingId='';list()}
