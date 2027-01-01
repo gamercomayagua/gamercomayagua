@@ -1,4 +1,11 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title><style>
+#destinationCard{margin:12px 0;padding:14px;border:1px solid #cfe4e4;background:#f1faf8;border-radius:15px;display:grid;gap:9px;grid-column:1/-1}
+#destinationCard[hidden],#missingBox[hidden]{display:none!important}
+#destinationCard strong{font-size:14px;color:#075e53}
+#destinationCard p{margin:0;white-space:pre-line;font-size:14px;line-height:1.45;color:#183b45}
+#destinationCard button{background:#08685b;color:white;border:none;border-radius:11px;min-height:44px;width:100%;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#destinationCard select{width:100%;min-width:0;font-size:16px}
+</style>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3f9;color:#142641;font:15px system-ui}header{background:#101e36;color:white;padding:15px}header div,main{max-width:980px;margin:auto}header div,.row,.item{display:flex;align-items:center;gap:10px}header img{border-radius:13px}header button{margin-left:auto}small{display:block;color:#566883;font-size:13px;margin-top:4px}header small{color:#add6ff}main{display:grid;grid-template-columns:1fr 1.13fr;gap:16px;padding:16px}section{background:white;border:1px solid #dde4ee;border-radius:19px;padding:18px;min-width:0;align-self:start}h2{font-size:18px;margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #d6dfec;padding:11px;background:white;min-width:0}button{font-weight:600;cursor:pointer;background:#f1f5fb;border-color:transparent;color:#203958}button:hover{border-color:#3860ef}button.active,.primary{background:#284fe2;color:white}input,select,textarea{width:100%}textarea{resize:vertical;line-height:1.5;background:#f5f8ff}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}.row>*{flex:1}.item{text-align:left;width:100%;margin:5px 0;background:white;border-color:#e3eaf3;overflow-wrap:anywhere}.item img{object-fit:contain;border-radius:8px}.item b{color:#224ec4}#results{max-height:380px;overflow:auto}#topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#topics button{font-size:14px;padding:9px}#wa{background:#087458;color:white}#notice{color:#126044;min-height:22px;margin:6px 0}#chosen .item{background:#edf4ff}#parts button{text-align:left;width:100%;margin:4px 0;font-weight:400}summary{cursor:pointer;margin:10px 0}button:disabled{opacity:.5}iframe{position:absolute;width:1px;height:1px;border:none;left:-100px}@media(max-width:710px){main{display:block;padding:10px}section{padding:14px;margin-bottom:10px}#results{max-height:220px}input,textarea,select{font-size:16px}}
 main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-columns:1fr 1fr;gap:9px}#topics button,#extra button{padding:12px 5px;font-size:14px}#reply{background:#f0f9f5;border:1px solid #c7e5da;line-height:1.55;font-size:16px;padding:15px}details{border-top:1px solid #e5eaf1;margin-top:15px;padding:4px 0}summary{font-weight:600;color:#34578a}#notice:empty{display:none}#notice+.row{margin:16px 0 10px}label{margin-top:18px}#results:empty,#chosen:empty{display:none}#localBox #areas{margin-top:10px}#hint:empty{display:none}#more{margin:0}#status{margin:8px 0} @media(max-width:710px){section{padding:16px;margin-bottom:16px}main{padding:12px}#topics button{font-size:14px}}
@@ -66,7 +73,7 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <div id="shortcuts"><button data-query="Audífonos">Audífonos</button><button data-query="Mouse">Mouse</button><button data-query="Teclado">Teclados</button><button data-query="Dedales">Dedales</button><button data-query="Cargador">Cargadores</button><button data-query="Parlante">Parlantes</button><button data-query="Micrófono">Micrófonos</button><button data-query="Cable">Cables</button></div><div class="row"><input type="number" id="budget" min="1" inputmode="numeric" placeholder="Máximo (L)" aria-label="Precio máximo en lempiras"><select id="priority" aria-label="Orden de resultados"><option value="">Relevancia</option><option value="cheap">Menor precio</option><option value="stock">Más unidades</option></select></div><div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
 <small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
 <label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
-<label for="zone">¿Dónde vive el cliente?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
+<label for="zone">¿Dónde se entrega el pedido?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
 <div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
 <div id="localBox" hidden>
 <label for="area">Barrio, colonia o destino</label>
@@ -76,6 +83,12 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <details id="manual"><summary>¿Falta una zona? Ingresar tarifa</summary>
 <small>Escribí el nombre completo arriba y usá solo un precio confirmado para este chat.</small>
 <div class="row"><input id="cost" type="number" min="0" step="1" placeholder="Lempiras" aria-label="Tarifa manual"><button id="useCost">Aplicar</button></div></details></div>
+<div id="destinationCard" hidden>
+<strong>Destino del pedido</strong>
+<label id="missingBox" hidden>¿Qué falta confirmar?<select id="missing"><option value="both">Departamento y municipio</option><option value="town">Solo municipio</option><option value="dept">Solo departamento</option><option value="done">Destino confirmado</option></select></label>
+<p id="question" aria-live="polite"></p>
+<button type="button" id="copyQuestion">Copiar solo la pregunta</button>
+<small id="questionState" role="status"></small></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
 <section id="answers"><h2><b>02</b>Mensaje al cliente</h2><div class="row"><input id="findText" type="search" placeholder="Buscar respuesta…" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
@@ -420,6 +433,7 @@ function clearArea(){
  else render()
 }
 function destination(){
+ el('missing').value='both'
  let z=val('zone'),city=z==='city'
  el('delivery').hidden=!z
  el('mode').replaceChildren(...(!z?[['','']]:city?[['local','Domicilio según la zona'],['pickup','Retiro en tienda']]:[['national','Nacional · L 110'],['bus','Bus · Encomienda por cotizar']]).map(([v,t])=>new Option(t,v)))
@@ -493,33 +507,62 @@ function tmUpdate(){
 }
 el('tmPrice').oninput=()=>{tmManual=true;render()}
 el('tmRestore').onclick=()=>{tmManual=false;render()}
+function askDestination(){
+ if(!val('zone'))return '📍 ¿Dónde le gustaría recibir su pedido?\n\nEn la ciudad de Comayagua, ¿me indica su barrio o colonia?\nSi es fuera de la ciudad, ¿me comparte el departamento y el municipio? Así le confirmo las opciones de envío.'
+ if(val('mode')==='pickup')return ''
+ if(val('zone')==='city')return area?'':'📍 ¿En qué barrio o colonia de Comayagua recibiría su pedido? Así le confirmo el costo del domicilio.'
+ return ({both:'📍 ¿Me indica el departamento y el municipio donde recibiría su pedido? Así le confirmo las opciones de envío.',town:'📍 ¿En qué municipio de ese departamento recibiría su pedido?',dept:'📍 ¿A qué departamento pertenece ese municipio?',done:''})[val('missing')]
+}
+function showDestination(){
+ const ask=askDestination(),away=val('zone')==='away'
+ el('destinationCard').hidden=!ask&&!away
+ el('missingBox').hidden=!away
+ el('question').textContent=ask||'Destino confirmado. Podés continuar con la cotización.'
+ el('copyQuestion').hidden=!ask
+ el('questionState').textContent=''
+}
+el('missing').onchange=render
+el('copyQuestion').onclick=async()=>{
+ const q=askDestination()
+ if(q&&await copy(q)){el('notice').textContent='';el('questionState').textContent='✓ Pregunta copiada sin saludo ni precio.'}
+}
 function message(){
  if(topic===14)return bankMessage()
- if(topic>14)return templates[topic-14][2]
+ if(topic>14){
+  const [,title,body]=templates[topic-14],q=askDestination(),extra=q?'\n\n'+q:''
+  if(title==='Tiempo de entrega')return '¿Para qué fecha necesita su pedido? Así puedo revisar las opciones de entrega.'+extra
+  if(title==='Cotización')return '¿Me comparte los productos y las cantidades que necesita? Le preparo una cotización.'+extra
+  if(title==='Confirmar pedido')return '¿Me confirma el producto y la cantidad para revisar el total?'+extra
+  if(title==='Envío nacional'&&val('zone')==='away')return body.split(' ¿')[0]+extra
+  if(title==='Domicilio'&&val('mode')==='local'&&area)return '🛵 '+(includesDelivery()?'El domicilio a '+area.name+' es gratis.':'El domicilio a '+area.name+' cuesta '+money(area.price)+'.')
+  return body
+ }
  let n=order[0]?.qty,mode=val('mode'),pair=p&&/dedal|\bpar\b/i.test(p.name),unit=pair?'par':'unidad'
  if(topic===9)return '¡Gracias por escribir a Gamer Comayagua! 🎮 ¿Qué producto está buscando?'
  if(topic===10)return p?'¿Le quedó alguna duda sobre '+p.name+'? Con gusto le ayudo.':'¿Le gustaría que revisemos alguna otra opción?'
  if(topic===11)return '¡Gracias por su compra! 🎮 Si tiene alguna duda al recibir su pedido, puede escribirnos por aquí.'
  if(topic===12)return '¿Me comparte la marca y el modelo exacto de su equipo? Así reviso si '+(p?p.name:'el producto')+' es compatible.'
  if(topic===13)return '¿Qué presupuesto tiene en mente? Así puedo mostrarle opciones que se ajusten a lo que busca.'
- if(!mode&&topic===2)return 'Sí, hacemos envíos a toda Honduras. 📦 El envío nacional cuesta L 110. En la ciudad de Comayagua, el domicilio depende de la zona.\n\n¿A qué municipio sería la entrega?'
+ const ask=askDestination(),tail=ask?'\n\n'+ask:''
+ if(!mode&&topic===2)return 'Sí, hacemos envíos a toda Honduras. 📦'+tail
  if(!p&&topic===1)return '¿De qué producto le gustaría saber el precio? Puede enviarme el nombre o una foto.'
- if(!p&&topic===0&&!mode)return '¿Qué producto le interesa? Puede enviarme una foto o el nombre para revisar si lo tenemos disponible.'
+ if(!p&&topic===0&&!mode)return '¿Qué producto le interesa? Puede enviarme una foto o el nombre para revisar si lo tenemos disponible.'+tail
  if(!p&&['pickup','local'].includes(val('mode'))&&[3,4].includes(topic))return 'Puede pagar en efectivo, por transferencia o depósito, sin comisión. ¿Qué producto le interesa?'
- if(!p&&topic===3)return 'Puede pagar por depósito, transferencia o Tigo Money. El pago al recibir depende del producto y el destino. ¿Qué producto le interesa y dónde lo recibiría?'
- if(!p&&topic===4)return 'Para confirmar si puede pagar al recibir, ¿me indica qué producto desea y en qué municipio lo recibiría?'
+ if(!p&&topic===3)return '¿Qué producto le interesa? Con ese dato y el destino le confirmo las formas de pago.'+tail
+ if(!p&&topic===4)return '¿Qué producto desea comprar? Así reviso si admite pago al recibir.'+tail
  if(topic===7&&mode==='pickup')return '¿A nombre de quién dejamos el pedido y a qué hora le gustaría pasar por la tienda?'
- const ask='📍 ¿La entrega sería en la ciudad de Comayagua o en otro municipio?'
- const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':'🛵 ¿En qué barrio o colonia vive para calcularle el domicilio?'
- const national='📦 Envío nacional: L 110\nPor FORZA, C807 o Cargo Expreso.'
- const bus='🚌 Podemos enviarlo por encomienda en bus. El costo y la hora de entrega dependen de la ruta. ¿A qué destino sería para consultar la tarifa y las salidas?'
+
+ const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':ask
+ const national='📦 Envío nacional: L 110\nPor FORZA, C807 o Cargo Expreso.'+tail
+ const bus='🚌 Podemos enviarlo por encomienda en bus. El costo y la hora de entrega dependen de la ruta. '+tail
  const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
  if(!mode&&[2,3,4,7].includes(topic))return ask
  if((!p&&mode==='local'&&topic===0)||(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area))))return info
- if(topic===5)return 'Estamos en Comayagua. 📍\nHacemos envíos a toda Honduras. ¿En qué municipio se encuentra?'
+ if(topic===5)return mode==='pickup'?'📍 Puede retirar su pedido en nuestra tienda en Comayagua. ¿A qué hora le gustaría pasar?':'Nuestra tienda está en la ciudad de Comayagua.'+(ask?tail:'\n\n'+info)
  if(topic===6&&order.length>1)return '¿Cuántos de cada modelo le gustaría pedir?'
  if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan? Así le calculo el total con envío. 📦'
- if(topic===7)return 'Para preparar su pedido, ¿me comparte su nombre completo, teléfono, municipio, departamento y dirección con una referencia?'
+ if(topic===7&&mode==='bus')return ask||'¿Me confirma el nombre y teléfono de quien recibirá la encomienda y la terminal de destino?'
+ if(topic===7)return ask||'Para preparar su pedido, ¿me comparte su nombre completo, teléfono y dirección exacta con un punto de referencia?'
  if(topic===8)return 'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
  if(!p&&topic===0)return mode?info:''
  if(!p||!valid())return ''
@@ -542,8 +585,8 @@ function message(){
   text+=order.map(({p:x,qty:k})=>x.name+'\n'+k+(pairs(x)?(k===1?' par':' pares'):(k===1?' unidad':' unidades'))+' × '+money(x.price)+' = '+money(k*x.price)).join('\n\n')
   text+='\n\n💰 Subtotal: '+money(q.subtotal)
  }else text+=p.name+'\n💰 '+money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')
- if(topic===1&&!isCity())return text
- text+='\n\n'+(combined.freeShipping&&(area||mode==='national')?(area?'🛵 Domicilio a '+area.name+' sin costo.':'📦 Envío nacional sin costo.'):info)
+ if(topic===1&&!isCity())return text+tail
+ text+='\n\n'+(combined.freeShipping&&(area||mode==='national')?(area?'🛵 Domicilio a '+area.name+' sin costo.':'📦 Envío nacional sin costo.'+tail):info)
  if(!area&&mode!=='national'&&mode!=='pickup')return text
  if(q.localPay){
   return text+'\n\n'+(ok?'Total':'Total estimado')+': '+money(q.base)+'\nEfectivo / Transferencia / Depósito · Sin comisión'+(ok?'':'\nEspere la confirmación de existencias antes de pagar.')
@@ -589,6 +632,7 @@ window.addEventListener('message',e=>{
  }
 })
 function render(){
+ showDestination()
  if(dirty&&val('reply')){lastEdit=el('reply').value;el('undoReply').hidden=false}
  el('hint').textContent=({local:area?'Tarifa seleccionada para este chat.':'Pedí el barrio o la colonia para cotizar.',bus:'Confirmá tarifa y salida con la empresa de bus.',national:'FORZA · C807 · Cargo Expreso',pickup:'Sin costo de envío.'})[val('mode')]||''
  dirty=false;highlight()
