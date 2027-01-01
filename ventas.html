@@ -1,4 +1,24 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title><style>
+body #answers #actions{position:static;display:grid;grid-template-columns:1fr 1fr;gap:9px;background:transparent;padding:8px 0 12px}
+#answers #actions button{min-width:0;width:100%;border-radius:13px;font-size:15px;padding:10px 4px}
+#customerQs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 16px}
+#customerQs button{display:flex;align-items:center;gap:7px;background:#f7f9fc;border:1px solid #dbe4ef;border-radius:12px;font-size:14px;line-height:1.25;font-weight:650;text-align:left;color:#18334e;min-height:52px;padding:9px;overflow-wrap:anywhere}
+#customerQs button span{font-size:18px}
+#customerQs button[aria-pressed=true]{color:white;background:#143654;border-color:#143654}
+#customerQs button:hover{border-color:#0e9275}
+#answers .promptHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#173754}
+#answers .previewJump,#pedido #orderJump,#answers #chooseAnother{color:#076451;background:#e2f6ef;border-radius:11px;font-size:13px;font-weight:700;min-height:40px;padding:8px 12px}
+#pedido #orderJump{width:100%;margin:10px 0}
+#answers #previewStart{margin:15px 0 6px;scroll-margin-top:85px}
+#answers #linkOption{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px;min-height:44px;padding:8px 12px;margin:6px 0;background:#f3f6fa;border-radius:12px;cursor:pointer}
+#answers #linkOption input{margin:0;width:21px;height:21px;min-height:0;accent-color:#08745d}
+#answers #topics{max-height:240px;scroll-padding-block:6px}
+#answers #nextSteps{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
+#answers #nextSteps button{font-size:13px;padding:8px 10px;background:#edf3fb;color:#193c63;min-height:41px;border-radius:11px}
+#answers #reply{box-sizing:border-box;resize:vertical}
+#answers #current{display:none}#answers #pinReply{width:auto;flex:none}
+@media(max-width:390px){#customerQs button{font-size:13px;gap:4px;padding:7px}#answers #actions button{font-size:14px}}
+</style><style>
 #answers #fastTopics,#answers #quickEmoji{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:8px 0;max-width:100%}
 #answers #fastTopics{flex-wrap:wrap}
 #answers #fastTopics button,#answers #quickEmoji button{background:#eef4fb;border:1px solid #d5e2ef;color:#133753;border-radius:12px;flex:none;padding:8px 10px;font-weight:650;font-size:13px;min-height:40px}
@@ -80,7 +100,7 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <main><a href="#answers" class="jump">Respuestas y bancos ↓</a><section id="pedido"><h2><b>01</b>Pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Nombre, código o categoría" autocomplete="off">
 <div id="shortcuts"><button data-query="Audífonos">Audífonos</button><button data-query="Mouse">Mouse</button><button data-query="Teclado">Teclados</button><button data-query="Dedales">Dedales</button><button data-query="Cargador">Cargadores</button><button data-query="Parlante">Parlantes</button><button data-query="Micrófono">Micrófonos</button><button data-query="Cable">Cables</button></div><div class="row"><input type="number" id="budget" min="1" inputmode="numeric" placeholder="Máximo (L)" aria-label="Precio máximo en lempiras"><select id="priority" aria-label="Orden de resultados"><option value="">Relevancia</option><option value="cheap">Menor precio</option><option value="stock">Más unidades</option></select></div><div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
-<small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
+<small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="orderJump" type="button" hidden>Ver respuesta del pedido ↓</button><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
 <label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
 <label for="zone">¿Dónde se entrega el pedido?</label><select id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
 <div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
@@ -100,7 +120,9 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <small id="questionState" role="status"></small></div>
 <small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
-<section id="answers"><h2><b>02</b>Mensaje al cliente</h2><div class="row"><input id="findText" type="search" placeholder="Buscar palabra, frase o emoji…" title="Ctrl + K para buscar · Enter para elegir" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Favoritas</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
+<section id="answers"><h2><b>02</b>Mensaje al cliente</h2>
+<div class="promptHead"><strong>¿Qué preguntó el cliente?</strong><button class="previewJump" type="button">Ver texto ↓</button></div>
+<div id="customerQs"></div><div class="row"><input id="findText" type="search" placeholder="Buscar palabra, frase o emoji…" title="Ctrl + K para buscar · Enter para elegir" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Favoritas</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
 <div id="fastTopics" aria-label="Atajos de respuestas"></div><small id="replyCount" role="status"></small><div id="topics"></div><small id="current"></small><style>[hidden]{display:none!important}
 .embedded header{background:white;color:#112942;padding:8px 12px;border-bottom:1px solid #dae4ef}.embedded header strong{font-size:0}.embedded header small{font-size:17px;color:#153251}.embedded header img{width:36px;height:36px}.embedded main{padding:10px;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.embedded section{padding:13px;min-width:0}.embedded #topics{grid-template-columns:repeat(3,minmax(0,1fr))}
 #manage,#tokens,.tplActions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#manage button,#tokens button,.tplActions button{min-height:40px;padding:8px 10px;font-size:13px}#manage #tplAdd,#tplSave{background:#066958;color:white}#syncStatus{color:#126b5e;font-size:12px}#tplDialog{width:min(94vw,560px);max-height:94dvh;border:none;border-radius:19px;padding:20px;color:#122842}#tplDialog::backdrop{background:#091b36a6}#tplDialog textarea{height:155px;background:#f5f9fc;resize:vertical}#tplDialog label{margin:10px 0 4px}#tplFavorite{width:20px;vertical-align:middle;min-height:20px}#tplRemove,#tplError{color:#ad1640}#tplSave{margin-left:auto}#tokens button{color:#115377;background:#e8f4fb}#tplInfo{display:block;line-height:1.5}#topics button.personal:before{content:'★ ';color:#ca8a04}
@@ -125,11 +147,12 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <div id="tmShort" hidden><button type="button" id="tmCopy">Copiar ambos totales</button><small id="tmNotice" role="status"></small></div>
 </div>
 <div id="bankBox" hidden><label for="account">Datos para compartir</label><select id="account"></select><small id="bankStatus" role="status"></small><button id="reloadBanks">Actualizar cuentas</button></div>
+<div class="promptHead" id="previewStart"><strong id="previewName"></strong><button type="button" id="chooseAnother">Cambiar ↑</button></div>
 <label id="greetBox"><span>Incluir saludos<small>Solo para el primer mensaje.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
-<label style="display:flex;gap:8px"><input style="width:auto" type="checkbox" id="link"> Incluir enlaces de productos</label>
+<label id="linkOption">Incluir enlaces de productos<input type="checkbox" id="link"></label>
 <div id="quickEmoji" role="group" aria-label="Insertar emoji en la respuesta"></div><textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
 <div id="editHint"><small><span id="charCount"></span> · Mensaje editable</small><button id="undoReply" type="button" hidden>Recuperar edición</button></div><div id="notice" role="status"></div>
-<div id="actions" class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div>
+<div id="actions" class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div><div id="nextSteps" aria-label="Siguientes respuestas"></div>
 <small><a href="#pedido">↑ Volver al pedido</a></small>
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Notas locales de este dispositivo</summary><small>Para sincronizar una frase, guardala con «Nueva respuesta».</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
@@ -369,6 +392,29 @@ document.addEventListener('keydown',e=>{
 el('findText').onkeydown=e=>{
  if(e.key==='Enter'){e.preventDefault();el('topics').querySelector('button')?.click()}
  if(e.key==='Escape'){e.preventDefault();el('findText').value='';menu()}
+}
+function showDraft(){
+ el('previewStart').scrollIntoView({block:'start'})
+}
+function replyChoice(i){
+ topic=i;render()
+ if(i===14)loadBanks()
+ if(i===14||i===18)el(i===14?'bankBox':'tmPanel').scrollIntoView({block:'center'})
+ else showDraft()
+}
+for(const [i,title] of [[0,'¿Hay disponible?'],[1,'¿Cuánto cuesta?'],[2,'¿Hacen envíos?'],[5,'¿Dónde están?'],[4,'¿Pago al recibir?'],[7,'¿Cómo lo pido?']]){
+ const b=button('customerQs',title,()=>replyChoice(i))
+ const icon=document.createElement('span');icon.textContent=iconFor(i);icon.setAttribute('aria-hidden','true');b.prepend(icon);b.dataset.id=i
+}
+document.querySelector('.previewJump').onclick=el('orderJump').onclick=showDraft
+el('chooseAnother').onclick=()=>el('answers').scrollIntoView({block:'start'})
+function followUp(){
+ el('orderJump').hidden=!order.length
+ el('previewName').textContent=iconFor(topic)+' '+topics[topic]
+ for(const b of el('customerQs').children)b.setAttribute('aria-pressed',String(+b.dataset.id===topic))
+ const box=el('nextSteps');box.replaceChildren()
+ const choices=topic===7?[3,14,5]:topic===3||topic===4?[14,7,2]:[6,2,3,7]
+ for(const i of choices)if(i!==topic&&(i!==6||p))button('nextSteps',iconFor(i)+' '+topics[i],()=>replyChoice(i))
 }
 function highlight(){
  for(const b of el('topics').children)b.classList.toggle('active',Number(b.dataset.id)===topic)
@@ -685,27 +731,31 @@ function message(){
  if(topic===12)return '¿Me comparte la marca y el modelo exacto de su equipo? Así reviso si '+(p?p.name:'el producto')+' es compatible.'
  if(topic===13)return '¿Qué presupuesto tiene en mente? Así puedo mostrarle opciones que se ajusten a lo que busca.'
  const ask=askDestination(),tail=ask?'\n\n'+ask:''
- if(!mode&&topic===2)return ask
+ if(!mode&&topic===2)return '📦 ¡Sí! Hacemos envíos a toda Honduras. 🇭🇳\n\n📍 ¿En qué departamento y municipio recibiría su pedido? Así le confirmo el costo y las opciones de entrega.'
  if(!p&&topic===1)return '¿De qué producto le gustaría saber el precio? Puede enviarme el nombre o una foto.'
  if(!p&&topic===0&&!mode)return '🎮 ¿Qué producto le interesa?\n\n📸 Puede enviarme una foto o el nombre para revisar la disponibilidad.'+tail
  if(!p&&['pickup','local'].includes(val('mode'))&&[3,4].includes(topic))return 'Puede pagar en efectivo, por transferencia o depósito, sin comisión. ¿Qué producto le interesa?'
  if(!p&&topic===3)return '¿Qué producto le interesa? Con ese dato y el destino le confirmo las formas de pago.'+tail
  if(!p&&topic===4)return '¿Qué producto desea comprar? Así reviso si admite pago al recibir.'+tail
- if(topic===7&&mode==='pickup')return '¿A nombre de quién dejamos el pedido y a qué hora le gustaría pasar por la tienda?'
+ if(topic===7&&mode==='pickup'&&order.every(r=>!r.missing&&stateOf(r.p)==='ok'&&r.qty<=r.p.stock))return '¿A nombre de quién dejamos el pedido y a qué hora le gustaría pasar por la tienda?'
 
  const local=area?'🛵 El domicilio a '+area.name+' cuesta '+money(area.price)+'.':ask
  const national='📦 Envío nacional: L 110\nPor FORZA, C807 o Cargo Expreso.'+tail
  const bus='🚌 Podemos enviarlo por encomienda en bus. El costo y la hora de entrega dependen de la ruta. '+tail
  const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
- if(!mode&&[2,3,4,7].includes(topic))return ask
- if((!p&&mode==='local'&&topic===0)||(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area))))return info
+ if(!mode&&topic===4&&order.some(r=>r.p.cod===false))return '🚚 Para envío nacional, este pedido no admite pago al recibir. ¿Me indica el departamento y municipio para revisar las otras opciones?'
+ if(!mode&&topic===4)return '🚚 El pago al recibir depende del producto y del destino. Antes de enviar, se deposita el envío más el recargo. El producto se paga en efectivo al recibirlo.\n\n📍 ¿En qué departamento y municipio lo recibiría?'
+ if(!mode&&topic===3)return '💳 Las formas de pago dependen de la entrega. ¿Prefiere retirar en tienda o recibir su pedido a domicilio?'
+ if(topic===7&&order.some(r=>r.missing||stateOf(r.p)!=='ok'||r.qty>r.p.stock))return '🔎 Antes de tomar el pedido, voy a confirmar si tenemos la cantidad que necesita.'
+ if(!mode&&topic===7)return '🛍️ Para preparar su pedido, ¿me confirma '+(p?'la cantidad':'el producto y la cantidad')+'?\n\n📍 ¿En qué departamento y municipio lo recibiría?'
+ if(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area)))return info
  if(topic===5)return '📍 Estamos en la colonia Piedras Bonitas, Comayagua, contiguo a Farmacia Regis.\n\n🏪 Quedamos a un costado de la Clínica de Licores, cerca del Mercadito Los Almendros y casi enfrente de Baleadas Los Almendros.'
  if(topic===6&&order.length>1)return '¿Cuántos de cada modelo le gustaría pedir?'
- if(topic===6)return '¿Cuánt'+(pair?'os pares':'as unidades')+' le interesan? Así le calculo el total con envío. 📦'
+ if(topic===6)return '🛍️ ¿Cuánt'+(pair?'os pares':'as unidades')+' necesita? Así le calculo el total'+(mode==='pickup'?' para retirar en tienda.':'.')
  if(topic===7&&mode==='bus')return ask||'¿Me confirma el nombre y teléfono de quien recibirá la encomienda y la terminal de destino?'
  if(topic===7)return ask||'Para preparar su pedido, ¿me comparte su nombre completo, teléfono y dirección exacta con un punto de referencia?'
  if(topic===8)return 'Aquí puede ver nuestros productos y precios 🎮\n'+new URL('./',location.href)
- if(!p&&topic===0)return mode?info:''
+ if(!p&&topic===0)return '📸 ¿Me comparte el nombre o una foto del producto? Así le confirmo si está disponible.'
  if(!p||!valid())return ''
  let ok=true
  for(let r of order){
@@ -726,7 +776,7 @@ function message(){
   text+=order.map(({p:x,qty:k})=>x.name+'\n'+k+(pairs(x)?(k===1?' par':' pares'):(k===1?' unidad':' unidades'))+' × '+money(x.price)+' = '+money(k*x.price)).join('\n\n')
   text+='\n\n💰 Subtotal: '+money(q.subtotal)
  }else text+=p.name+'\n💰 '+money(p.price)+' por '+unit+(n>1?' × '+n+' = '+money(q.subtotal):'')
- if(topic===1&&!isCity())return text+tail
+ if(topic===1)return text
  text+='\n\n'+(combined.freeShipping&&(area||mode==='national')?(area?'🛵 Domicilio a '+area.name+' sin costo.':'📦 Envío nacional sin costo.'+tail):info)
  if(!area&&mode!=='national'&&mode!=='pickup')return text
  if(q.localPay){
@@ -759,7 +809,7 @@ function used(){
 el('greet').onchange=updateGreeting
 el('client').oninput=()=>getEntry(topic)?.body.includes('{nombre}')&&!dirty?render():updateGreeting()
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
-function refresh(){let a=el('reply');el('charCount').textContent=a.value.length+' caracteres';a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
+function refresh(){followUp();let a=el('reply');el('charCount').textContent=a.value.length+' caracteres';a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 let lastEdit=''
 el('undoReply').onclick=()=>{
  if(!lastEdit)return
