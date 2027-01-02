@@ -24,7 +24,7 @@ canvas{border-radius:18px}input[type=range]{padding:0;accent-color:#194fc4}#fram
 #compare{color:#174cca;background:#e8efff;border-color:transparent}
 .tools [hidden]{display:none}
 @media(max-width:700px){#variants{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#choices{padding:9px}#variants button{font-size:12px}#variants canvas{max-height:32vh}}
-</style><main><section><div class=tools><select id=format aria-label="Formato"><option value=1350>Publicación 4:5</option><option value=1920>Historia 9:16</option></select><select id=look aria-label="Estilo"><option value=paper>Blanco</option><option value=night>Medianoche</option></select></div><div class=tools><select id=layout aria-label="Distribución"><option value=classic>Clásico</option><option value=compact>Compacto</option></select><button id=compare>Comparar estilos</button></div><canvas width=1080 height=1350></canvas><button id=save>Descargar PNG · 1080 × 1350</button><p id=msg></p></section><aside><div id=framing><select hidden id=gallery aria-label="Galería"></select><div class=tools><button id=fitPhoto>Foto completa</button><button id=resetPhoto>Centrar y llenar</button></div><label>Zoom · Foto completa a primer plano<input id=zoom type=range min=0 max=175 value=100></label><label>Posición horizontal<input type=range id=pan min=-100 max=100 value=0></label><label>Posición vertical<input type=range id=position min=-100 max=100 value=0></label></div><div id=fields></div><p>Los cambios se mantienen mientras esta pestaña esté abierta. Las fotos se procesan en tu dispositivo. Revisá los datos antes de publicar.</p></aside></main><dialog id=choices aria-label="Comparar estilos"><header>Elegí un diseño<button id=cancelChoice>Cancelar</button></header><div id=variants></div></dialog>
+</style><main><section><div class=tools><select id=format aria-label="Formato"><option value=1350>Publicación 4:5</option><option value=1920>Historia 9:16</option></select><select id=look aria-label="Estilo"><option value=paper>Blanco</option><option value=night>Medianoche</option></select></div><div class=tools><select id=layout aria-label="Distribución"><option value=classic>Clásico</option><option value=compact>Compacto</option></select><button id=compare>Comparar estilos</button></div><canvas width=1080 height=1350></canvas><button id=save>Descargar PNG · 1080 × 1350</button><p id=msg></p></section><aside><div id=framing><label id=storyMargins hidden>Distribución de historia<select id=storySpace><option value=full>Aprovechar toda la altura</option><option value=safe>Dejar margen para controles de redes</option></select></label><select hidden id=gallery aria-label="Galería"></select><div class=tools><button id=fitPhoto>Foto completa</button><button id=resetPhoto>Centrar y llenar</button></div><label>Zoom · Foto completa a primer plano<input id=zoom type=range min=0 max=175 value=100></label><label>Posición horizontal<input type=range id=pan min=-100 max=100 value=0></label><label>Posición vertical<input type=range id=position min=-100 max=100 value=0></label></div><div id=fields></div><p>Los cambios se mantienen mientras esta pestaña esté abierta. Las fotos se procesan en tu dispositivo. Revisá los datos antes de publicar.</p></aside></main><dialog id=choices aria-label="Comparar estilos"><header>Elegí un diseño<button id=cancelChoice>Cancelar</button></header><div id=variants></div></dialog>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),logo=$('#logo'),nav=$('nav'),msg=$('#msg');
 let i=2;
@@ -69,7 +69,7 @@ $('#compare').onclick=()=>{
 };
 $('#cancelChoice').onclick=()=>$('#choices').close();
 $('#choices').onclose=()=>picker.replaceChildren();
-layout.oninput=draw;
+layout.oninput=draw;$('#storySpace').oninput=draw;
 function centerPhoto(z){
  $('#zoom').value=z;$('#position').value=$('#pan').value=0;draw()
 }
@@ -81,7 +81,11 @@ function productArt(d,story){
  const light=$('#look').value==='paper',ink=light?'#101d36':'#ffffff',muted=light?'#566279':'#c1d2ed';
  const accent=light?'#1046c7':'#ffcf28',surface=light?'#ffffff':'#091733';
  const price=num(d.price),old=num(d.old),sale=i===0&&old>price&&price>0;
- const top=story?125:0,bottom=story?1730:1350;
+ const full=story&&$('#storySpace').value==='full';
+ const top=story&&!full?125:0,bottom=full?c.height:story?1730:1350;
+ const caption=d.cta.trim(),phone=d.contact.trim();
+ const footer=full?(caption&&phone?200:caption||phone?138:30):113;
+ const foot=bottom-footer;
  const note=(d.note||'').trim(),name=(d.product||'Nombre del producto').trim();
  const wrap=(size)=>{
    font(size,'bold');const rows=[''];
@@ -99,7 +103,7 @@ function productArt(d,story){
    for(let k=1;k<words.length;k++){const pair=[words.slice(0,k).join(" "),words.slice(k).join(" ")];const width=Math.max(...pair.map(v=>g.measureText(v).width));if(width<best&&width<=maxLine){rows=pair;best=width}}
  }
  const heading=rows.length*size*1.08;
- const seam=Math.round(bottom-(compact?113+Math.max(301,heading+94+(note?54:0)):346+heading+(note?54:0)));
+ const seam=Math.round(foot-(compact?Math.max(full?330:301,heading+94+(note?54:0)):233+heading+(note?(full?82:54):0)));
  const h=seam+36;
  box(0,0,1080,c.height,surface);
  g.save();box(0,0,1080,h,'#e1e7f1');g.beginPath();g.rect(0,0,1080,h);g.clip();
@@ -131,7 +135,7 @@ function productArt(d,story){
   const left=59,infoTop=seam+48;
   const divider=637;
   const nameHeight=rows.length*size*1.08;
-  const center=seam+(bottom-seam-113)/2;
+  const center=seam+(foot-seam)/2;
   const nameStart=center-(nameHeight+(note?54:0))/2;
   rows.forEach((v,j)=>line(v,left,nameStart+size*(.91+1.08*j),size,552,ink));
   if(note)line(note,left,nameStart+nameHeight+42,34,552,muted,'normal');
@@ -168,11 +172,24 @@ function productArt(d,story){
   line(was,ox,y,51,ow,muted);
   box(ox-3,y-20,ow+6,4,muted)
  }
- if(note)mid(note,y+55,36,952,muted,'normal');
+ if(note)mid(note,y+(full?79:55),full?40:36,952,muted,'normal');
  }
- const foot=bottom-113;
+ if(full){
+  if(!phone&&!caption)return;
+  box(0,foot,1080,footer,light?'#0a1b38':'#0f2a52');
+  const both=caption&&phone;
+  if(caption){
+   const baseline=foot+(both?69:83);
+   font(42,'bold');const w=Math.min(890,g.measureText(caption).width);
+   g.save();g.translate((1080-w-72)/2+23,baseline-15);g.lineWidth=5;g.strokeStyle='#50e2ae';
+   g.beginPath();g.arc(0,0,23,2.6,8.04);g.lineTo(-23,24);g.closePath();g.stroke();
+   for(const x of [-10,0,10])round(x-3,-3,6,6,3,g.strokeStyle);
+   g.restore();line(caption,576,baseline,42,w,white,'bold','center')
+  }
+  if(phone)mid(phone,foot+(both?155:92),68,954,white,'900');
+  return
+ }
  box(67,foot,946,2,light?'#dce3ed':'#354661');
- const caption=d.cta.trim(),phone=d.contact.trim();
  g.save();g.translate(0,foot+65);
  font(37,'bold');const cw=Math.min(460,g.measureText(caption).width);
  font(42,'bold');const pw=Math.min(393,g.measureText(phone).width);
@@ -184,6 +201,7 @@ function productArt(d,story){
 
 function draw(){
  const d=data[i],story=$('#format').value==='1920',extra=story?570:0,light=$('#look').value==='paper',ink=light?navy:white,base=light?'#f1f5ff':'#06132c',highlight=light?'#134bde':gold;
+ $('#storyMargins').hidden=!story||i>=3;
  c.height=1350+extra;$('#save').textContent='Descargar PNG · 1080 × '+c.height;
  if(i<3)return productArt(d,story);
  const grad=g.createLinearGradient(0,0,1080,c.height);grad.addColorStop(0,base);grad.addColorStop(1,light?'#dfe9ff':'#020717');box(0,0,1080,c.height,grad);
