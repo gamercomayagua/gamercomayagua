@@ -637,7 +637,7 @@ function clearArea(){
  else render()
 }
 function destination(){
- el('missing').value='both'
+ el('missing').value=val('zone')==='away'?'town':'both'
  topic=val('zone')?2:0
  let z=val('zone'),city=z==='city'
  el('delivery').hidden=!z
@@ -695,7 +695,8 @@ function tmUpdate(){
  const issue=order.find(r=>r.missing||stateOf(r.p)==='out'||(stateOf(r.p)==='ok'&&r.qty>r.p.stock))
  if(issue){help.textContent=supplyNote(issue);return availabilityLine(issue)}
  if(!price.value||!price.validity.valid||!valid()){help.textContent='Ingresá el valor de los productos en lempiras enteros o revisá las cantidades.';return ''}
- const mode=val('mode')||'national'
+ const mode=val('mode')
+ if(!mode){help.textContent='Confirmá el destino antes de calcular el total.';return askDestination()}
  if(mode==='bus'||(mode==='local'&&!area)){
   help.textContent=mode==='bus'?'Confirmá la tarifa del bus antes de calcular el total.':'Elegí la zona de entrega para calcular el total.'
   return ''
@@ -713,10 +714,10 @@ function tmUpdate(){
 el('tmPrice').oninput=()=>{tmManual=true;render()}
 el('tmRestore').onclick=()=>{tmManual=false;render()}
 function askDestination(){
- if(!val('zone'))return '📍 ¿La entrega sería en la ciudad de Comayagua o en otro municipio?'
+ if(!val('zone'))return '📍 ¿Usted vive en Comayagua o en otro departamento?'
  if(val('mode')==='pickup')return ''
  if(val('zone')==='city')return area?'':'🛵 ¿En qué barrio o colonia de Comayagua recibiría su pedido?\n\n💰 Así le confirmo el costo del domicilio.'
- return ({both:'📍 ¿Me indica el municipio y el departamento de entrega?',town:'📍 ¿En qué municipio de ese departamento recibiría su pedido?',dept:'📍 ¿A qué departamento pertenece ese municipio?',done:''})[val('missing')]
+ return ({both:'📍 ¿Me indica el municipio y el departamento de entrega?',town:'📍 ¿En qué municipio recibiría su pedido?',dept:'📍 ¿A qué departamento pertenece ese municipio?',done:''})[val('missing')]
 }
 function showDestination(){
  const ask=askDestination(),away=val('zone')==='away'
@@ -745,8 +746,7 @@ function message(){
  if(topic===14)return bankMessage()
  if(topic>14){
   const [,title,body]=templates[topic-14],q=askDestination(),extra=q?'\n\n'+q:''
-  if(['Tarifa de entrega','Domicilio','Costo del domicilio','Envío nacional'].includes(title)&&val('mode'))return shippingLine()
-  if(title==='Tarifa de entrega')return q
+  if(['Tarifa de entrega','Domicilio','Costo del domicilio','Envío nacional'].includes(title))return shippingLine()
   if(title==='Destino del cliente'&&val('zone')==='away'&&!q)return '📦 ¿Me comparte la dirección exacta y una referencia para el envío?'
   if(title==='Destino del cliente')return q||(val('mode')==='pickup'?'🏪 ¿A qué hora le gustaría pasar por la tienda?':'🕒 ¿A qué hora puede recibir su pedido?')
  
@@ -762,7 +762,7 @@ function message(){
  if(topic===12)return '¿Me comparte la marca y el modelo exacto de su equipo? Así reviso si '+(p?p.name:'el producto')+' es compatible.'
  if(topic===13)return '¿Qué presupuesto tiene en mente? Así puedo mostrarle opciones que se ajusten a lo que busca.'
  const ask=askDestination(),tail=ask?'\n\n'+ask:''
- if(!mode&&topic===2)return '📦 ¡Sí! Hacemos envíos a toda Honduras. 🇭🇳\n\n📍 ¿En qué departamento y municipio recibiría su pedido? Así le confirmo el costo y las opciones de entrega.'
+ if(!mode&&[2,3,4,7].includes(topic))return ask
  if(!p&&topic===1)return '¿De qué producto le gustaría saber el precio? Puede enviarme el nombre o una foto.'
  if(!p&&topic===0&&!mode)return '🎮 ¿Qué producto le interesa?\n\n📸 Puede enviarme una foto o el nombre para revisar la disponibilidad.'+tail
  if(!p&&['pickup','local'].includes(val('mode'))&&[3,4].includes(topic))return 'Puede pagar en efectivo, por transferencia o depósito, sin comisión. ¿Qué producto le interesa?'
@@ -775,11 +775,7 @@ function message(){
  const national=shippingLine()+tail
  const bus='🚌 Podemos enviarlo por encomienda en bus. El costo y la hora de entrega dependen de la ruta. '+tail
  const info=({local,national,bus,pickup:'Puede retirar su pedido en nuestra tienda en Comayagua.'})[mode]||ask
- if(!mode&&topic===4&&order.some(r=>r.p.cod===false))return '🚚 Para envío nacional, este pedido no admite pago al recibir. ¿Me indica el departamento y municipio para revisar las otras opciones?'
- if(!mode&&topic===4)return '🚚 El pago al recibir depende del producto y del destino. Antes de enviar, se deposita el envío más el recargo. El producto se paga en efectivo al recibirlo.\n\n📍 ¿En qué departamento y municipio lo recibiría?'
- if(!mode&&topic===3)return '💳 Las formas de pago dependen de la entrega. ¿Prefiere retirar en tienda o recibir su pedido a domicilio?'
  if(topic===7&&order.some(r=>r.missing||stateOf(r.p)!=='ok'||r.qty>r.p.stock))return '🔎 Antes de tomar el pedido, voy a confirmar si tenemos la cantidad que necesita.'
- if(!mode&&topic===7)return '🛍️ Para preparar su pedido, ¿me confirma '+(p?'la cantidad':'el producto y la cantidad')+'?\n\n📍 ¿En qué departamento y municipio lo recibiría?'
  if(isCity()&&[3,4].includes(topic)&&mode==='local'&&!area)return '💳 Puede pagar en efectivo, por depósito o transferencia, sin comisión.\n\n'+shippingLine()
  if(topic===2&&(!p||mode==='bus'||(mode==='local'&&!area)))return info
  if(topic===5)return '📍 Estamos en la colonia Piedras Bonitas, Comayagua, contiguo a Farmacia Regis.\n\n🏪 Quedamos a un costado de la Clínica de Licores, cerca del Mercadito Los Almendros y casi enfrente de Baleadas Los Almendros.'
