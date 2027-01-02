@@ -104,6 +104,17 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 #free{background:#e5f6f1;color:#076958;margin:8px 0;border-radius:10px;padding:8px 12px}
 #customerQs button{min-height:52px;text-align:left;overflow-wrap:anywhere}
 #answers #customerQs button[aria-pressed=true]{background:#123754;color:white}
+</style><style>
+#askOne{display:grid;gap:6px;margin-top:10px}
+#destinationCard #askOne button,#rates button,#editRate{background:white;color:#12564d;border:1px solid #bcded8;border-radius:11px;padding:9px 11px;font-size:14px;min-height:44px}
+#rates{background:#f4f8fc;border:1px solid #d4e2ef;padding:12px;border-radius:14px;margin-top:12px}
+#rates summary{font-weight:750;color:#133755;cursor:pointer}
+#rates small{display:block;line-height:1.45;margin:7px 0}
+#rates select{width:100%;min-width:0;text-overflow:ellipsis}
+#rates #saveRate{background:#086556;color:white}
+#rates .rateActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#editRate{margin:6px 0}
+#areas .item b{font-size:13px}
 </style><header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
 <main><a href="#answers" class="jump">Respuestas y bancos ↓</a><section id="pedido"><h2><b>01</b>Pedido</h2>
 <input aria-label="Producto o código" type="search" id="search" placeholder="Nombre, código o categoría" autocomplete="off">
@@ -120,6 +131,16 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <input id="area" type="search" placeholder="Ej. lour, piedras, san seb…" autocomplete="off">
 <small id="matches" role="status"></small>
 <div id="areas" style="max-height:215px;overflow:auto"></div>
+<button id="editRate" hidden>Editar tarifa de esta zona</button>
+<details id="rates"><summary>Editar precios de domicilio</summary>
+<small>Se guardan en Respuestas en este navegador. La tarifa pública de la tienda se mantiene.</small>
+<input id="rateSearch" type="search" aria-label="Buscar zona para editar" placeholder="Buscar barrio o colonia…" autocomplete="off">
+<label for="rateZone">Zona de entrega</label><select id="rateZone"></select>
+<small id="rateInfo"></small>
+<label for="ratePrice">Nueva tarifa en lempiras</label>
+<input id="ratePrice" type="number" inputmode="numeric" min="0" step="1" placeholder="0 para entrega gratis">
+<div class="rateActions"><button id="saveRate">Guardar y usar</button><button id="restoreRate">Restablecer</button></div>
+<small role="status" id="rateStatus"></small></details>
 <button id="free" hidden>Confirmar domicilio gratis en esta zona</button>
 <details id="manual"><summary>¿Falta una zona? Ingresar tarifa</summary>
 <small>Escribí el nombre completo arriba y usá solo un precio confirmado para este chat.</small>
@@ -129,6 +150,9 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <label id="missingBox" hidden>¿Qué falta confirmar?<select id="missing"><option value="both">Departamento y municipio</option><option value="town">Solo municipio</option><option value="dept">Solo departamento</option><option value="done">Destino confirmado</option></select></label>
 <p id="question" aria-live="polite"></p>
 <button type="button" id="copyQuestion">Copiar solo la pregunta</button>
+<div id="askOne"><small>Copiar solo el dato que falta</small>
+<button id="askDept">¿En qué departamento vive?</button>
+<button id="askTown">¿En qué municipio vive?</button></div>
 <small id="questionState" role="status"></small></div>
 <button type="button" id="goChat" style="width:100%;margin-top:10px;background:#123754;color:white;border-radius:12px">Ver preguntas del cliente ↓</button><small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
 <button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
@@ -157,7 +181,7 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
 <details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
 <iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-tarjetas-131"></iframe>
-<script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js"></script><script>
+<script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js?v=105-tres-caminos"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
 let order=[],api,p,topic=0,dirty=false,start=Date.now(),snapshot=''
 const topics=['Disponibilidad','Precio','Envío','Pagos','Al recibir','Ubicación','Cantidad','Pedido','Catálogo','Bienvenida','Seguimiento','Agradecimiento','Compatibilidad','Alternativas']
@@ -598,23 +622,102 @@ function list(){
  more()
 }
 let area=null
-const zones=window.GC_LOCAL_DELIVERIES||[]
-function clean(t){return norm(t).replace(/[^a-z0-9]+/g,' ').trim().replace(/^(barrio|colonia|bo|col|lotificacion|residencial) /,'')}
+// Catastro Municipal, cuadro 3, PDM-OT 2022–2026, pp. 24–26.
+// https://portalunico.iaip.gob.hn/ver_archivo/MjIzMDUzMA%3D%3D
+// Los códigos de catastro distinguen sectores con nombres parecidos.
+const pendingAreas=[
+ [2021,'Col. San Francisco'],[3030,'Bo. La Guagua'],[3136,'Lot. Villa Hernestina'],
+ [3068,'Res. Maná'],[3134,'Res. Villa Iris'],[3160,'Lot. Carolina'],
+ [3021,'Bo. Las Cañas'],[3025,'Lot. Morazán'],[3031,'Lot. Saavedra'],
+ [3033,'Lot. Villa Alcázar'],[3048,'Lot. Las Palmas'],[3050,'Res. Villas La Quinta'],
+ [3052,'Col. Villa del Río'],[3053,'Col. Del Valle'],[3054,'Lot. Salgado López'],
+ [3063,'Res. Florencia'],[3064,'Col. Villa Universitaria'],[3065,'Bo. Nueva Valladolid de Capiro'],
+ [3067,'Col. Prados Universitarios'],[3071,'Res. Los Ángeles'],[3072,'Col. La Maravilla'],
+ [3073,'Lot. Brisas del Volcán'],[3076,'Col. Los Álamos'],[3080,'Lot. El Trapiche'],
+ [3084,'Bo. El Volcán'],[3088,'Lot. Lomas del Carmen'],[3095,'Lot. Pineda Ponce'],
+ [3097,'Bo. La Guadalupe'],[3099,'Col. Brisas del Oriente'],[3102,'Lot. Villa Santa María'],
+ [3106,'Lot. Villa Real'],[3110,'Bo. Palmerola 2'],[3121,'Lot. Los Geranios'],
+ [3111,'Bo. El Negrito'],[3124,'Res. Villa Elena'],[3126,'Lot. Villa Mar'],
+ [3127,'Lot. El Portal de Los Pinos'],[3128,'Lot. Los Castaños'],[3129,'Lot. Monte Sinaí'],
+ [3131,'Res. Valle del Sol'],[3132,'Lot. Vista al Valle'],[3135,'Lot. Valle Dorado'],
+ [3140,'Lot. Villa Nazareth'],[3149,'Lot. Los Robles I'],[3150,'Lot. Los Robles II'],
+ [3151,'Lot. Brisas del Naranjal'],[3155,'Lot. Colinas del Valle'],[3032,'Lot. El Sauce'],
+ [3061,'Col. CGT'],[3078,'Col. Las Tejeras'],[3090,'Lot. Monte Verde'],
+ [3093,'Col. Villas María'],[3105,'Lot. Lirio del Valle'],[3142,'Lot. La Orquídea'],
+ [3144,'Col. Prados de Comayagua'],[3145,'Lot. Portal del Valle'],[3146,'Lot. Campoverde'],
+ [3152,'Col. Ávila Redondo'],[3156,'Lot. Génesis'],[3157,'Col. Vista Hermosa I'],
+ [3158,'Col. Vista Hermosa II'],[3162,'Lot. Las Caobas']
+]
+const zones=[...(window.GC_LOCAL_DELIVERIES||[]),...pendingAreas.map(([id,name])=>({id:'cat-'+id,name,price:null,municipality:'Comayagua'}))]
+function clean(t){return norm(t).replace(/[^a-z0-9]+/g,' ').trim().replace(/^(barrio|colonia|bo|col|lotificacion|lot|residencial|res) /,'').replace(/\bjasmines\b/g,'jazmines').replace(/\bmiravalle\b/g,'mira valle').replace(/sitramedhys/g,'sitramedys')}
 function findAreas(t){
  const words=clean(t).split(' ')
- return zones.filter(z=>{let key=clean(z.name+' '+z.aliases+' '+(z.municipality==='Comayagua'?'':z.municipality));return words.every(w=>key.includes(w))})
+ return zones.filter(z=>{let key=clean([z.name,z.aliases,z.municipality==='Comayagua'?'':z.municipality].join(' '));return words.every(w=>key.includes(w))})
 }
+const rateKey=z=>'gcReplyRate1:'+z.id
+function priceOf(z){
+ try{
+  const v=localStorage.getItem(rateKey(z))
+  if(v!==null&&/^\d+$/.test(v)&&Number.isSafeInteger(+v))return +v
+ }catch{}
+ return z.price
+}
+const rateText=n=>n===null?'Sin tarifa':money(n)
+const selectedRate=()=>zones.find(z=>z.id===val('rateZone'))
+function rateInput(){
+ const z=selectedRate()
+ el('ratePrice').value=z?String(priceOf(z)??''):''
+ el('rateInfo').textContent=z?'Actual · '+rateText(priceOf(z))+'   /   Original · '+rateText(z.price):'Buscá otra zona.'
+ el('saveRate').disabled=!z
+ el('restoreRate').disabled=!z||priceOf(z)===z.price
+ el('rateStatus').textContent=''
+}
+function rateList(id){
+ const rows=findAreas(val('rateSearch')).sort((a,b)=>clean(a.name).localeCompare(clean(b.name),'es'))
+ el('rateZone').replaceChildren(...rows.map(z=>new Option(z.name+' · '+rateText(priceOf(z)),z.id)))
+ if(id)el('rateZone').value=id
+ rateInput()
+}
+function editRate(z){
+ el('rates').open=true
+ el('rateSearch').value=''
+ rateList(z.id)
+ el('ratePrice').focus()
+ el('ratePrice').select()
+}
+el('rateSearch').oninput=()=>rateList()
+el('rateZone').onchange=rateInput
+el('rates').ontoggle=()=>{if(el('rates').open&&!el('rateZone').children.length)rateList()}
+el('editRate').onclick=()=>{if(area?.id)editRate(area)}
+function changeRate(restore){
+ const z=selectedRate(),v=val('ratePrice'),status=el('rateStatus')
+ if(!z)return
+ if(!restore&&(!/^\d+$/.test(v)||!Number.isSafeInteger(+v))){status.textContent='Escribí un monto entero de 0 o más.';return}
+ try{
+  if(restore)localStorage.removeItem(rateKey(z))
+  else localStorage.setItem(rateKey(z),String(+v))
+ }catch{status.textContent='No se pudo guardar. Revisá el almacenamiento del navegador.';return}
+ const price=priceOf(z)
+ rateList(z.id)
+ if(price!==null)choose({...z,price})
+ else{el('area').value=z.name;suggest()}
+ status.textContent=(restore?'Tarifa restablecida · ':'Guardado · ')+z.name+' · '+rateText(price)
+}
+el('saveRate').onclick=()=>changeRate(false)
+el('restoreRate').onclick=()=>changeRate(true)
 function choose(z){
+ el('editRate').hidden=!z.id
  area=z;el('free').hidden=!z.price;el('area').value=z.name;el('areas').replaceChildren();el('manual').open=false
  el('matches').textContent=z.name+' · '+money(z.price)
  if(topic!==18&&topic!==3)topic=2;render()
 }
 function suggest(){
- el('free').hidden=!val('area');area=null;el('cost').value='';let box=el('areas');box.replaceChildren();box.scrollTop=0
+ el('editRate').hidden=true;el('free').hidden=!val('area');area=null;el('cost').value='';let box=el('areas');box.replaceChildren();box.scrollTop=0
  let found=findAreas(val('area'))
  el('matches').textContent=found.length?found.length+' destinos · Tocá uno para cotizar':'Sin coincidencias. Verificá la zona o ingresá una tarifa confirmada.'
  for(let z of found){
- let b=button('areas',z.name,()=>choose(z));b.className='item';let price=document.createElement('b');price.style.cssText='margin-left:auto;white-space:nowrap';price.textContent=money(z.price);b.append(price)
+ const amount=priceOf(z)
+ let b=button('areas',z.name,()=>amount===null?editRate(z):choose({...z,price:amount}));b.className='item';let price=document.createElement('b');price.style.cssText='margin-left:auto;white-space:nowrap';price.textContent=rateText(amount);b.append(price)
  }
  render()
 }
@@ -631,6 +734,10 @@ function clearArea(){
  if(!allowed(topic))topic=2
  scenarios()
  el('free').hidden=true
+ el('editRate').hidden=true
+ el('rates').open=false
+ el('rateSearch').value=''
+ el('rateZone').replaceChildren()
  area=null;el('area').value='';el('cost').value='';el('manual').open=false
  el('localBox').hidden=val('mode')!=='local'
  if(!el('localBox').hidden)suggest()
@@ -714,14 +821,15 @@ function tmUpdate(){
 el('tmPrice').oninput=()=>{tmManual=true;render()}
 el('tmRestore').onclick=()=>{tmManual=false;render()}
 function askDestination(){
- if(!val('zone'))return '📍 ¿Usted vive en Comayagua o en otro departamento?'
+ if(!val('zone'))return '🛵 Somos de Comayagua y hacemos entregas a domicilio en la ciudad.\n\n📍 ¿En qué departamento y municipio vive?'
  if(val('mode')==='pickup')return ''
  if(val('zone')==='city')return area?'':'🛵 ¿En qué barrio o colonia de Comayagua recibiría su pedido?\n\n💰 Así le confirmo el costo del domicilio.'
- return ({both:'📍 ¿Me indica el municipio y el departamento de entrega?',town:'📍 ¿En qué municipio recibiría su pedido?',dept:'📍 ¿A qué departamento pertenece ese municipio?',done:''})[val('missing')]
+ return ({both:'📍 ¿En qué departamento y municipio vive?',town:'📍 ¿En qué municipio vive?',dept:'📍 ¿En qué departamento vive?',done:''})[val('missing')]
 }
 function showDestination(){
  const ask=askDestination(),away=val('zone')==='away'
  el('destinationCard').hidden=!ask&&!away
+ el('askOne').hidden=val('zone')==='city'
  el('missingBox').hidden=!away
  el('question').textContent=ask||'Destino confirmado. Podés continuar con la cotización.'
  el('copyQuestion').hidden=!ask
@@ -729,8 +837,16 @@ function showDestination(){
 }
 el('missing').onchange=render
 el('copyQuestion').onclick=async()=>{
- const q=askDestination().split('\n\n')[0]
+ const q=askDestination().split('\n\n')[val('zone')?0:1]
  if(q&&await copy(q)){el('notice').textContent='';el('questionState').textContent='✓ Pregunta copiada sin saludo ni precio.'}
+}
+for(const id of ['askDept','askTown']){
+ el(id).onclick=async()=>{
+  if(await copy(el(id).textContent)){
+   el('notice').textContent=''
+   el('questionState').textContent=id==='askTown'?'✓ Pregunta de municipio copiada':'✓ Pregunta de departamento copiada'
+  }
+ }
 }
 function shippingLine(){
  const m=val('mode')
