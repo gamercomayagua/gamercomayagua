@@ -1,128 +1,177 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title><style>
-body #answers #actions{position:static;display:grid;grid-template-columns:1fr 1fr;gap:9px;background:transparent;padding:8px 0 12px}
-#answers #actions button{min-width:0;width:100%;border-radius:13px;font-size:15px;padding:10px 4px}
-#customerQs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 16px}
-#customerQs button{display:flex;align-items:center;gap:7px;background:#f7f9fc;border:1px solid #dbe4ef;border-radius:12px;font-size:14px;line-height:1.25;font-weight:650;text-align:left;color:#18334e;min-height:52px;padding:9px;overflow-wrap:anywhere}
-#customerQs button span{font-size:18px}
-#customerQs button[aria-pressed=true]{color:white;background:#143654;border-color:#143654}
-#customerQs button:hover{border-color:#0e9275}
-#answers .promptHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#173754}
-#answers .previewJump,#pedido #orderJump,#answers #chooseAnother{color:#076451;background:#e2f6ef;border-radius:11px;font-size:13px;font-weight:700;min-height:40px;padding:8px 12px}
-#pedido #orderJump{width:100%;margin:10px 0}
-#answers #previewStart{margin:15px 0 6px;scroll-margin-top:85px}
-#answers #linkOption{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px;min-height:44px;padding:8px 12px;margin:6px 0;background:#f3f6fa;border-radius:12px;cursor:pointer}
-#answers #linkOption input{margin:0;width:21px;height:21px;min-height:0;accent-color:#08745d}
-#answers #topics{max-height:240px;scroll-padding-block:6px}
-#answers #nextSteps{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
-#answers #nextSteps button{font-size:13px;padding:8px 10px;background:#edf3fb;color:#193c63;min-height:41px;border-radius:11px}
-#answers #reply{box-sizing:border-box;resize:vertical}
-#answers #current{display:none}#answers #pinReply{width:auto;flex:none}
-@media(max-width:390px){#customerQs button{font-size:13px;gap:4px;padding:7px}#answers #actions button{font-size:14px}}
-</style><style>
-#answers #fastTopics,#answers #quickEmoji{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:8px 0;max-width:100%}
-#answers #fastTopics{flex-wrap:wrap}
-#answers #fastTopics button,#answers #quickEmoji button{background:#eef4fb;border:1px solid #d5e2ef;color:#133753;border-radius:12px;flex:none;padding:8px 10px;font-weight:650;font-size:13px;min-height:40px}
-#answers #quickEmoji button{font-size:19px;background:white;width:42px;padding:5px}
-#answers #fastTopics button:hover,#answers #quickEmoji button:hover{background:#daf4ee;border-color:#79beac}
-#answers #replyCount{color:#46627d;font-size:12px}
-#answers #topics button{min-height:43px;line-height:1.28}
-#answers #topics{margin-top:6px}
-</style><style>
-#destinationCard{margin:12px 0;padding:14px;border:1px solid #cfe4e4;background:#f1faf8;border-radius:15px;display:grid;gap:9px;grid-column:1/-1}
-#destinationCard[hidden],#missingBox[hidden]{display:none!important}
-#destinationCard strong{font-size:14px;color:#075e53}
-#answers #reply{line-height:1.65;padding:16px;margin-block:8px 14px}#destinationCard p{margin:4px 0;white-space:pre-line;font-size:14px;line-height:1.6;color:#183b45}
-#destinationCard button{background:#08685b;color:white;border:none;border-radius:11px;min-height:44px;width:100%;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-#destinationCard select{width:100%;min-width:0;font-size:16px}
-</style>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#eff3f9;color:#142641;font:15px system-ui}header{background:#101e36;color:white;padding:15px}header div,main{max-width:980px;margin:auto}header div,.row,.item{display:flex;align-items:center;gap:10px}header img{border-radius:13px}header button{margin-left:auto}small{display:block;color:#566883;font-size:13px;margin-top:4px}header small{color:#add6ff}main{display:grid;grid-template-columns:1fr 1.13fr;gap:16px;padding:16px}section{background:white;border:1px solid #dde4ee;border-radius:19px;padding:18px;min-width:0;align-self:start}h2{font-size:18px;margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #d6dfec;padding:11px;background:white;min-width:0}button{font-weight:600;cursor:pointer;background:#f1f5fb;border-color:transparent;color:#203958}button:hover{border-color:#3860ef}button.active,.primary{background:#284fe2;color:white}input,select,textarea{width:100%}textarea{resize:vertical;line-height:1.5;background:#f5f8ff}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}.row>*{flex:1}.item{text-align:left;width:100%;margin:5px 0;background:white;border-color:#e3eaf3;overflow-wrap:anywhere}.item img{object-fit:contain;border-radius:8px}.item b{color:#224ec4}#results{max-height:380px;overflow:auto}#topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#topics button{font-size:14px;padding:9px}#wa{background:#087458;color:white}#notice{color:#126044;min-height:22px;margin:6px 0}#chosen .item{background:#edf4ff}#parts button{text-align:left;width:100%;margin:4px 0;font-weight:400}summary{cursor:pointer;margin:10px 0}button:disabled{opacity:.5}iframe{position:absolute;width:1px;height:1px;border:none;left:-100px}@media(max-width:710px){main{display:block;padding:10px}section{padding:14px;margin-bottom:10px}#results{max-height:220px}input,textarea,select{font-size:16px}}
-main{gap:22px}section{padding:22px}#topics,#extra{display:grid;grid-template-columns:1fr 1fr;gap:9px}#topics button,#extra button{padding:12px 5px;font-size:14px}#reply{background:#f0f9f5;border:1px solid #c7e5da;line-height:1.55;font-size:16px;padding:15px}details{border-top:1px solid #e5eaf1;margin-top:15px;padding:4px 0}summary{font-weight:600;color:#34578a}#notice:empty{display:none}#notice+.row{margin:16px 0 10px}label{margin-top:18px}#results:empty,#chosen:empty{display:none}#localBox #areas{margin-top:10px}#hint:empty{display:none}#more{margin:0}#status{margin:8px 0} @media(max-width:710px){section{padding:16px;margin-bottom:16px}main{padding:12px}#topics button{font-size:14px}}
-#chosen article{padding:13px 0;border-bottom:1px solid #dce3ef;overflow-wrap:anywhere}#chosen .step{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}#chosen .step input{width:54px;padding:9px 2px;text-align:center}#chosen .step button{padding:10px;min-width:39px}#chosen .step b{margin-left:auto}#chosen .remove{color:#a02c40;background:white;font-size:13px}#addMore{width:100%;color:#254bc2;margin:10px 0}#sum{display:flex;justify-content:space-between;gap:8px}#results .item:after{content:'+';font-size:22px;margin-left:auto;color:#254bc2}#greetBox{display:flex;align-items:center;gap:12px;padding:12px;background:#f2f6fc;border-radius:14px;cursor:pointer;font-size:15px}
-#greetBox small{font-weight:400}#greetBox:has(:checked){background:#e5eeff;color:#1942bd}
-#greet{appearance:none;width:42px;height:24px;flex:none;padding:3px;border:0;border-radius:20px;background:#77869c;cursor:pointer}
-#greet:checked{background:#284fe2}#greet:before{content:"";display:block;width:18px;height:18px;background:white;border-radius:50%}#greet:checked:before{transform:translateX(18px)}
-#group{flex:0 0 41%;padding:10px 4px}#topics{max-height:216px;overflow:auto;grid-auto-rows:minmax(44px,auto)}#topics button{overflow-wrap:anywhere}#bankBox{background:#edf4ff;border-radius:14px;padding:12px;margin-top:10px}#bankBox label{margin-top:0}#reloadBanks{color:#284fe2;background:white;margin-top:8px}#current{color:#244db2;font-weight:650}
-@media(max-width:710px){#results{max-height:150px}header button{font-size:13px;padding:9px}header strong{font-size:14px}}
-.jump{display:none}@media(max-width:710px){.jump{display:block;text-decoration:none;text-align:center;color:#244db2;font-weight:650;padding:10px 0 16px}}
-#tmPanel{padding:15px;margin-top:12px;background:#fff9e5;border:1px solid #efdb97;border-radius:16px;color:#463719}
-#tmPanel label{margin:10px 0}#tmPanel input{margin-top:5px;font-size:17px;font-weight:650}
-#tmPanel button{background:white;font-size:14px;padding:9px 4px;border-color:#e8d99f}
-#tmPanel button.active,#topics button[data-id="18"].active{background:#ffda59;color:#322805}
-#tmRestore{flex:1.7}#tmTotal:not(:empty){display:block;border-top:1px solid #ead899;margin-top:12px;padding-top:10px;white-space:pre-line;font-weight:700;line-height:1.6}
-#tmPanel [hidden]{display:none}#topics button[data-id="18"]{background:#fff2bf;color:#564109}
-#tmPanel{background:#f4f7fc;border:1px solid #dde6f3;color:#142641}
-#tmPanel button{border-color:#d3dfef;min-height:42px}
-#tmPanel button.active{background:#152e56;color:#fff}
-#tmTotal:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:none;padding:0;white-space:normal}
-#tmTotal span{background:linear-gradient(125deg,#006b5b,#00463e);color:white;padding:12px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}
-#tmTotal span+span{background:linear-gradient(125deg,#194886,#0b2352)}
-#tmTotal b{display:block;font-size:clamp(19px,5vw,24px);line-height:1.3;letter-spacing:-.5px}
-#tmTotal small{color:#99ffdc;font-weight:600;font-size:12px}
-#tmTotal span+span small{color:#ffde81}
-#tmShort #tmCopy{width:100%;color:#135849;font-size:14px;margin-top:10px}
-#editHint{display:flex;align-items:center;gap:6px;justify-content:space-between}
-#undoReply{font-size:13px;min-height:42px}
-#tmNotice{color:#00614e}
-#tmPanel .row{gap:6px;align-items:end}#tmPanel .row>*{min-width:0}
-@media(max-width:370px){#tmPanel{padding:10px}#tmTotal span{padding:8px;font-size:13px}#tmTotal small{font-size:11px}#tmPanel button{font-size:13px}#tmRestore{flex:1.5}}
-#stockTabs{display:flex;padding:4px;gap:3px;border-radius:14px;background:#eef3fa;margin:10px 0 6px}#stockTabs button{flex:1;border:0;background:transparent;padding:8px 4px;min-height:39px;line-height:1.15;font-size:12px;font-weight:700;color:#455e78;border-radius:10px}#stockTabs button[aria-pressed=true]{background:#172f50;color:white}#stockTabs button[data-kind=ok][aria-pressed=true]{background:#066951}
-#results .item{gap:9px;text-align:left;overflow-wrap:anywhere}#results .item span{min-width:0}#results .item img{border-radius:11px;object-fit:contain;flex:none}#results .item small,#chosen article small{line-height:1.45;margin-top:4px}
-#results [data-state=ok] small,#chosen [data-state=ok] small{color:#06694f}#results [data-state=check] small,#chosen [data-state=check] small{color:#975111}#results [data-state=out] small,#chosen [data-state=out] small{color:#a32846}
-#chosen .stockError{margin:7px 0 0;display:block;background:#fff2e1;padding:8px 10px;border-radius:10px;color:#863e10;font-size:13px}#chosen .stockError[hidden]{display:none}#stockCopy{margin-top:11px;width:100%;background:#e0f6ef;color:#075b49;border:1px solid #b3e3d4;font-size:14px;padding:12px}#stockCopy[hidden]{display:none}#stockFeedback{color:#126450;line-height:1.4}
-
-#stockTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
-#stockTabs button{background:#fff;border:1px solid #dae4f0;min-height:45px;display:grid;place-items:center;gap:2px}
-#stockTabs button small{color:inherit;font-size:12px;font-variant-numeric:tabular-nums;margin:0}
-#stockTabs button[data-kind=zero][aria-pressed=true]{background:#a61c40}
-#stockTabs button[data-kind=low][aria-pressed=true]{background:#884610}
-#results .gc-next{width:100%;background:#eaf1fb;color:#173f68;padding:12px;border-radius:12px;font-weight:700}
-[hidden]{display:none!important}
-body{background:#f2f5fa;color:#122742}header{background:#10243e;padding:12px 16px}header div,main{max-width:1180px}
-main{gap:18px}section{box-shadow:0 5px 20px #172e5208;padding:18px}h2{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:-.5px}h2 b{background:#fce8ee;color:#a91640;border-radius:10px;padding:6px 9px;font-size:13px}
-button,input,select{min-height:44px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #619cee;outline-offset:1px}
-#topics{grid-template-columns:repeat(3,minmax(0,1fr));max-height:230px;gap:6px}
-#topics button{font-size:13px;padding:8px 3px}#topics button.active,.primary{background:#16395e}
-#search{background:#f7f9fc;font-size:16px;border:1px solid #becfe1}
-#reply{background:#f0f9f5;border:1px solid #b2ded1;min-height:115px;font-size:16px;padding:15px}
-#results{max-height:42vh}#results .item{background:white;border:1px solid #dfe8f1;margin-top:6px;padding:9px;border-radius:13px}
-#results .item:hover{background:#f2f8ff}#results .item:after{content:'+';margin-left:auto;color:#155587;font-size:20px}
-#shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#shortcuts button{min-height:38px;background:#ebf1fa;font-size:13px;padding:7px 12px}
-#actions{position:sticky;bottom:0;background:white;padding:9px 0 calc(9px + env(safe-area-inset-bottom));z-index:3}
-#actions button{min-height:48px}#copy{background:#b41d44}#wa{background:#076b55}
-#charCount{font-variant-numeric:tabular-nums;color:#52657e;font-size:12px}
-#status{margin:9px 0;color:#405a79}#greetBox{padding:10px}#greet{min-height:24px}
-#stockTabs button{font-size:13px;padding:8px 3px}#stockTabs button[aria-pressed=true]{color:white;background:#183757}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}#topics{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:710px){main{padding:10px}section{padding:14px;border-radius:17px}header div{gap:7px}header img{width:38px;height:38px}header strong{font-size:13px}header button{padding:8px}#topics{grid-template-columns:repeat(2,minmax(0,1fr))}.jump{padding:9px 0}#answers,#pedido{scroll-margin-top:12px}input,textarea,select{font-size:16px}}
-</style>
-<style>#shortcuts{display:flex;overflow:auto;gap:6px;max-width:100%;padding-bottom:5px}#shortcuts button{flex:none}#topics button{overflow-wrap:anywhere}#topics button[data-id="4"]{background:#dcf6ef;color:#055e50}#topics button[data-id="4"].active{background:#075c53;color:white}</style><style>
-.segment{display:flex;background:#edf2f8;border-radius:14px;padding:4px;gap:3px;margin:7px 0 12px}
-.segment button{flex:1;min-width:0;padding:6px 2px;border:none;border-radius:10px;background:transparent;color:#415775;font-size:clamp(12px,3.5vw,14px);font-weight:700}
-.segment button[aria-pressed=true]{background:#123754;color:white;box-shadow:0 2px 5px #15375d24}
-#routeName{display:block;color:#076958;background:#e5f6f1;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:700;overflow-wrap:anywhere}
-#free{background:#e5f6f1;color:#076958;margin:8px 0;border-radius:10px;padding:8px 12px}
-#customerQs button{min-height:52px;text-align:left;overflow-wrap:anywhere}
-#answers #customerQs button[aria-pressed=true]{background:#123754;color:white}
-</style><style>
-#askOne{display:grid;gap:6px;margin-top:10px}
-#destinationCard #askOne button,#rates button,#editRate{background:white;color:#12564d;border:1px solid #bcded8;border-radius:11px;padding:9px 11px;font-size:14px;min-height:44px}
-#rates{background:#f4f8fc;border:1px solid #d4e2ef;padding:12px;border-radius:14px;margin-top:12px}
-#rates summary{font-weight:750;color:#133755;cursor:pointer}
-#rates small{display:block;line-height:1.45;margin:7px 0}
-#rates select{width:100%;min-width:0;text-overflow:ellipsis}
-#rates #saveRate{background:#086556;color:white}
-#rates .rateActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-#editRate{margin:6px 0}
-#areas .item b{font-size:13px}
-</style><header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Respuestas rápidas</small></strong><button id="reset">Nuevo chat</button></div></header>
-<main><a href="#answers" class="jump">Respuestas y bancos ↓</a><section id="pedido"><h2><b>01</b>Pedido</h2>
-<input aria-label="Producto o código" type="search" id="search" placeholder="Nombre, código o categoría" autocomplete="off">
-<div id="shortcuts"><button data-query="Audífonos">Audífonos</button><button data-query="Mouse">Mouse</button><button data-query="Teclado">Teclados</button><button data-query="Dedales">Dedales</button><button data-query="Cargador">Cargadores</button><button data-query="Parlante">Parlantes</button><button data-query="Micrófono">Micrófonos</button><button data-query="Cable">Cables</button></div><div class="row"><input type="number" id="budget" min="1" inputmode="numeric" placeholder="Máximo (L)" aria-label="Precio máximo en lempiras"><select id="priority" aria-label="Orden de resultados"><option value="">Relevancia</option><option value="cheap">Menor precio</option><option value="stock">Más unidades</option></select></div><div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
-<small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="orderJump" type="button" hidden>Ver respuesta del pedido ↓</button><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
-<label for="client">Nombre opcional</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respuestas rápidas · Gamer Comayagua</title><meta name="theme-color" content="#101d39"><style>
+*{box-sizing:border-box}
+:root{--ink:#152341;--muted:#53647f;--blue:#304fd3;--soft:#edf1ff;--line:#dce3ef;--fog:#f4f7fc;--green:#077355;scroll-padding-top:16px}
+[hidden],:is(small,#results,#chosen,#areas,#notice,#tmTotal):empty{display:none!important}
+body{margin:0;background:#f1f4fa;color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}
+iframe{position:absolute;left:-100px;width:1px;height:1px;border:0}
+header{background:#101d39;color:white}
+header div,main{max-width:1190px;margin:auto;padding:0 24px}
+header div,header a,.row,.promptHead,.item,h2,.switches,nav,nav a,.rateActions,#editHint{display:flex;align-items:center;gap:10px}
+header div{height:74px}
+header img{border-radius:14px}
+header strong{font-size:17px;letter-spacing:-.3px}
+header small{color:#c4d1eb;font-weight:500;font-size:13px;margin:0}
+#reset{margin-left:auto;color:white;background:#ffffff14;border:1px solid #ffffff40}
+#reset:hover{background:#ffffff25}
+main{display:grid;grid-template-columns:minmax(0, .93fr) minmax(0,1.15fr);gap:22px;align-items:start;padding-block:24px 54px}
+section{background:white;border-radius:22px;padding:22px;box-shadow:0 6px 24px #20396c08,0 1px 3px #20396c0a;border:1px solid #e0e6f1;min-width:0}
+h2,h3{margin:0;letter-spacing:-.55px;line-height:1.22}
+h2{font-size:21px;margin-bottom:17px}
+h2 b,#customerQs span{display:grid;place-items:center;background:var(--soft);color:var(--blue);border-radius:12px;width:38px;height:38px;flex:none}
+h3{font-size:17px;margin:20px 0 10px;border-top:1px solid #e7ecf5;padding-top:19px}
+svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none;vertical-align:middle}
+a{color:var(--blue);text-decoration:none;font-weight:650}
+small{display:block;font-size:13px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+nav,.jump{display:none}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;border-radius:12px;border:1px solid var(--line);background:white;padding:11px 13px}
+input,select,textarea{width:100%;display:block;font-size:16px;min-height:46px}
+select{padding-right:4px}
+button,summary{cursor:pointer;font-weight:650;font-size:14px;line-height:1.28}
+button{background:var(--fog);border-color:transparent;min-height:42px;padding:9px 12px;transition:background .14s,border-color .14s,transform .14s;overflow-wrap:anywhere}
+button svg{margin-right:5px}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):active{transform:scale(.98)}
+button:not(:disabled):hover,.item:hover,summary:hover{color:var(--blue);background:#e9efff}
+:focus-visible,input:focus,textarea:focus,select:focus{outline:3px solid #5476fa35;border-color:#5671e7}
+label{display:block;font-weight:650;font-size:14px;margin-top:14px}
+label+input,label select,label input{margin-top:6px}
+details{border-top:1px solid #e6eaf3}
+summary{padding:13px 3px;color:#374f75;list-style:none;display:flex;gap:8px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin:-3px 5px 0 auto}
+details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+details[open]{padding-bottom:10px}
+.searchBox{position:relative}
+.searchBox svg{position:absolute;left:14px;top:14px;color:var(--muted)}
+.searchBox input{padding-left:42px;background:#f8faff}
+#shortcuts,#fastTopics,#nextSteps,.rateActions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+:is(#shortcuts,#fastTopics,#nextSteps) button{min-height:35px;border-radius:30px;font-size:13px;color:#364f78;padding:7px 11px}
+#stockTabs,#topics,#customerQs,.segment,#actions,#askOne,#tmTotal{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#stockTabs,#topics,.segment{grid-template-columns:repeat(3,minmax(0,1fr))}
+#stockTabs{margin-top:10px}
+#stockTabs button{padding:8px 2px;font-size:13px}
+#stockTabs small{margin:2px 0 0;color:inherit}
+#stockTabs [aria-pressed=true],#topics button.active,#fastTopics button.active{background:var(--ink);color:white}
+#status{margin:0 0 10px}
+#results,#areas,#topics{max-height:260px;overflow:auto;scrollbar-width:thin}
+.item{width:100%;text-align:left;background:white;border-bottom:1px solid var(--line);border-radius:0;padding:12px 5px}
+.item img{border-radius:10px;object-fit:contain}
+.item span{min-width:0}
+#results .item:after{content:'+';font-size:22px;margin-left:auto;color:var(--blue)}
+#areas b,#chosen .step b{color:var(--blue)}
+#chosen article{background:var(--fog);padding:14px;border-radius:15px;margin-top:8px;overflow-wrap:anywhere}
+.step{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.step button,.step input{width:40px;min-height:40px;text-align:center;padding:6px 0;background:white;border-color:var(--line);font-size:17px}
+.step input{width:54px;appearance:textfield}
+.step input::-webkit-inner-spin-button{appearance:none}
+.step .remove{width:auto;padding:6px;color:#b52947;font-size:13px;border:none;background:none}
+.step b{margin-left:auto;font-size:18px}
+.stockError,[data-state=out] small{color:#b02943}
+[data-state=ok] small,#notice,#questionState,#stockFeedback,#tmNotice{color:var(--green)}
+[data-state=check] small{color:#8c5411}
+#sum{display:block;margin-bottom:10px}
+#addMore,.gc-next{margin:8px 0;width:100%;color:var(--blue)}
+#orderJump,#stockCopy{width:100%;margin:3px 0}
+#orderJump{background:var(--soft);color:var(--blue)}
+.segment{padding:4px;gap:3px;background:#edf1f8;border-radius:14px;margin:8px 0}
+.segment button{font-size:14px;padding:8px 2px;background:transparent;color:#455675;border-radius:11px}
+.segment button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 2px 5px #1a2b521a}
+#destinationCard,#rates,#tmPanel,#bankBox{padding:15px;margin:14px 0;border-radius:16px;background:var(--fog)}
+#destinationCard p{white-space:pre-line;line-height:1.5;font-size:14px;margin:9px 0 12px}
+#destinationCard button{background:white;border-color:var(--line);font-size:13px;color:#304774;width:100%}
+#destinationCard #copyQuestion{color:var(--blue);border-color:#cdd7ff}
+#askOne{margin-top:8px}
+#askOne small{grid-column:1/-1}
+#free,#editRate,#reloadBanks,#tmCopy{margin-block:8px;color:var(--blue);background:var(--soft)}
+#rates{border:0}
+#rates summary{padding:4px 0}
+#tmPanel .row{align-items:end}
+#tmTotal span{background:#12274b;color:white;padding:12px;border-radius:12px;font-size:13px}
+#tmTotal{margin-top:8px}
+#tmTotal span+span{background:#25507f}
+#tmTotal b{display:block;font-size:20px}
+#tmTotal small{color:white}
+#saveRate,#goChat,#answers #copy{background:var(--blue);color:white}
+#goChat{width:100%;margin-top:11px}
+#reloadCatalog,.previewJump,#chooseAnother,#moreQs,#pinReply{background:transparent;color:var(--blue);font-size:13px;padding:6px 2px}
+#reloadCatalog{display:block;margin:auto;color:var(--muted)}
+#routeName{display:block;font-size:14px;color:#205c58;background:#e9f8f4;border-radius:12px;padding:12px 14px}
+.promptHead,#editHint{justify-content:space-between;gap:6px;margin-top:8px}
+#customerQs{margin-top:4px}
+#customerQs button{display:flex;align-items:center;text-align:left;gap:10px;background:white;border:1px solid #dde4f0;min-height:57px;padding:9px;border-radius:15px}
+#customerQs span{width:34px;height:34px;border-radius:10px}
+#customerQs button:nth-child(3n+2) span{background:#e4f8f1;color:#087660}
+#customerQs button:nth-child(3n+3) span{background:#fff1df;color:#aa5613}
+#customerQs button:hover{border-color:#95a9fa}
+#customerQs button[aria-pressed=true]{background:#eef2ff;border-color:#4c69df;box-shadow:inset 0 0 0 .5px #4c69df;color:#223fb2}
+#customerQs button[aria-pressed=true] span{background:var(--blue);color:white}
+#customerQs span svg{margin:0}
+#customerQs:not(.expanded) button:nth-child(n+7){display:none}
+#moreQs{display:block;margin:auto;min-width:140px}
+#library{border:1px solid var(--line);border-radius:13px;padding:0 13px;background:#fbfcff}
+#library summary{color:#314777}
+#library[open]{padding-bottom:12px}
+#library .row{align-items:stretch}
+#group{flex:0 0 40%}
+#topics{margin-top:7px}
+#topics button{font-size:13px;padding:8px 4px}
+#previewStart{margin-top:14px}
+#previewName{font-size:16px}
+#composer{border:1px solid #ccd7ee;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #18387e07}
+#composer:focus-within{border-color:#758fe8}
+.switches{background:#f5f7fd;padding:10px 13px;justify-content:space-between;flex-wrap:wrap}
+.switches label{margin:0;display:flex;align-items:center;gap:7px;font-size:13px;color:#465b7e;cursor:pointer}
+.switches input{appearance:none;min-height:0;width:35px;height:21px;margin:0;border:0;border-radius:20px;padding:3px;cursor:pointer;background:#909eb5}
+.switches input:before{content:'';display:block;width:15px;height:15px;border-radius:50%;background:white;transition:transform .16s}
+.switches input:checked{background:var(--blue)}
+.switches input:checked:before{transform:translateX(14px)}
+#reply{font:16px/1.5 system-ui;resize:vertical;border:0;border-radius:0;padding:14px 16px;min-height:120px;outline:none;scrollbar-width:thin}
+#quickEmoji{display:flex;gap:2px;overflow:auto;scrollbar-width:none;padding:4px 9px;border-top:1px solid #edf1f8}
+#quickEmoji::-webkit-scrollbar{display:none}
+#quickEmoji button{font-size:18px;background:none;flex:none;padding:6px;min-height:38px}
+#editHint{margin:2px 0 6px}
+#pinReply[aria-pressed=true]{color:#915211}
+#notice{margin-bottom:7px;font-weight:650;font-size:14px}
+#actions button{font-size:16px;min-height:51px;border-radius:14px;padding:8px;color:white;box-shadow:0 3px 8px #12275814}
+#wa{background:#087558}
+#actions button:hover,#goChat:hover,#saveRate:hover{filter:brightness(.93)}
+#nextSteps{margin:14px 0}
+#parts button,#custom button{width:100%;text-align:left;margin-top:5px}
+#answers>a:last-child{display:block;text-align:center;font-size:14px;margin-top:10px}
+@media(max-width:900px){
+ main{padding:14px;gap:14px}section{padding:15px}#customerQs button{font-size:13px;gap:7px;padding:7px}
+}
+@media(max-width:780px){
+ :root{scroll-padding-top:61px}
+ header div{height:65px;padding:0 14px;gap:8px}header img{width:38px;height:38px}header strong{font-size:15px}header small{font-size:12px}
+ #reset{font-size:13px;padding:8px}
+ nav{display:flex;position:sticky;top:0;z-index:5;justify-content:space-evenly;background:white;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #11214408;gap:0}
+ nav a{justify-content:center;min-height:49px;gap:5px;font-size:13px;color:#465878;flex:1}
+ nav a:last-child{color:var(--blue)}
+ main{grid-template-columns:minmax(0,1fr);padding:12px 9px 35px;max-width:580px}
+ section{border-radius:18px}h2{font-size:19px;margin-bottom:13px}
+ .segment button{font-size:13px}
+ #customerQs button{min-height:61px}
+ #customerQs span{width:29px;height:30px}
+ #customerQs svg{width:17px}
+ #topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #actions{position:sticky;bottom:0;background:white;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:2}
+ #actions button{font-size:15px}
+ #nextSteps{margin-top:5px}
+}
+@media(max-width:365px){
+ section{padding:12px}#customerQs button{gap:5px;font-size:12px}#customerQs span{width:24px;height:28px}
+ .segment button,#reset{font-size:12px}header strong{font-size:14px}
+ #stockTabs button{font-size:12px}#destinationCard{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><path id="ic-bag" d="M4 7h16l1 14H3L4 7ZM8 9V6a4 4 0 0 1 8 0v3"/><path id="ic-chat" d="M20 15a4 4 0 0 1-4 4H9l-6 3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4zM7 9h9M7 13h6"/><path id="ic-copy" d="M9 9h12v12H9zM15 6V3H3v12h3"/><path id="ic-plus" d="M12 5v14M5 12h14"/><path id="ic-search" d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/><path id="ic-pen" d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/><path id="ic-grid" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/><path id="ic-check" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7 12l3 3 7-7"/><path id="ic-tag" d="M3 3h9l10 10-9 9L3 12zM8 8h.1"/><path id="ic-truck" d="M2 17V5h12v12H8M2 17h2M14 9h4l4 5v3h-2M14 17h2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM20 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/><path id="ic-pin" d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/><path id="ic-card" d="M2 5h20v14H2zM2 10h20M6 15h3"/><path id="ic-clock" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/><path id="ic-phone" d="M6 2h12v20H6ZM11 18h2"/><path id="ic-headset" d="M3 14v-2a9 9 0 1 1 18 0v2M3 13h5v8H3zM16 13h5v8h-5z"/><path id="ic-send" d="M2 10 22 2l-8 20-4-8zM10 14 22 2"/><path id="ic-filter" d="M3 7h5m4 0h9M3 17h11m4 0h3M8 5h4v4H8zM14 15h4v4h-4z"/></defs></svg><header><div><a href="./" aria-label="Ir a la tienda"><img width="46" height="46" src="assets/logo-gamer-comayagua.webp" alt=""></a><strong>Gamer Comayagua<small>Atención al cliente</small></strong><button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-plus"/></svg>Nuevo chat</button></div></header>
+<nav aria-label="Ir a"><a href="#pedido"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-bag"/></svg>Pedido</a><a href="#answers"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-chat"/></svg>Preguntas</a><a href="#previewStart"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-pen"/></svg>Mensaje</a></nav><main><section id="pedido"><h2><b><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-bag"/></svg></b>Pedido</h2><div class="searchBox"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-search"/></svg><input aria-label="Producto o código" type="search" id="search" placeholder="Nombre, código o categoría" autocomplete="off">
+</div><div id="shortcuts"><button data-query="Audífonos">Audífonos</button><button data-query="Mouse">Mouse</button><button data-query="Teclado">Teclados</button><button data-query="Dedales">Dedales</button><button data-query="Cargador">Cargadores</button><button data-query="Parlante">Parlantes</button><button data-query="Micrófono">Micrófonos</button><button data-query="Cable">Cables</button></div><details id="filters"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-filter"/></svg>Precio, orden y disponibilidad</summary><div class="row"><input type="number" id="budget" min="1" inputmode="numeric" placeholder="Máximo (L)" aria-label="Precio máximo en lempiras"><select id="priority" aria-label="Orden de resultados"><option value="">Relevancia</option><option value="cheap">Menor precio</option><option value="stock">Más unidades</option></select></div><div id="stockTabs" role="group" aria-label="Filtrar productos por disponibilidad"><button data-kind="all" aria-pressed="true">Todos</button><button data-kind="ok" aria-pressed="false">Disponibles</button><button data-kind="low" aria-pressed="false">1 a 3 uds.</button><button data-kind="zero" aria-pressed="false">Agotados</button><button data-kind="absent" aria-pressed="false">Sin oferta</button><button data-kind="check" aria-pressed="false">Revisar</button></div>
+</details><small id="status" role="status">Cargando catálogo…</small><div id="results"></div><div id="chosen"></div><button id="orderJump" type="button" hidden>Ver respuesta del pedido ↓</button><button id="stockCopy" hidden>Copiar disponibilidad</button><small role="status" id="stockFeedback"></small>
+<h3>Cliente</h3><label for="client">Nombre (opcional)</label><input id="client" placeholder="Ej. Ana" autocomplete="off">
 <div class="segment" id="treat" role="group" aria-label="Trato del cliente"><button data-title="">Neutral</button><button data-title="señorita">Señorita</button><button data-title="caballero">Caballero</button></div>
-<strong>¿Dónde se entrega el pedido?</strong>
+<h3>Entrega</h3>
 <div class="segment" id="routes" role="group" aria-label="Destino"><button data-zone="">Por definir</button><button data-zone="city">Comayagua</button><button data-zone="away">Fuera · L 110</button></div>
 <select hidden id="zone"><option value="">Por confirmar</option><option value="city">En la ciudad de Comayagua</option><option value="away">Fuera de la ciudad de Comayagua</option></select>
 <div id="delivery" hidden><label for="mode">Tipo de entrega</label><select id="mode"></select></div>
@@ -146,20 +195,22 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 <small>Escribí el nombre completo arriba y usá solo un precio confirmado para este chat.</small>
 <div class="row"><input id="cost" type="number" min="0" step="1" placeholder="Lempiras" aria-label="Tarifa manual"><button id="useCost">Aplicar</button></div></details></div>
 <div id="destinationCard" hidden>
-<strong>Destino del pedido</strong>
+<strong>Confirmar ubicación</strong>
 <label id="missingBox" hidden>¿Qué falta confirmar?<select id="missing"><option value="both">Departamento y municipio</option><option value="town">Solo municipio</option><option value="dept">Solo departamento</option><option value="done">Destino confirmado</option></select></label>
 <p id="question" aria-live="polite"></p>
-<button type="button" id="copyQuestion">Copiar solo la pregunta</button>
-<div id="askOne"><small>Copiar solo el dato que falta</small>
+<button type="button" id="copyQuestion"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-copy"/></svg>Copiar pregunta</button>
+<div id="askOne"><small>Si ya te dio un dato, copiá la otra pregunta</small>
 <button id="askDept">¿En qué departamento vive?</button>
 <button id="askTown">¿En qué municipio vive?</button></div>
 <small id="questionState" role="status"></small></div>
-<button type="button" id="goChat" style="width:100%;margin-top:10px;background:#123754;color:white;border-radius:12px">Ver preguntas del cliente ↓</button><small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
-<button style="margin-top:14px" onclick="location.reload()">↻ Actualizar catálogo</button></section>
-<section id="answers"><h2><b>02</b>Mensaje al cliente</h2>
-<a href="#routes" id="routeName"></a><div class="promptHead"><strong>¿Qué dijo el cliente?</strong><button class="previewJump" type="button">Ver texto ↓</button></div>
-<div id="customerQs"></div><div class="row"><input id="findText" type="search" placeholder="Buscar palabra, frase o emoji…" title="Ctrl + K para buscar · Enter para elegir" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Favoritas</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
-<div id="fastTopics" aria-label="Atajos de respuestas"></div><small id="replyCount" role="status"></small><div id="topics"></div><div class="row" style="flex-wrap:wrap;align-items:center"><small id="current"></small><button id="pinReply" type="button" style="margin-left:auto;background:#eef4fc;color:#15375d;border:1px solid #d4e2f1;border-radius:10px;min-height:40px;padding:7px 12px"></button></div>
+<button type="button" id="goChat">Ver preguntas del cliente ↓</button><small id="hint">Confirmá la ubicación antes de cotizar el envío.</small>
+<button id="reloadCatalog" onclick="location.reload()">↻ Actualizar catálogo</button></section>
+<section id="answers"><h2><b><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-chat"/></svg></b>Respuestas rápidas</h2>
+<a href="#routes" id="routeName"></a><div class="promptHead"><strong>¿Qué dijo el cliente?</strong><button class="previewJump" type="button">Ver mensaje ↓</button></div>
+<div id="customerQs"></div>
+<button id="moreQs" aria-expanded="false" aria-controls="customerQs">Más preguntas ＋</button>
+<details id="library"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-grid"/></svg>Buscar respuestas, favoritas y bancos</summary><div class="row"><input id="findText" type="search" placeholder="Buscar palabra, frase o emoji…" title="Ctrl + K para buscar · Enter para elegir" aria-label="Buscar respuesta"><select id="group" aria-label="Tema"><option>Frecuentes</option><option>Favoritas</option><option>Ventas</option><option>Pagos</option><option>Envíos</option><option>Atención</option></select></div>
+<div id="fastTopics" aria-label="Atajos de respuestas"></div><small id="replyCount" role="status"></small><div id="topics"></div><small id="current" hidden></small></details>
 <div id="tmPanel" hidden>
 <strong id="tmHeading">Tigo Money</strong>
 <div class="row">
@@ -172,14 +223,16 @@ button,input,select{min-height:44px}button:focus-visible,input:focus-visible,tex
 </div>
 <div id="bankBox" hidden><label for="account">Datos para compartir</label><select id="account"></select><small id="bankStatus" role="status"></small><button id="reloadBanks">Actualizar cuentas</button></div>
 <div class="promptHead" id="previewStart"><strong id="previewName"></strong><button type="button" id="chooseAnother">Cambiar ↑</button></div>
-<label id="greetBox"><span>Incluir saludo y trato<small>Solo para el primer mensaje.</small></span><input type="checkbox" role="switch" id="greet" style="margin-left:auto"></label>
-<label id="linkOption">Incluir enlaces de productos<input type="checkbox" id="link"></label>
-<div id="quickEmoji" role="group" aria-label="Insertar emoji en la respuesta"></div><textarea id="reply" rows="6" aria-label="Respuesta editable"></textarea>
-<div id="editHint"><small><span id="charCount"></span> · Mensaje editable</small><button id="undoReply" type="button" hidden>Recuperar edición</button></div><div id="notice" role="status"></div>
-<div id="actions" class="row"><button class="primary" id="copy">Copiar texto</button><button id="wa">WhatsApp ↗</button></div><div id="nextSteps" aria-label="Siguientes respuestas"></div>
-<small><a href="#pedido">↑ Volver al pedido</a></small>
+<div id="composer"><div class="switches"><label id="greetBox"><input type="checkbox" role="switch" id="greet">Saludo y trato</label>
+<label id="linkOption"><input type="checkbox" role="switch" id="link">Enlaces de productos</label></div>
+<textarea id="reply" rows="4" aria-label="Respuesta editable" placeholder="Escribí o elegí una respuesta…"></textarea>
+<div id="quickEmoji" role="group" aria-label="Insertar emoji en la respuesta"></div></div>
+<div id="editHint"><small id="charCount"></small><button id="pinReply" type="button"></button></div>
+<button id="undoReply" type="button" hidden>Recuperar edición</button><div id="notice" role="status"></div>
+<div id="actions" class="row"><button class="primary" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-copy"/></svg>Copiar texto</button><button id="wa"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-send"/></svg>WhatsApp</button></div><div id="nextSteps" aria-label="Siguientes respuestas"></div>
+
 <details><summary>Copiar por mensajes separados</summary><div id="parts"></div></details>
-<details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details></section></main>
+<details><summary>Mis frases rápidas</summary><small>Una por línea. Se guardan en este navegador.</small><textarea rows="4" id="saved"></textarea><div id="custom"></div></details><a href="#pedido">↑ Volver al pedido</a></section></main>
 <iframe title="Datos de tienda" tabindex="-1" aria-hidden="true" id="source" src="./index.html?respuestas=1&amp;v=gc-tarjetas-131"></iframe>
 <script src="data/recargos.js"></script><script src="assets/js/recargos.js"></script><script src="assets/js/comayagua-tarifas.js?v=105-tres-caminos"></script><script>
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>'L '+Math.ceil(n).toLocaleString('en-US')
@@ -344,7 +397,14 @@ function allowed(i){
  if(['Recibe otra persona','Cambio de dirección','Confirmar dirección'].includes(t))return m!=='pickup'
  return Object.entries(scope).every(([key,titles])=>!titles.includes(t)||key===m||key===z)
 }
+function expandQuestions(open){
+ el('customerQs').classList.toggle('expanded',open)
+ el('moreQs').setAttribute('aria-expanded',String(open))
+ el('moreQs').textContent=open?'Menos preguntas −':'Más preguntas ＋'
+}
+el('moreQs').onclick=()=>expandQuestions(el('moreQs').getAttribute('aria-expanded')!=='true')
 function scenarios(){
+ expandQuestions(false)
  const m=val('mode')
  const sets={
  local:[[2,'¿Hacen domicilio?'],['Tarifa de entrega','¿Es gratis o aparte?'],['Punto cercano','Estoy cerca'],[5,'¿Dónde están?'],['Entrega hoy','¿Puede venir hoy?'],['Efectivo exacto','¿Tiene cambio?']],
@@ -360,7 +420,11 @@ function scenarios(){
   if(seen.has(i)||!allowed(i))continue
   seen.add(i)
   const b=button('customerQs',label,()=>replyChoice(i))
-  const icon=document.createElement('span');icon.textContent=iconFor(i);b.prepend(icon);b.dataset.id=i
+  const symbol=({0:'check',1:'tag',2:'truck',4:'card',5:'pin',6:'plus',7:'bag'})[i]||
+   ({'Tarifa de entrega':'tag','Punto cercano':'pin','Entrega hoy':'clock','Efectivo exacto':'card','Empresa de envío':'truck','Salida del paquete':'clock','Guía de envío':'search','Retiro y horario':'clock','Pasar mañana':'clock','Destino del cliente':'pin','Pedido mixto':'grid','Precio más bajo':'tag','Comodidad':'headset','iPhone o Android':'phone','Retomar mañana':'clock'})[key]||'chat'
+  const icon=document.createElement('span')
+  icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-'+symbol+'"/></svg>'
+  b.prepend(icon);b.dataset.id=i
  }
  for(const b of el('fastTopics').children)b.hidden=b.dataset.scope==='local'?!!m&&m!=='local':b.dataset.scope==='city'&&val('zone')==='away'
  el('routeName').textContent=({local:'🛵 Comayagua · Domicilio',pickup:'🏪 Comayagua · Retiro',national:'📦 Nacional · L 110',bus:'🚌 Encomienda · Por cotizar'})[m]||'📍 Elegir dónde vive el cliente'
@@ -394,7 +458,7 @@ function menu(){
  el('replyCount').textContent=results.length+(results.length===1?' respuesta':' respuestas')+(term?' · Todos los temas':'')
  box.scrollTop=0
  for(const {i} of results){
- let b=button('topics',(pins.has(topics[i])?'★ ':'')+iconFor(i)+' '+topics[i],()=>{topic=i;render();if(i===14)loadBanks()})
+ let b=button('topics',(pins.has(topics[i])?'★ ':'')+iconFor(i)+' '+topics[i],()=>replyChoice(i))
  b.dataset.id=i
  }
  if(!box.children.length)box.textContent=!term&&group==='Favoritas'?'Elegí una respuesta en Frecuentes y tocá Guardar favorita.':'Sin resultados. Probá otra palabra.'
@@ -406,7 +470,7 @@ for(const [label,term] of [['📍 Tienda','donde estan ubicados'],['🛵 Hoy','e
 }
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
- e.preventDefault();el('findText').focus();el('findText').select()
+ e.preventDefault();el('library').open=true;el('findText').focus();el('findText').select()
  }
 })
 el('findText').onkeydown=e=>{
@@ -414,12 +478,14 @@ el('findText').onkeydown=e=>{
  if(e.key==='Escape'){e.preventDefault();el('findText').value='';menu()}
 }
 function showDraft(){
- el('previewStart').scrollIntoView({block:'start'})
+ const target=el('previewStart')
+ const top=target.getBoundingClientRect().top
+ if(top<62||el('actions').getBoundingClientRect().bottom>window.innerHeight||el('reply').getBoundingClientRect().bottom>window.innerHeight-70)target.scrollIntoView({block:'start'})
 }
 function replyChoice(i){
  topic=i;render()
  if(i===14)loadBanks()
- if(i===14||i===18)el(i===14?'bankBox':'tmPanel').scrollIntoView({block:'center'})
+ if(i===14||!el('tmPanel').hidden)el(i===14?'bankBox':'tmPanel').scrollIntoView({block:'center'})
  else showDraft()
 }
 for(const b of el('routes').children)b.onclick=()=>{
@@ -568,6 +634,7 @@ function drawOrder(){
 function sumOrder(){el('sum').textContent=order.some(r=>r.missing||stateOf(r.p)==='out'||(stateOf(r.p)==='ok'&&r.qty>r.p.stock))?'Revisá la disponibilidad antes de cotizar':valid()&&order.every(r=>r.p.price>0&&!r.missing)?'Subtotal sin envío · '+money(subtotal()):'Revisá el pedido'}
 let waitingId=''
 function list(){
+ el('filters').querySelector('summary').lastChild.textContent=stockTab!=='all'||val('budget')||val('priority')?'Filtros activos · Cambiar':'Precio, orden y disponibilidad'
  el('stockCopy').hidden=!order.length;el('stockFeedback').textContent=''
  if(!api)return
  const limit=Number(val('budget')),priority=val('priority')
@@ -821,7 +888,7 @@ function tmUpdate(){
 el('tmPrice').oninput=()=>{tmManual=true;render()}
 el('tmRestore').onclick=()=>{tmManual=false;render()}
 function askDestination(){
- if(!val('zone'))return '🛵 Somos de Comayagua y hacemos entregas a domicilio en la ciudad.\n\n📍 ¿En qué departamento y municipio vive?'
+ if(!val('zone'))return '🛵 En Comayagua entregamos a domicilio y también hacemos envíos a toda Honduras.\n\n📍 ¿En qué departamento y municipio vive? Así le confirmo cuánto cuesta el envío.'
  if(val('mode')==='pickup')return ''
  if(val('zone')==='city')return area?'':'🛵 ¿En qué barrio o colonia de Comayagua recibiría su pedido?\n\n💰 Así le confirmo el costo del domicilio.'
  return ({both:'📍 ¿En qué departamento y municipio vive?',town:'📍 ¿En qué municipio vive?',dept:'📍 ¿En qué departamento vive?',done:''})[val('missing')]
@@ -837,7 +904,7 @@ function showDestination(){
 }
 el('missing').onchange=render
 el('copyQuestion').onclick=async()=>{
- const q=askDestination().split('\n\n')[val('zone')?0:1]
+ const q=val('zone')?askDestination().split('\n\n')[0]:'📍 ¿En qué departamento y municipio vive?'
  if(q&&await copy(q)){el('notice').textContent='';el('questionState').textContent='✓ Pregunta copiada sin saludo ni precio.'}
 }
 for(const id of ['askDept','askTown']){
@@ -954,7 +1021,11 @@ function used(){
 el('greet').onchange=updateGreeting
 el('client').oninput=updateGreeting
 function parts(){el('parts').replaceChildren();val('reply').split('\n').filter(Boolean).forEach(t=>button('parts','⧉ '+t,()=>copy(t)))}
-function refresh(){followUp();let a=el('reply');el('charCount').textContent=a.value.length+' caracteres';a.style.height='auto';a.style.height=Math.min(490,a.scrollHeight+5)+'px';parts();el('copy').disabled=el('wa').disabled=!val('reply')}
+function fitReply(){
+ const a=el('reply');a.style.height='auto';a.style.height=Math.min(560,a.scrollHeight+3)+'px'
+}
+window.addEventListener('resize',fitReply)
+function refresh(){followUp();let a=el('reply');el('charCount').textContent=a.value.length+' caracteres';fitReply();parts();el('copy').disabled=el('wa').disabled=!val('reply')}
 let lastEdit=''
 el('undoReply').onclick=()=>{
  if(!lastEdit)return
@@ -979,7 +1050,10 @@ function render(){
  refresh()
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);el('notice').textContent='✓ Copiado. Pegalo en el chat.';return true}catch{let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();el('notice').textContent=ok?'✓ Copiado':'Seleccioná y copiá el texto manualmente.';return ok}}
-el('copy').onclick=async()=>{const t=val('reply');if(await copy(t)&&t===val('reply'))used()}
+el('copy').onclick=async()=>{
+ const t=val('reply')
+ if(await copy(t)&&t===val('reply')){used();el('notice').textContent='✓ Mensaje copiado'}
+}
 el('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(val('reply')),'_blank','noopener');used()}
 el('reply').oninput=()=>{dirty=true;refresh()}
 for(const emoji of ['😊','👋','🎮','✅','📍','🛵','📦','💰','💳','🕒','📸','🙏','🔥','🤝','👍','🚚','🛍️','❤️']){
@@ -995,7 +1069,7 @@ for(const b of el('shortcuts').children)b.onclick=()=>{waitingId='';el('search')
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest('input,textarea,select')){e.preventDefault();el('search').focus()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&e.target===el('reply')){e.preventDefault();el('copy').click()}})
 el('link').oninput=render
 el('mode').onchange=clearArea
-el('reset').onclick=()=>{selectTreatment('');waitingId='';el('budget').value=el('priority').value='';chooseStock('all');lastEdit='';dirty=false;el('undoReply').hidden=true;tmManual=false;el('tmPrice').value='';el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
+el('reset').onclick=()=>{el('filters').open=el('library').open=false;selectTreatment('');waitingId='';el('budget').value=el('priority').value='';chooseStock('all');lastEdit='';dirty=false;el('undoReply').hidden=true;tmManual=false;el('tmPrice').value='';el('group').value='Frecuentes';el('findText').value='';menu();for(let id of ['client','search'])el(id).value='';el('greet').checked=false;order=[];el('zone').value='';el('link').checked=false;p=null;topic=0;list();destination();el('search').focus()}
 function phrases(){el('custom').replaceChildren();val('saved').split('\n').filter(Boolean).forEach(t=>button('custom',t,()=>copy(t)))}
 try{el('saved').value=localStorage.gcFrases||'¿Me comparte su ubicación, por favor? 📍\n¡Gracias por su compra! 🎮'}catch{}
 el('saved').oninput=()=>{phrases();try{localStorage.gcFrases=val('saved')}catch{}};phrases();scenarios();render()
